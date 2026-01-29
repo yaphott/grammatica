@@ -1,5 +1,3 @@
-"""Tests for JSON integer composition classes."""
-
 import pytest
 
 from grammatica.builder.json_.integer import JSONInteger, JSONIntegerLiteral
@@ -130,6 +128,21 @@ def test_json_integer_literal_as_string(test_case):
     "test_case",
     [
         {
+            "description": "Single negative integer: [-1, -1]",
+            "component": JSONInteger(minval=-1, maxval=-1),
+            "expected": And([String("-"), String("1")]),
+        },
+        {
+            "description": "Single zero integer: [0, 0]",
+            "component": JSONInteger(minval=0, maxval=0),
+            "expected": String("0"),
+        },
+        {
+            "description": "Single positive integer: [1, 1)]",
+            "component": JSONInteger(minval=1, maxval=1),
+            "expected": String("1"),
+        },
+        {
             "description": "Boundless: (-infinity, infinity)",
             "component": JSONInteger(minval=None, maxval=None),
             "expected": Or(
@@ -200,26 +213,9 @@ def test_json_integer_literal_as_string(test_case):
             ),
         },
         {
-            "description": "Unbounded max from one: [5, infinity)",
-            "component": JSONInteger(minval=5, maxval=None),
-            "expected": Or(
-                [
-                    CharRange([("5", "9")]),
-                    And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(1, None))]),
-                ]
-            ),
-        },
-        {
-            "description": "Unbounded max from one: [10, infinity)",
-            "component": JSONInteger(minval=10, maxval=None),
-            "expected": Or(
-                [
-                    And([String("1"), CharRange([("0", "9")])]),
-                    And([CharRange([("2", "8")]), CharRange([("0", "9")])]),
-                    And([String("9"), CharRange([("0", "9")])]),
-                    And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(2, None))]),
-                ],
-            ),
+            "description": "Unbounded max from one: [1, infinity)",
+            "component": JSONInteger(minval=1, maxval=None),
+            "expected": And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(0, None))]),
         },
         {
             "description": "Unbounded max from positive (where 1 < min < 10): [5, infinity)",
@@ -229,6 +225,18 @@ def test_json_integer_literal_as_string(test_case):
                     CharRange([("5", "9")]),
                     And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(1, None))]),
                 ]
+            ),
+        },
+        {
+            "description": "Unbounded max from positive (where min >= 10): [10, infinity)",
+            "component": JSONInteger(minval=10, maxval=None),
+            "expected": Or(
+                [
+                    And([String("1"), CharRange([("0", "9")])]),
+                    And([CharRange([("2", "8")]), CharRange([("0", "9")])]),
+                    And([String("9"), CharRange([("0", "9")])]),
+                    And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(2, None))]),
+                ],
             ),
         },
         {
@@ -310,6 +318,11 @@ def test_json_integer_literal_as_string(test_case):
             "description": "Bounded negative singe-digit: [-5, -1]",
             "component": JSONInteger(minval=-5, maxval=-1),
             "expected": And([String("-"), CharRange([("1", "5")])]),
+        },
+        {
+            "description": "Bounded negative full two-digit block: [-99, -10]",
+            "component": JSONInteger(minval=-99, maxval=-10),
+            "expected": And([String("-"), CharRange([("1", "9")]), CharRange([("0", "9")])]),
         },
         {
             "description": "Bounded positive singe-digit: [1, 5]",
@@ -455,6 +468,64 @@ def test_json_integer_literal_as_string(test_case):
                     And([CharRange([("1", "9")]), CharRange([("0", "9")])]),
                     String("100"),
                 ],
+            ),
+        },
+        {
+            "description": "Bounded range covering entire 4-digit block: [1000, 9999]",
+            "component": JSONInteger(minval=1000, maxval=9999),
+            "expected": And(
+                [
+                    CharRange([("1", "9")]),
+                    And([CharRange([("0", "9")])], quantifier=(3, 3)),
+                ]
+            ),
+        },
+        {
+            "description": "Bounded range where first digits match: [123, 129]",
+            "component": JSONInteger(minval=123, maxval=129),
+            "expected": And([String("1"), String("2"), CharRange([("3", "9")])]),
+        },
+        {
+            "description": "Bounded range with adjacent first digits (no middle): [10, 29]",
+            "component": JSONInteger(minval=10, maxval=29),
+            "expected": Or(
+                [
+                    And([String("1"), CharRange([("0", "9")])]),
+                    And([String("2"), CharRange([("0", "9")])]),
+                ]
+            ),
+        },
+        {
+            "description": "Bounded range with gap in first digits (middle block length > 1): [100, 399]",
+            "component": JSONInteger(minval=100, maxval=399),
+            "expected": Or(
+                [
+                    And(
+                        [
+                            String("1"),
+                            Or(
+                                [
+                                    And([String("0"), CharRange([("0", "9")])]),
+                                    And([CharRange([("1", "8")]), CharRange([("0", "9")])]),
+                                    And([String("9"), CharRange([("0", "9")])]),
+                                ]
+                            ),
+                        ]
+                    ),
+                    And([String("2"), And([CharRange([("0", "9")])], quantifier=(2, 2))]),
+                    And(
+                        [
+                            String("3"),
+                            Or(
+                                [
+                                    And([String("0"), CharRange([("0", "9")])]),
+                                    And([CharRange([("1", "8")]), CharRange([("0", "9")])]),
+                                    And([String("9"), CharRange([("0", "9")])]),
+                                ]
+                            ),
+                        ]
+                    ),
+                ]
             ),
         },
     ],
