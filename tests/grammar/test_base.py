@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
 from grammatica.grammar import String
@@ -21,18 +25,23 @@ except ImportError:
         fmt_result,
     )
 
+if TYPE_CHECKING:
+    from typing import Any
 
-def test_grammar_render():
+    from grammatica.grammar import Grammar
+
+
+def test_grammar_render() -> None:
     grammar = NoOpGrammar()
     assert super(NoOpGrammar, grammar).render() is None
 
 
-def test_grammar_simplify():
+def test_grammar_simplify() -> None:
     grammar = NoOpGrammar()
     assert super(NoOpGrammar, grammar).simplify() is None
 
 
-def test_grammar_attrs_dict():
+def test_grammar_attrs_dict() -> None:
     grammar = NoOpGrammar()
     assert super(NoOpGrammar, grammar).attrs_dict() == {}
 
@@ -119,7 +128,7 @@ def test_grammar_attrs_dict():
         },
     ],
 )
-def test_grammar_equals(test_case):
+def test_grammar_equals(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].equals(
         test_case["other"],
         check_quantifier=test_case["check_quantifier"],
@@ -135,7 +144,7 @@ def test_grammar_equals(test_case):
     )
 
 
-def test_grammar_equals_same_instance():
+def test_grammar_equals_same_instance() -> None:
     grammar = NoOpGrammar()
     assert grammar == grammar
 
@@ -156,11 +165,11 @@ def test_grammar_equals_same_instance():
         ),
     ],
 )
-def test_grammar_as_string(grammar, indent, expected):
+def test_grammar_as_string(grammar: Grammar, indent: int | None, expected: str) -> None:
     assert grammar.as_string(indent=indent) == expected
 
 
-def test_grammar_str_and_repr():
+def test_grammar_str_and_repr() -> None:
     grammar = NoOpGroupGrammar([String("a"), String("b")])
     assert (
         str(grammar)

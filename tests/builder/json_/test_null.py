@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from grammatica.builder.json_.null import JSONNullLiteral
 from grammatica.grammar.string import String
 
@@ -11,7 +15,11 @@ except ImportError:
     from tests.helpers import fmt_result
 
 
-def test_json_null_literal_grammar():
+if TYPE_CHECKING:
+    from typing import Any
+
+
+def test_json_null_literal_grammar() -> None:
     component = JSONNullLiteral()
     expected = String("null")
     actual = component.grammar()
@@ -24,9 +32,9 @@ def test_json_null_literal_grammar():
     )
 
 
-def test_json_null_literal_attrs_dict():
+def test_json_null_literal_attrs_dict() -> None:
     component = JSONNullLiteral()
-    expected = {}
+    expected: dict[str, Any] = {}
     actual = component.attrs_dict()
     assert actual == expected, "\n".join(
         (
@@ -37,7 +45,7 @@ def test_json_null_literal_attrs_dict():
     )
 
 
-def test_json_null_literal_as_string():
+def test_json_null_literal_as_string() -> None:
     component = JSONNullLiteral()
     expected = "JSONNullLiteral()"
     actual = repr(component)

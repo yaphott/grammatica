@@ -98,7 +98,7 @@ class CharRange(Grammar):
         self.negate: bool = negate
         """Negate the character range."""
 
-    def render(self, **kwargs) -> str | None:
+    def render(self, **kwargs: Any) -> str | None:
         """Render the character range grammar as a GBNF string.
 
         Args:

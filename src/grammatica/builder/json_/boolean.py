@@ -13,8 +13,6 @@ from grammatica.grammar.string import String
 if TYPE_CHECKING:
     from typing import Any
 
-    from grammatica.grammar.base import Grammar
-
 
 class JSONBoolean(JSONComposition):
     """Composition that constructs a grammar to match a JSON boolean value (``true`` or ``false``).
@@ -31,11 +29,11 @@ class JSONBoolean(JSONComposition):
     def attrs_dict(self) -> dict[str, Any]:  # pylint: disable=W0246
         return super().attrs_dict()
 
-    def grammar(self) -> Or:
+    def grammar(self) -> Or[String]:
         """Construct a grammar for the composition.
 
         Returns:
-            Grammar: Grammar for the composition.
+            Or[String]: Grammar for the composition.
 
         Examples:
             Create a composition and construct a grammar that matches a JSON boolean value (``true`` or ``false``)
@@ -51,6 +49,8 @@ class JSONBoolean(JSONComposition):
 
 class JSONBooleanLiteral(JSONComposition):
     """Composition that constructs a grammar to match a JSON boolean literal.
+
+    The resulting grammar will match either the JSON boolean value ``true`` or ``false``, depending on the specified value.
 
     Args:
         value (bool): Boolean value to match.
@@ -70,11 +70,11 @@ class JSONBooleanLiteral(JSONComposition):
     def attrs_dict(self) -> dict[str, Any]:
         return {"value": self.value} | super().attrs_dict()
 
-    def grammar(self) -> Grammar:
+    def grammar(self) -> String:
         """Construct a grammar for the composition.
 
         Returns:
-            Grammar: Grammar for the composition.
+            String: Grammar for the composition.
 
         Examples:
             Create a composition and construct a grammar that matches the JSON boolean value ``false``

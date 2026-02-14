@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from grammatica.grammar.base import Grammar
-from grammatica.grammar.group.base import GroupGrammar
+from grammatica.grammar import Grammar
+from grammatica.grammar.group import G, GroupGrammar
 from grammatica.utils import value_to_string
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from typing import Any
 
 
@@ -14,13 +15,13 @@ class NoOpGrammar(Grammar):
     def __init__(self):
         pass
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any):
         return None
 
     def simplify(self):
         return None
 
-    def attrs_dict(self):
+    def attrs_dict(self) -> dict[str, Any]:
         return {}
 
 
@@ -28,23 +29,23 @@ class NoOpGrammarAlt(Grammar):
     def __init__(self):
         pass
 
-    def render(self, **kwargs):
+    def render(self, **kwargs: Any):
         return None
 
     def simplify(self):
         return None
 
-    def attrs_dict(self):
+    def attrs_dict(self) -> dict[str, Any]:
         return {}
 
 
-class NoOpGroupGrammar(GroupGrammar):
+class NoOpGroupGrammar(GroupGrammar[G]):
     separator = " "
 
     def __init__(
         self,
-        exprs,
-        quantifier=None,
+        exprs: Sequence[G],
+        quantifier: int | tuple[int, int | None] | None = None,
     ):
         super().__init__(
             subexprs=exprs,
@@ -52,13 +53,16 @@ class NoOpGroupGrammar(GroupGrammar):
         )
 
     @staticmethod
-    def simplify_subexprs(original_subexprs, quantifier):
+    def simplify_subexprs(
+        original_subexprs: Sequence[G],
+        quantifier: tuple[int, int | None],
+    ) -> Grammar | None:
         return None
 
-    def needs_wrapped(self):
+    def needs_wrapped(self) -> bool:
         return False
 
-    def attrs_dict(self):  # pylint: disable=W0246
+    def attrs_dict(self) -> dict[str, Any]:  # pylint: disable=W0246
         return super().attrs_dict()
 
 

@@ -171,7 +171,7 @@ class DerivationRule(Grammar):
         } | super().attrs_dict()
 
     @override
-    def as_string(self, indent: int | None = None, **kwargs) -> str:
+    def as_string(self, indent: int | None = None, **kwargs: Any) -> str:
         """Return a string representation of the grammar.
 
         Args:

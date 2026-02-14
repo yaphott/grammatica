@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 
 _HEX_CHAR_RANGE: CharRange = CharRange([("0", "9"), ("A", "F"), ("a", "f")])
-_ESCAPED_CHAR: Or = Or(
+_ESCAPED_CHAR: Or[CharRange | And[Grammar]] = Or(
     [
         # Safe characters (excludes quote, backslash, and control characters)
         CharRange.from_ords(

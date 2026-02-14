@@ -39,8 +39,8 @@ class JSONComposition(Composition, ABC):
     def grammar(self) -> Grammar: ...
 
 
-DEFAULT_SPACE_GRAMMAR: Or = Or([String(" "), String("\t")])
-DEFAULT_NEWLINE_GRAMMAR: Or = Or([String("\n"), String("\r\n")])
+DEFAULT_SPACE_GRAMMAR: Or[String] = Or([String(" "), String("\t")])
+DEFAULT_NEWLINE_GRAMMAR: Or[String] = Or([String("\n"), String("\r\n")])
 # RESERVED_NAMES: set[str] = {"root", "item-ws", "key-ws"}
 
 
@@ -207,11 +207,19 @@ class JSONRuleBuilder(RuleBuilder):
     def build(
         self,
         value: (
-            bool | int | float | str | list | dict | None | Grammar | JSONComposition
+            bool
+            | int
+            | float
+            | str
+            | list[Any]
+            | dict[Any, Any]
+            | None
+            | Grammar
+            | JSONComposition
         ),
-        **kwargs,
+        **kwargs: Any,
     ) -> list[DerivationRule]:
-        rules = []
+        rules: list[DerivationRule] = []
         item_ws_rule = None
         key_ws_rule = None
         if not self.compact:
@@ -227,7 +235,7 @@ class JSONRuleBuilder(RuleBuilder):
                 ),
             )
             rules.append(item_ws_rule)
-            key_ws: And | String
+            key_ws: And[String] | String
             if self.allow_compact:
                 key_ws = And([String(" ")], quantifier=(0, 1))
             else:

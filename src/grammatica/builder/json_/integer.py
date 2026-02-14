@@ -9,9 +9,8 @@ from typing import TYPE_CHECKING, cast
 from grammatica.builder.json_.base import JSONComposition
 from grammatica.builder.utils import NumberUtil
 from grammatica.grammar.base import Grammar
-from grammatica.grammar.char_range import CharRange
-from grammatica.grammar.group.and_ import And  # , merge_adjacent_default_and_grammars
-from grammatica.grammar.group.or_ import Or  # , merge_adjacent_default_or_grammars
+from grammatica.grammar.group.and_ import And, is_default_and_grammar
+from grammatica.grammar.group.or_ import Or, is_default_or_grammar
 from grammatica.grammar.string import String
 
 if TYPE_CHECKING:
@@ -83,10 +82,8 @@ class JSONInteger(JSONComposition):
             # Boundless:
             #   (-infinity, infinity)
             digits_subexpr = NumberUtil.unbounded_above_expr(1)
-            nonzero_subexpr: And
-            if isinstance(digits_subexpr, And) and (
-                digits_subexpr.quantifier == (1, 1)
-            ):
+            nonzero_subexpr: And[Grammar]
+            if is_default_and_grammar(digits_subexpr):
                 nonzero_subexpr = And(
                     [And([String("-")], quantifier=(0, 1))] + digits_subexpr.subexprs
                 )
@@ -150,10 +147,8 @@ class JSONInteger(JSONComposition):
                 # No lower bound and upper bound is zero:
                 #   (-infinity, 0]
                 neg_digits_subexpr = NumberUtil.unbounded_above_expr(1)
-                neg_subexpr: And
-                if isinstance(neg_digits_subexpr, And) and (
-                    neg_digits_subexpr.quantifier == (1, 1)
-                ):
+                neg_subexpr: And[Grammar]
+                if is_default_and_grammar(neg_digits_subexpr):
                     neg_subexpr = And([String("-")] + neg_digits_subexpr.subexprs)
                 else:
                     neg_subexpr = And([String("-"), neg_digits_subexpr])
@@ -162,16 +157,14 @@ class JSONInteger(JSONComposition):
             #   (-infinity, maxval] where maxval > 0
             subexprs: list[Grammar] = []
             neg_digits_subexpr = NumberUtil.unbounded_above_expr(1)
-            neg_subexpr: And
-            if isinstance(neg_digits_subexpr, And) and (
-                neg_digits_subexpr.quantifier == (1, 1)
-            ):
+            neg_subexpr: And[Grammar]
+            if is_default_and_grammar(neg_digits_subexpr):
                 neg_subexpr = And([String("-")] + neg_digits_subexpr.subexprs)
             else:
                 neg_subexpr = And([String("-"), neg_digits_subexpr])
             subexprs.append(neg_subexpr)
             nonneg_subexpr = NumberUtil.nonnegative_range_expr(0, self.maxval)
-            if isinstance(nonneg_subexpr, Or) and (nonneg_subexpr.quantifier == (1, 1)):
+            if is_default_or_grammar(nonneg_subexpr):
                 subexprs.extend(nonneg_subexpr.subexprs)
             else:
                 subexprs.append(nonneg_subexpr)
@@ -188,7 +181,7 @@ class JSONInteger(JSONComposition):
                 abs_hi,
                 reverse=True,
             )
-            if isinstance(range_subexpr, And) and (range_subexpr.quantifier == (1, 1)):
+            if is_default_and_grammar(range_subexpr):
                 subexprs.extend(range_subexpr.subexprs)
             else:
                 subexprs.append(range_subexpr)
@@ -207,17 +200,12 @@ class JSONInteger(JSONComposition):
                     abs_neg_hi,
                     reverse=True,
                 )
-                # NOTE: The following branch is dead code because _nonnegative_range_expr(1, X)
-                # never returns an And - it returns String, CharRange, or Or for ranges starting at 1.
-                # neg_subexpr: Grammar
-                # if isinstance(range_subexpr, And) and (
-                #     range_subexpr.quantifier == (1, 1)
-                # ):
-                #     neg_subexpr = And([String("-")] + range_subexpr.subexprs)
-                # else:
-                #     neg_subexpr = And([String("-"), range_subexpr])
-                assert not isinstance(range_subexpr, And)
-                neg_subexpr = And([String("-"), range_subexpr])
+                # NOTE: Never needs to unnest `And` grammars here in the official implementation.
+                neg_subexpr: Grammar
+                if is_default_and_grammar(range_subexpr):
+                    neg_subexpr = And([String("-")] + range_subexpr.subexprs)
+                else:
+                    neg_subexpr = And([String("-"), range_subexpr])
                 subexprs.append(neg_subexpr)
                 subexprs_n += 1
             incl_zero = self.minval <= 0 <= self.maxval
@@ -226,9 +214,7 @@ class JSONInteger(JSONComposition):
                     0 if incl_zero else 1,
                     self.maxval,
                 )
-                if isinstance(nonneg_subexpr, Or) and (
-                    nonneg_subexpr.quantifier == (1, 1)
-                ):
+                if is_default_or_grammar(nonneg_subexpr):
                     subexprs.extend(nonneg_subexpr.subexprs)
                     subexprs_n += len(nonneg_subexpr.subexprs)
                 else:

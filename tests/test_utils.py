@@ -19,7 +19,7 @@ from grammatica.utils import (
         ("😀", "\\U0001F600"),  # Emoji (5+ char codepoint)
     ],
 )
-def test_char_to_cpoint(char, expected):
+def test_char_to_cpoint(char: str, expected: str) -> None:
     assert char_to_cpoint(char) == expected
 
 
@@ -33,7 +33,7 @@ def test_char_to_cpoint(char, expected):
         (128512, "\\U0001F600"),  # emoji (5+ digits)
     ],
 )
-def test_ord_to_cpoint(ordinal, expected):
+def test_ord_to_cpoint(ordinal: int, expected: str) -> None:
     assert ord_to_cpoint(ordinal) == expected
 
 
@@ -48,7 +48,7 @@ def test_ord_to_cpoint(ordinal, expected):
         ("😀", "\\x1F600"),
     ],
 )
-def test_char_to_hex(char, expected):
+def test_char_to_hex(char: str, expected: str) -> None:
     assert char_to_hex(char) == expected
 
 
@@ -63,5 +63,5 @@ def test_char_to_hex(char, expected):
         (128512, "\\x1F600"),  # emoji (5+ digits)
     ],
 )
-def test_ord_to_hex(ordinal, expected):
+def test_ord_to_hex(ordinal: int, expected: str) -> None:
     assert ord_to_hex(ordinal) == expected

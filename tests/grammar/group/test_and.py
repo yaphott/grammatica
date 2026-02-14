@@ -1,6 +1,14 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
-from grammatica.grammar import CharRange, String
+from grammatica.grammar import (
+    CharRange,
+    Grammar,
+    String,
+)
 from grammatica.grammar.group import (
     And,
     Or,
@@ -17,17 +25,21 @@ except ImportError:
     from tests.helpers import fmt_result
 
 
+if TYPE_CHECKING:
+    from typing import Any
+
+
 @pytest.mark.parametrize(
     "test_case",
     [
         {
             "description": "Empty And",
-            "grammar": And([]),
+            "grammar": And[Grammar]([]),
             "expected": None,
         },
         {
             "description": "Empty And with (0, 1) quantifier",
-            "grammar": And([], quantifier=(0, 1)),
+            "grammar": And[Grammar]([], quantifier=(0, 1)),
             "expected": None,
         },
         {
@@ -40,7 +52,7 @@ except ImportError:
             "grammar": And(
                 [
                     And([String("a"), Or([String("x"), String("y")])]),
-                    And([String("b"), CharRange([["0", "9"]])]),
+                    And([String("b"), CharRange([("0", "9")])]),
                 ],
             ),
             "expected": And(
@@ -48,7 +60,7 @@ except ImportError:
                     String("a"),
                     Or([String("x"), String("y")]),
                     String("b"),
-                    CharRange([["0", "9"]]),
+                    CharRange([("0", "9")]),
                 ],
             ),
         },
@@ -400,7 +412,7 @@ except ImportError:
         # },
     ],
 )
-def test_and_simplify(test_case):
+def test_and_simplify(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].simplify()
     assert (actual == test_case["expected"]) and (
         (test_case["expected"] is not actual) or (test_case["expected"] is actual is None)
@@ -414,7 +426,7 @@ def test_and_simplify(test_case):
     )
 
 
-def test_complex_simplify():
+def test_complex_simplify() -> None:
     grammar = And(
         [
             Or(
@@ -455,7 +467,7 @@ def test_complex_simplify():
     )
 
 
-def test_complex_simplify2():
+def test_complex_simplify2() -> None:
     grammar = And(
         [
             And(
@@ -501,12 +513,12 @@ def test_complex_simplify2():
     [
         {
             "description": "Empty And",
-            "grammar": And([]),
+            "grammar": And[Grammar]([]),
             "expected": None,
         },
         {
             "description": "Empty And with (0, 1) quantifier",
-            "grammar": And([], quantifier=(0, 1)),
+            "grammar": And[Grammar]([], quantifier=(0, 1)),
             "expected": None,
         },
         {
@@ -531,7 +543,7 @@ def test_complex_simplify2():
         },
     ],
 )
-def test_and_render(test_case):
+def test_and_render(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].render()
     assert (actual == test_case["expected"]) and (
         (test_case["expected"] is not actual) or (test_case["expected"] is actual is None)
@@ -550,7 +562,7 @@ def test_and_render(test_case):
     [
         {
             "description": "Empty And",
-            "grammar": And([]),
+            "grammar": And[Grammar]([]),
             "expected": False,
         },
         {
@@ -585,7 +597,7 @@ def test_and_render(test_case):
         },
     ],
 )
-def test_and_needs_wrapped(test_case):
+def test_and_needs_wrapped(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].needs_wrapped()
     assert actual is test_case["expected"], "\n".join(
         (
@@ -597,7 +609,7 @@ def test_and_needs_wrapped(test_case):
     )
 
 
-def test_and_attrs_dict():
+def test_and_attrs_dict() -> None:
     string_a = String("a")
     string_b = String("b")
     grammar = And([string_a, string_b], quantifier=(1, 2))
@@ -665,7 +677,7 @@ def test_and_attrs_dict():
         },
     ],
 )
-def test_merge_adjacent_default_and_grammars(test_case):
+def test_merge_adjacent_default_and_grammars(test_case: dict[str, Any]) -> None:
     subexprs = [expr.copy() for expr in test_case["subexprs"]]
     n = len(subexprs)
     new_n = merge_adjacent_default_and_grammars(subexprs, n)

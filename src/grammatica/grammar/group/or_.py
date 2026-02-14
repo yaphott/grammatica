@@ -5,27 +5,40 @@ Classes and utilities for logical OR operations.
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from grammatica.grammar.group.and_ import And
-from grammatica.grammar.group.base import GroupGrammar
+from grammatica.grammar.group.base import (
+    G,
+    GroupGrammar,
+    is_default_group_grammar,
+    is_default_single_group_grammar,
+    is_group_grammar,
+    is_optional_group_grammar,
+)
 
 if sys.version_info >= (3, 12):  # pragma: no cover
     from typing import override
 else:  # pragma: no cover
     from typing_extensions import override
 
+if sys.version_info >= (3, 10):  # pragma: no cover
+    from typing import TypeGuard
+else:  # pragma: no cover
+    from typing_extensions import TypeGuard
+
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Sequence
+    from typing import Any
 
     from grammatica.grammar.base import Grammar
 
 
-class Or(GroupGrammar):
+class Or(GroupGrammar[G]):
     """Grouped grammar that represents a logical OR operation between grammars.
 
     Args:
-        subexprs (Iterable[Grammar]): Grammars to group with OR logic.
+        subexprs (Sequence[G]): Grammars to group with OR logic.
         quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions the expression must match. Defaults to (1, 1).
 
     Raises:
@@ -46,7 +59,7 @@ class Or(GroupGrammar):
 
     def __init__(
         self,
-        subexprs: Iterable[Grammar],
+        subexprs: Sequence[G],
         quantifier: int | tuple[int, int | None] = (1, 1),
     ) -> None:
         super().__init__(
@@ -54,7 +67,7 @@ class Or(GroupGrammar):
             quantifier=quantifier,
         )
 
-    def render(self, wrap: bool = True, **kwargs) -> str | None:
+    def render(self, wrap: bool = True, **kwargs: Any) -> str | None:
         """Render the grammar as a regular expression.
 
         Args:
@@ -193,16 +206,10 @@ class Or(GroupGrammar):
             if self.quantifier == (1, 1):
                 return False
             # Recursively look for the first non-default (1, 1) subexpression
-            subexpr = self.subexprs[0]
-            wrap = isinstance(subexpr, GroupGrammar)
-            while (
-                wrap
-                and (cast(GroupGrammar, subexpr).quantifier == (1, 1))
-                and (len(cast(GroupGrammar, subexpr).subexprs) == 1)
-            ):
-                subexpr = cast(GroupGrammar, subexpr).subexprs[0]
-                wrap = isinstance(subexpr, GroupGrammar)
-            return wrap
+            subexpr: Grammar = self.subexprs[0]
+            while is_default_single_group_grammar(subexpr):
+                subexpr = subexpr.subexprs[0]
+            return is_group_grammar(subexpr)
         return True
 
     @override
@@ -333,7 +340,7 @@ class Or(GroupGrammar):
 
     @staticmethod
     def simplify_subexprs(
-        original_subexprs: list[Grammar],
+        original_subexprs: Sequence[G],
         quantifier: tuple[int, int | None],
     ) -> Grammar | None:
         """Simplify the provided subexpressions for the grouped grammar.
@@ -342,7 +349,7 @@ class Or(GroupGrammar):
             The resulting grammar and its parts are copies, and the original grammar is not modified.
 
         Args:
-            original_subexprs (list[Grammar]): Subexpressions to simplify.
+            original_subexprs (Sequence[G]): Subexpressions to simplify.
             quantifier (tuple[int, int | None]): Quantifier for the expression.
 
         Returns:
@@ -385,15 +392,24 @@ class Or(GroupGrammar):
             return Or.simplify_subexprs(subexprs, quantifier)
 
         # Or that is optional (0, n) containing subexpressions that are all optional (0, n) does not need to then be optional itself
-        if (quantifier[0] == 0) and all(
-            map(
-                lambda x: isinstance(x, GroupGrammar) and (x.quantifier[0] == 0),
-                subexprs,
-            )
-        ):
+        if (quantifier[0] == 0) and all(map(is_optional_group_grammar, subexprs)):
             return Or.simplify_subexprs(subexprs, (1, quantifier[1]))
 
         return Or(subexprs, quantifier=quantifier)
+
+
+def is_or_grammar(g: Grammar) -> TypeGuard[Or[Grammar]]:
+    return isinstance(g, Or)
+
+
+def is_default_or_grammar(g: Grammar) -> TypeGuard[Or[Grammar]]:
+    return is_default_group_grammar(g) and isinstance(g, Or)
+
+
+def _get_or_subexprs(g: Grammar) -> list[Grammar]:
+    if not is_or_grammar(g):
+        raise TypeError(f"Expected Or grammar, got {type(g).__name__}")
+    return g.subexprs
 
 
 def merge_adjacent_default_or_grammars(subexprs: list[Grammar], n: int) -> int:
@@ -408,9 +424,10 @@ def merge_adjacent_default_or_grammars(subexprs: list[Grammar], n: int) -> int:
     """
     if n < 2:
         return n
+
     last_idx = -1
     for i in range(n - 1, -1, -1):
-        if isinstance(subexprs[i], Or) and (cast(Or, subexprs[i]).quantifier == (1, 1)):
+        if is_default_or_grammar(subexprs[i]):
             if last_idx < 1:
                 last_idx = i
             else:
@@ -418,20 +435,20 @@ def merge_adjacent_default_or_grammars(subexprs: list[Grammar], n: int) -> int:
         else:
             if last_idx > 0:
                 subexprs[i + 1] = Or(
-                    (
+                    tuple(
                         s
                         for subexpr in subexprs[i + 1 : last_idx + 1]
-                        for s in cast(Or, subexpr).subexprs
+                        for s in _get_or_subexprs(subexpr)
                     )
                 )
                 del subexprs[i + 2 : last_idx + 1]
             last_idx = -1
     if last_idx > 0:
         subexprs[0] = Or(
-            (
+            tuple(
                 s
                 for subexpr in subexprs[0 : last_idx + 1]
-                for s in cast(Or, subexpr).subexprs
+                for s in _get_or_subexprs(subexpr)
             )
         )
         del subexprs[1 : last_idx + 1]

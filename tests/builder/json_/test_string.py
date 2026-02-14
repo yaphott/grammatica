@@ -1,8 +1,12 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
-from grammatica.builder.json_.string import JSONString, JSONStringLiteral
-from grammatica.grammar.group.or_ import Or
-from grammatica.grammar.string import String
+from grammatica.builder.json_ import JSONString, JSONStringLiteral
+from grammatica.grammar import String
+from grammatica.grammar.group import Or
 
 try:
     from ...helpers import fmt_result
@@ -12,6 +16,9 @@ except ImportError:
 
     sys.path.append(path.dirname(path.dirname(path.dirname(path.abspath(__file__)))))
     from tests.helpers import fmt_result
+
+if TYPE_CHECKING:
+    from typing import Any
 
 
 @pytest.mark.parametrize(
@@ -43,7 +50,7 @@ except ImportError:
         },
     ],
 )
-def test_json_string_literal_grammar(test_case):
+def test_json_string_literal_grammar(test_case: dict[str, Any]) -> None:
     component = JSONStringLiteral(test_case["value"], ensure_ascii=test_case["ensure_ascii"])
     actual = component.grammar()
     assert actual == test_case["expected"], "\n".join(
@@ -57,7 +64,7 @@ def test_json_string_literal_grammar(test_case):
     )
 
 
-def test_json_string_literal_attrs_dict():
+def test_json_string_literal_attrs_dict() -> None:
     component = JSONStringLiteral("gandalf😀", ensure_ascii=False)
     expected = {"value": "gandalf😀", "ensure_ascii": False}
     actual = component.attrs_dict()
@@ -90,7 +97,7 @@ def test_json_string_literal_attrs_dict():
         },
     ],
 )
-def test_json_string_literal_as_string(test_case):
+def test_json_string_literal_as_string(test_case: dict[str, Any]) -> None:
     actual = test_case["component"].as_string(indent=None)
     assert actual == test_case["expected"], "\n".join(
         (
@@ -100,42 +107,3 @@ def test_json_string_literal_as_string(test_case):
             f"Actual: {fmt_result(actual)!s}",
         )
     )
-
-
-# def test_json_boolean_grammar():
-#     component = JSONBoolean()
-#     actual = component.grammar()
-#     expected = Or([String("true"), String("false")])
-#     assert actual == expected, "\n".join(
-#         (
-#             f"Component: {fmt_result(component)!s}",
-#             f"Expected: {fmt_result(expected)!s}",
-#             f"Actual: {fmt_result(actual)!s}",
-#         )
-#     )
-#
-#
-# def test_json_boolean_attrs_dict():
-#     component = JSONBoolean()
-#     actual = component.attrs_dict()
-#     expected = {}
-#     assert actual == expected, "\n".join(
-#         (
-#             f"Component: {fmt_result(component)!s}",
-#             f"Expected: {fmt_result(expected)!s}",
-#             f"Actual: {fmt_result(actual)!s}",
-#         )
-#     )
-#
-#
-# def test_json_boolean_as_string():
-#     component = JSONBoolean()
-#     actual = component.as_string(indent=None)
-#     expected = "JSONBoolean()"
-#     assert actual == expected, "\n".join(
-#         (
-#             f"Component: {fmt_result(component)!s}",
-#             f"Expected: {fmt_result(expected)!s}",
-#             f"Actual: {fmt_result(actual)!s}",
-#         )
-#     )

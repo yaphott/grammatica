@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
 from grammatica.constants import (
@@ -16,6 +20,9 @@ except ImportError:
 
     sys.path.append(path.dirname(path.dirname(path.abspath(__file__))))
     from tests.helpers import fmt_result
+
+if TYPE_CHECKING:
+    from typing import Any
 
 
 @pytest.mark.parametrize(
@@ -58,7 +65,7 @@ except ImportError:
         },
     ],
 )
-def test_string_render(test_case):
+def test_string_render(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].render()
     assert actual == test_case["expected"], "\n".join(
         (
@@ -90,7 +97,7 @@ def test_string_render(test_case):
         },
     ],
 )
-def test_string_simplify(test_case):
+def test_string_simplify(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].simplify()
     assert (actual == test_case["expected"]) and (
         (test_case["expected"] is not actual) or (test_case["expected"] is actual is None)
@@ -104,12 +111,12 @@ def test_string_simplify(test_case):
     )
 
 
-def test_string_attrs_dict():
+def test_string_attrs_dict() -> None:
     grammar = String("test")
     assert grammar.attrs_dict() == {"value": "test"}
 
 
-def test_string_as_string():
+def test_string_as_string() -> None:
     grammar = String("test")
     assert grammar.as_string(indent=None) == grammar.as_string(indent=2) == "String(value='test')"
 
@@ -144,7 +151,7 @@ def test_string_as_string():
         },
     ],
 )
-def test_merge_adjacent_string_grammars(test_case):
+def test_merge_adjacent_string_grammars(test_case: dict[str, Any]) -> None:
     subexprs = [expr.copy() for expr in test_case["subexprs"]]
     n = len(subexprs)
     new_n = merge_adjacent_string_grammars(subexprs, n)

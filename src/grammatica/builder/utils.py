@@ -7,8 +7,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from grammatica.grammar.char_range import CharRange
-from grammatica.grammar.group.and_ import And
-from grammatica.grammar.group.or_ import Or
+from grammatica.grammar.group.and_ import And, is_default_and_grammar
+from grammatica.grammar.group.or_ import Or, is_default_or_grammar
 from grammatica.grammar.string import String
 
 if TYPE_CHECKING:
@@ -19,7 +19,7 @@ class NumberUtil:
     """Utility for constructing grammars to match numbers."""
 
     @staticmethod
-    def digits_expr(k: int) -> CharRange | And:
+    def digits_expr(k: int) -> CharRange | And[CharRange | And[CharRange]]:
         """Construct a grammar that matches exactly k digits (for k > 0).
 
         Note:
@@ -29,7 +29,7 @@ class NumberUtil:
             k (int): Number of digits to match.
 
         Returns:
-            CharRange | And: Grammar that matches exactly k digits.
+            CharRange | And[CharRange | And[CharRange]]: Grammar that matches exactly k digits.
         """
         assert k > 0
         if k == 1:
@@ -47,11 +47,11 @@ class NumberUtil:
         )
 
     @staticmethod
-    def unbounded_positive_expr() -> And:
+    def unbounded_positive_expr() -> And[CharRange | And[CharRange]]:
         """Construct a grammar that matches all positive integers [1, infinity).
 
         Returns:
-            And: Grammar that matches all positive integers.
+            And[CharRange | And[CharRange]]: Grammar that matches all positive integers.
         """
         return And(
             [
@@ -65,7 +65,7 @@ class NumberUtil:
         cls,
         minval: int,
         reverse: bool = False,
-    ) -> And | Or:
+    ) -> Grammar:
         """Construct a grammar that matches positive integers [minval, infinity).
 
         Note:
@@ -76,18 +76,18 @@ class NumberUtil:
             reverse (bool, optional): Whether to reverse the order of subexpressions. Defaults to False.
 
         Returns:
-            And | Or: Grammar that matches all non-negative integers >= minval.
+            Grammar: Grammar that matches all non-negative integers >= minval.
         """
         assert minval > 0
         if minval == 1:
             return cls.unbounded_positive_expr()
-        subexprs = []
+        subexprs: list[Grammar] = []
         # 1. Match numbers from minval to 10^len_min - 1 (same digit length as minval)
         smin = str(minval)
         len_min = len(smin)
         block_hi = (10**len_min) - 1
         block_subexpr = cls.same_quantifier_expr(smin, str(block_hi))
-        if isinstance(block_subexpr, Or) and (block_subexpr.quantifier == (1, 1)):
+        if is_default_or_grammar(block_subexpr):
             subexprs.extend(block_subexpr.subexprs)
         else:
             subexprs.append(block_subexpr)
@@ -147,7 +147,7 @@ class NumberUtil:
         if first_lo == first_hi:
             subexprs.append(String(first_lo))
             rest_subexpr = cls.same_quantifier_expr(rest_lo, rest_hi)
-            if isinstance(rest_subexpr, And) and (rest_subexpr.quantifier == (1, 1)):
+            if is_default_and_grammar(rest_subexpr):
                 subexprs.extend(rest_subexpr.subexprs)
             else:
                 subexprs.append(rest_subexpr)
@@ -155,8 +155,8 @@ class NumberUtil:
 
         # 1. From first_lo + [rest_lo.."9"*length]
         len_rest_lo = len(rest_lo)
-        rest_lo_subexpr = cls.same_quantifier_expr(rest_lo, "9" * len_rest_lo)
-        if isinstance(rest_lo_subexpr, And) and (rest_lo_subexpr.quantifier == (1, 1)):
+        rest_lo_subexpr: Grammar = cls.same_quantifier_expr(rest_lo, "9" * len_rest_lo)
+        if is_default_and_grammar(rest_lo_subexpr):
             subexprs.append(And([String(first_lo)] + rest_lo_subexpr.subexprs))
         else:
             subexprs.append(And([String(first_lo), rest_lo_subexpr]))
@@ -196,7 +196,7 @@ class NumberUtil:
 
         # 3. From first_hi + ["0"*length..rest_hi]
         rest_hi_subexpr = cls.same_quantifier_expr("0" * len_rest_lo, rest_hi)
-        if isinstance(rest_hi_subexpr, And) and (rest_hi_subexpr.quantifier == (1, 1)):
+        if is_default_and_grammar(rest_hi_subexpr):
             subexprs.append(And([String(first_hi)] + rest_hi_subexpr.subexprs))
         else:
             subexprs.append(And([String(first_hi), rest_hi_subexpr]))
@@ -246,7 +246,7 @@ class NumberUtil:
             else:
                 # Covers partial block of length
                 part_subexpr = cls.same_quantifier_expr(str(this_lo), str(this_hi))
-                if isinstance(part_subexpr, Or) and (part_subexpr.quantifier == (1, 1)):
+                if is_default_or_grammar(part_subexpr):
                     subexprs.extend(part_subexpr.subexprs)
                     n += len(part_subexpr.subexprs)
                 else:

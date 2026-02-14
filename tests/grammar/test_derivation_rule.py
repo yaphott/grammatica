@@ -1,6 +1,14 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
-from grammatica.grammar import DerivationRule, String
+from grammatica.grammar import (
+    DerivationRule,
+    Grammar,
+    String,
+)
 from grammatica.grammar.group import And, Or
 
 try:
@@ -13,17 +21,21 @@ except ImportError:
     from tests.helpers import fmt_result
 
 
-def test_derivation_rule_case_insensitive_symbol():
+if TYPE_CHECKING:
+    from typing import Any
+
+
+def test_derivation_rule_case_insensitive_symbol() -> None:
     rule = DerivationRule("Test-Symbol", String("value"))
     assert rule.symbol == "test-symbol"
 
 
-def test_derivation_rule_validation_empty_symbol():
+def test_derivation_rule_validation_empty_symbol() -> None:
     with pytest.raises(ValueError, match="Derivation rule symbol cannot be empty"):
         DerivationRule("", String("value"))
 
 
-def test_derivation_rule_validation_invalid_symbol_prefix():
+def test_derivation_rule_validation_invalid_symbol_prefix() -> None:
     with pytest.raises(
         ValueError,
         match="Derivation rule symbol must start with an alphabetic character \\(a-z, A-Z\\)",
@@ -31,7 +43,7 @@ def test_derivation_rule_validation_invalid_symbol_prefix():
         DerivationRule("1invalid", String("value"))
 
 
-def test_derivation_rule_validation_invalid_symbol_characters():
+def test_derivation_rule_validation_invalid_symbol_characters() -> None:
     with pytest.raises(
         ValueError,
         match="Derivation rule symbol must contain only alphanumeric characters \\(a-z, A-Z, 0-9\\) and hyphens \\(-\\) after the first character",
@@ -64,7 +76,7 @@ def test_derivation_rule_validation_invalid_symbol_characters():
         },
     ],
 )
-def test_derivation_rule_render_full(test_case):
+def test_derivation_rule_render_full(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].render(full=True)
     assert actual == test_case["expected"], "\n".join(
         (
@@ -91,7 +103,7 @@ def test_derivation_rule_render_full(test_case):
         },
     ],
 )
-def test_derivation_rule_render_not_full(test_case):
+def test_derivation_rule_render_not_full(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].render(full=False)
     assert actual == test_case["expected"], "\n".join(
         (
@@ -144,7 +156,7 @@ def test_derivation_rule_render_not_full(test_case):
         },
     ],
 )
-def test_derivation_rule_render_wrap(test_case):
+def test_derivation_rule_render_wrap(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].render(full=True, wrap=test_case["wrap"])
     assert actual == test_case["expected"], "\n".join(
         (
@@ -166,12 +178,12 @@ def test_derivation_rule_render_wrap(test_case):
         },
         {
             "description": "Grammar that simplifies to None returns None",
-            "grammar": DerivationRule("empty", And([])),
+            "grammar": DerivationRule("empty", And[Grammar]([])),
             "expected": None,
         },
     ],
 )
-def test_derivation_rule_simplify(test_case):
+def test_derivation_rule_simplify(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].simplify()
     assert (actual == test_case["expected"]) and (
         (test_case["expected"] is not actual) or (test_case["expected"] is actual is None)
@@ -185,7 +197,7 @@ def test_derivation_rule_simplify(test_case):
     )
 
 
-def test_derivation_rule_attrs_dict():
+def test_derivation_rule_attrs_dict() -> None:
     symbol = "test-symbol"
     grammar = String("test_value")
     rule = DerivationRule(symbol, grammar)
@@ -216,5 +228,5 @@ def test_derivation_rule_attrs_dict():
         ),
     ],
 )
-def test_derivation_rule_as_string(grammar, indent, expected):
+def test_derivation_rule_as_string(grammar: DerivationRule, indent: int | None, expected: str) -> None:
     assert grammar.as_string(indent=indent) == expected

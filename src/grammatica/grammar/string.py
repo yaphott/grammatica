@@ -5,7 +5,7 @@ Classes and utilities for string literal expressions.
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from grammatica.constants import (
     ALWAYS_SAFE_CHARS,
@@ -19,6 +19,12 @@ if sys.version_info >= (3, 12):  # pragma: no cover
     from typing import override
 else:  # pragma: no cover
     from typing_extensions import override
+
+
+if sys.version_info >= (3, 10):  # pragma: no cover
+    from typing import TypeGuard
+else:  # pragma: no cover
+    from typing_extensions import TypeGuard
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -46,7 +52,7 @@ class String(Grammar):
         self.value: str = "".join(value)
         """String to match exactly."""
 
-    def render(self, **kwargs) -> str | None:
+    def render(self, **kwargs: Any) -> str | None:
         """Render the grammar as a regular expression.
 
         Args:
@@ -153,9 +159,27 @@ def merge_adjacent_string_grammars(subexprs: list[Grammar], n: int) -> int:
 
     Returns:
         int: Number of subexpressions after merging.
+
+    Examples:
+        >>> from grammatica.grammar import String
+        >>> from grammatica.grammar.string import merge_adjacent_string_grammars
+        >>> subexprs = [String("a"), String("b"), String("c")]
+        >>> n = merge_adjacent_string_grammars(subexprs, 3)
+        >>> n
+        1
+        >>> subexprs[0]
+        String(value='abc')
     """
     if n < 2:
         return n
+
+    def _is_string_grammar(g: Grammar) -> TypeGuard[String]:
+        return isinstance(g, String)
+
+    def _string_value(g: Grammar) -> str:
+        if _is_string_grammar(g):
+            return g.value
+        raise TypeError(f"Expected String grammar, got {type(g).__name__}")
 
     last_idx = -1
     for i in range(n - 1, -1, -1):
@@ -167,17 +191,13 @@ def merge_adjacent_string_grammars(subexprs: list[Grammar], n: int) -> int:
         else:
             if last_idx > 0:
                 subexprs[i + 1] = String(
-                    "".join(
-                        cast(String, s).value for s in subexprs[i + 1 : last_idx + 1]
-                    )
+                    "".join(_string_value(s) for s in subexprs[i + 1 : last_idx + 1])
                 )
                 del subexprs[i + 2 : last_idx + 1]
             last_idx = -1
-
     if last_idx > 0:
         subexprs[0] = String(
-            "".join(cast(String, s).value for s in subexprs[0 : last_idx + 1])
+            "".join(_string_value(s) for s in subexprs[0 : last_idx + 1])
         )
         del subexprs[1 : last_idx + 1]
-
     return n

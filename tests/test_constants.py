@@ -67,7 +67,7 @@ from grammatica.constants import (
         ("😀", False),
     ],
 )
-def test_always_safe_chars(char, expected):
+def test_always_safe_chars(char: str, expected: bool) -> None:
     assert (char in ALWAYS_SAFE_CHARS) == expected
 
 
@@ -79,7 +79,7 @@ def test_always_safe_chars(char, expected):
         ("\t", "\\t"),
     ],
 )
-def test_char_escape_map_has_escape(char, expected):
+def test_char_escape_map_has_escape(char: str, expected: str) -> None:
     assert char in CHAR_ESCAPE_MAP
     assert CHAR_ESCAPE_MAP[char] == expected
 
@@ -98,7 +98,7 @@ def test_char_escape_map_has_escape(char, expected):
         "]",
     ],
 )
-def test_char_escape_map_no_escape(char):
+def test_char_escape_map_no_escape(char: str) -> None:
     assert char not in CHAR_ESCAPE_MAP
 
 
@@ -115,7 +115,7 @@ def test_char_escape_map_no_escape(char):
         (" ", False),
     ],
 )
-def test_string_literal_escape_chars(char, expected):
+def test_string_literal_escape_chars(char: str, expected: bool) -> None:
     assert (char in STRING_LITERAL_ESCAPE_CHARS) == expected
 
 
@@ -132,5 +132,5 @@ def test_string_literal_escape_chars(char, expected):
         (" ", False),
     ],
 )
-def test_range_escape_chars(char, expected):
+def test_range_escape_chars(char: str, expected: bool) -> None:
     assert (char in RANGE_ESCAPE_CHARS) == expected

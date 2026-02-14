@@ -1,6 +1,10 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
-from grammatica.grammar import String
+from grammatica.grammar import Grammar, String
 from grammatica.grammar.group import (
     And,
     Or,
@@ -17,17 +21,21 @@ except ImportError:
     from tests.helpers import fmt_result
 
 
+if TYPE_CHECKING:
+    from typing import Any
+
+
 @pytest.mark.parametrize(
     "test_case",
     [
         {
             "description": "Empty Or",
-            "grammar": Or([]),
+            "grammar": Or[Grammar]([]),
             "expected": None,
         },
         {
             "description": "Empty Or with (0, 1) quantifier",
-            "grammar": Or([], quantifier=(0, 1)),
+            "grammar": Or[Grammar]([], quantifier=(0, 1)),
             "expected": None,
         },
         {
@@ -144,7 +152,7 @@ except ImportError:
         },
     ],
 )
-def test_or_simplify(test_case):
+def test_or_simplify(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].simplify()
     assert (actual == test_case["expected"]) and (
         (test_case["expected"] is not actual) or (test_case["expected"] is actual is None)
@@ -163,12 +171,12 @@ def test_or_simplify(test_case):
     [
         {
             "description": "Empty Or",
-            "grammar": Or([]),
+            "grammar": Or[Grammar]([]),
             "expected": None,
         },
         {
             "description": "Empty Or with (0, 1) quantifier",
-            "grammar": Or([], quantifier=(0, 1)),
+            "grammar": Or[Grammar]([], quantifier=(0, 1)),
             "expected": None,
         },
         {
@@ -208,7 +216,7 @@ def test_or_simplify(test_case):
         },
     ],
 )
-def test_or_render(test_case):
+def test_or_render(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].render()
     assert (actual == test_case["expected"]) and (
         (test_case["expected"] is not actual) or (test_case["expected"] is actual is None)
@@ -227,7 +235,7 @@ def test_or_render(test_case):
     [
         {
             "description": "Empty Or",
-            "grammar": Or([]),
+            "grammar": Or[Grammar]([]),
             "expected": False,
         },
         {
@@ -262,7 +270,7 @@ def test_or_render(test_case):
         },
     ],
 )
-def test_or_needs_wrapped(test_case):
+def test_or_needs_wrapped(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].needs_wrapped()
     assert actual is test_case["expected"], "\n".join(
         (
@@ -274,7 +282,7 @@ def test_or_needs_wrapped(test_case):
     )
 
 
-def test_or_attrs_dict():
+def test_or_attrs_dict() -> None:
     string_a = String("a")
     string_b = String("b")
     or_expr = Or([string_a, string_b], quantifier=(1, 2))
@@ -338,7 +346,7 @@ def test_or_attrs_dict():
         },
     ],
 )
-def test_merge_adjacent_default_or_grammars(test_case):
+def test_merge_adjacent_default_or_grammars(test_case: dict[str, Any]) -> None:
     subexprs = [expr.copy() for expr in test_case["subexprs"]]
     n = len(subexprs)
     new_n = merge_adjacent_default_or_grammars(subexprs, n)

@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
 from grammatica.constants import (
@@ -5,8 +9,7 @@ from grammatica.constants import (
     CHAR_ESCAPE_MAP,
     RANGE_ESCAPE_CHARS,
 )
-from grammatica.grammar.char_range import CharRange
-from grammatica.grammar.string import String
+from grammatica.grammar import CharRange, String
 
 try:
     from ..helpers import fmt_result
@@ -17,45 +20,48 @@ except ImportError:
     sys.path.append(path.dirname(path.dirname(path.abspath(__file__))))
     from tests.helpers import fmt_result
 
+if TYPE_CHECKING:
+    from typing import Any
 
-def test_char_range_render_empty():
+
+def test_char_range_render_empty() -> None:
     grammar = CharRange([("a", "z")])
     grammar.char_ranges = []
     assert grammar.render() is None
 
 
-def test_char_range_from_chars():
+def test_char_range_from_chars() -> None:
     assert CharRange.from_chars("abcxyz") == CharRange([("a", "c"), ("x", "z")])
 
 
-def test_char_range_from_chars_negated():
+def test_char_range_from_chars_negated() -> None:
     assert CharRange.from_chars("xyz", negate=True) == CharRange([("x", "z")], negate=True)
 
 
-def test_char_range_from_ords():
+def test_char_range_from_ords() -> None:
     assert CharRange.from_ords([97, 98, 99, 120, 121, 122]) == CharRange([("a", "c"), ("x", "z")])
 
 
-def test_char_range_from_ords_negated():
+def test_char_range_from_ords_negated() -> None:
     assert CharRange.from_ords([97, 98, 99, 120, 121, 122], negate=True) == CharRange([("a", "c"), ("x", "z")], negate=True)
 
 
-def test_char_range_validation_empty():
+def test_char_range_validation_empty() -> None:
     with pytest.raises(ValueError, match="char_ranges must not be empty"):
         CharRange([])
 
 
-def test_char_range_validation_start_length():
+def test_char_range_validation_start_length() -> None:
     with pytest.raises(ValueError, match="start must be a single character"):
         CharRange([("ab", "z")])
 
 
-def test_char_range_validation_end_length():
+def test_char_range_validation_end_length() -> None:
     with pytest.raises(ValueError, match="end must be a single character"):
         CharRange([("a", "zz")])
 
 
-def test_char_range_validation_end_before_start():
+def test_char_range_validation_end_before_start() -> None:
     with pytest.raises(ValueError, match="end must be greater than or equal to start"):
         CharRange([("z", "a")])
 
@@ -85,7 +91,7 @@ def test_char_range_validation_end_before_start():
         },
     ],
 )
-def test_char_range_simplify(test_case):
+def test_char_range_simplify(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].simplify()
     assert (actual == test_case["expected"]) and (
         (test_case["expected"] is not actual) or (test_case["expected"] is actual is None)
@@ -99,7 +105,7 @@ def test_char_range_simplify(test_case):
     )
 
 
-def test_char_range_simplify_empty():
+def test_char_range_simplify_empty() -> None:
     grammar = CharRange([("a", "z")])
     grammar.char_ranges = []
     assert grammar.simplify() is None
@@ -167,7 +173,7 @@ def test_char_range_simplify_empty():
         for char in map(chr, frozenset({0x00, 0x01, 0x02, 0x03, 0x04, 0x7F, 0x80, 0x81, 0xFF}))
     ],
 )
-def test_char_range_render(test_case):
+def test_char_range_render(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].render()
     assert actual == test_case["expected"], "\n".join(
         (
@@ -179,13 +185,13 @@ def test_char_range_render(test_case):
     )
 
 
-def test_char_range_as_string():
+def test_char_range_as_string() -> None:
     grammar = CharRange([("a", "z")])
     assert grammar.as_string(indent=None) == "CharRange(char_ranges=[('a', 'z')], negate=False)"
     assert grammar.as_string(indent=2) == "CharRange(\n  char_ranges=[\n    ('a', 'z')\n  ],\n  negate=False\n)"
 
 
-def test_char_range_attrs_dict():
+def test_char_range_attrs_dict() -> None:
     grammar = CharRange([("a", "z")])
     assert grammar.attrs_dict() == {
         "char_ranges": [("a", "z")],

@@ -55,7 +55,7 @@ class RuleBuilder(Component, ABC):
         super().__init__()
 
     @abstractmethod
-    def build(self, value: Any, **kwargs) -> list[DerivationRule]:
+    def build(self, value: Any, **kwargs: Any) -> list[DerivationRule]:
         """Build the derivation rules for the given value.
 
         Args:

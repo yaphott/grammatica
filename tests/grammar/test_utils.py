@@ -1,6 +1,10 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
-from grammatica.grammar.string import String
+from grammatica.grammar import String
 from grammatica.utils import value_to_string
 
 try:
@@ -11,6 +15,9 @@ except ImportError:
 
     sys.path.append(path.dirname(path.dirname(path.abspath(__file__))))
     from tests.helpers import fmt_result
+
+if TYPE_CHECKING:
+    from typing import Any
 
 
 @pytest.mark.parametrize(
@@ -88,12 +95,12 @@ except ImportError:
             "(None, False, 42, 4.2, 'test')",
         ),
         # Set
-        (set(), None, "set()"),
-        (set(), 2, "set()"),
+        (set[int](), None, "set()"),
+        (set[int](), 2, "set()"),
         ({1, 2}, None, "{1, 2}"),
         ({1, 2}, 2, "{1, 2}"),
-        (frozenset(), None, "frozenset()"),
-        (frozenset(), 2, "frozenset()"),
+        (frozenset[int](), None, "frozenset()"),
+        (frozenset[int](), 2, "frozenset()"),
         (frozenset({1, 2}), None, "frozenset({1, 2})"),
         (frozenset({1, 2}), 2, "frozenset({1, 2})"),
         # Dict
@@ -134,7 +141,7 @@ except ImportError:
         ),
     ],
 )
-def test_value_to_string(value, indent, expected):
+def test_value_to_string(value: Any, indent: int | None, expected: str) -> None:
     actual = value_to_string(value, indent=indent)
     assert actual == expected, "\n".join(
         (
@@ -145,7 +152,7 @@ def test_value_to_string(value, indent, expected):
     )
 
 
-def test_value_to_string_unsupported_type():
+def test_value_to_string_unsupported_type() -> None:
     class CustomType:
         pass
 

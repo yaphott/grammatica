@@ -83,7 +83,7 @@ class Component(ABC):
     def __str__(self) -> str:
         return self.as_string(indent=None)
 
-    def equals(self, other: Any, **kwargs) -> bool:
+    def equals(self, other: Any, **kwargs: Any) -> bool:
         """Check equality with another value.
 
         Args:

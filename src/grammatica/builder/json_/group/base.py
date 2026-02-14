@@ -1,5 +1,6 @@
 """
-Base grouped composition and rule builder classes that construct a grammar to match JSON object types.
+Base grouped composition and rule builder classes that construct a grammar
+    to match JSON object types.
 """
 
 from __future__ import annotations

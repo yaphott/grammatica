@@ -5,10 +5,23 @@ Classes and utilities for logical AND operations.
 from __future__ import annotations
 
 import sys
-from collections import namedtuple
-from typing import TYPE_CHECKING, cast
+from typing import (
+    TYPE_CHECKING,
+    NamedTuple,
+    cast,
+)
 
-from grammatica.grammar.group.base import GroupGrammar
+from grammatica.grammar.base import Grammar
+from grammatica.grammar.group.base import (
+    G,
+    GroupGrammar,
+    get_group_grammar_quantifier,
+    get_group_grammar_subexprs,
+    is_default_group_grammar,
+    is_default_single_group_grammar,
+    is_group_grammar,
+    is_optional_group_grammar,
+)
 from grammatica.grammar.string import merge_adjacent_string_grammars
 
 if sys.version_info >= (3, 12):  # pragma: no cover
@@ -16,23 +29,36 @@ if sys.version_info >= (3, 12):  # pragma: no cover
 else:  # pragma: no cover
     from typing_extensions import override
 
+
+if sys.version_info >= (3, 10):  # pragma: no cover
+    from typing import TypeGuard
+else:  # pragma: no cover
+    from typing_extensions import TypeGuard
+
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator
-
-    from grammatica.grammar.base import Grammar
-
-
-GroupWeight: type[tuple] = namedtuple(
-    "GroupWeight",
-    ["removed_size", "chunk_size", "count"],
-)
+    from collections.abc import Iterator, Sequence
+    from typing import Any
 
 
-class And(GroupGrammar):
+class GroupWeight(NamedTuple):
+    """Weight for grouping subexpressions, used to determine the best grouping strategy.
+
+    Attributes:
+        chars_saved (int): Number of characters saved by grouping.
+        group_size (int): Size of the group being considered for grouping.
+        repetition_count (int): Count of repetitions of the group.
+    """
+
+    chars_saved: int
+    group_size: int
+    repetition_count: int
+
+
+class And(GroupGrammar[G]):
     """Grouped grammar that represents a logical AND operation between grammars.
 
     Args:
-        subexprs (Iterable[Grammar]): Grammars to group with AND logic.
+        subexprs (Sequence[G]): Grammars to group with AND logic.
         quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions the expression must match. Defaults to (1, 1).
 
     Raises:
@@ -72,7 +98,7 @@ class And(GroupGrammar):
 
     def __init__(
         self,
-        subexprs: Iterable[Grammar],
+        subexprs: Sequence[G],
         quantifier: int | tuple[int, int | None] = (1, 1),
     ) -> None:
         super().__init__(
@@ -80,7 +106,7 @@ class And(GroupGrammar):
             quantifier=quantifier,
         )
 
-    def render(self, wrap: bool = True, **kwargs) -> str | None:
+    def render(self, wrap: bool = True, **kwargs: Any) -> str | None:
         """Render the grammar as a regular expression.
 
         Args:
@@ -258,16 +284,10 @@ class And(GroupGrammar):
             if self.quantifier == (1, 1):
                 return False
             # Recursively look for the first non-default (1, 1) subexpression
-            subexpr = self.subexprs[0]
-            wrap = isinstance(subexpr, GroupGrammar)
-            while (
-                wrap
-                and (cast(GroupGrammar, subexpr).quantifier == (1, 1))
-                and (len(cast(GroupGrammar, subexpr).subexprs) == 1)
-            ):
-                subexpr = cast(GroupGrammar, subexpr).subexprs[0]
-                wrap = isinstance(subexpr, GroupGrammar)
-            return wrap
+            subexpr: Grammar = self.subexprs[0]
+            while is_default_single_group_grammar(subexpr):
+                subexpr = subexpr.subexprs[0]
+            return is_group_grammar(subexpr)
         return self.quantifier != (1, 1)
 
     @override
@@ -450,7 +470,7 @@ class And(GroupGrammar):
 
     @staticmethod
     def simplify_subexprs(
-        original_subexprs: list[Grammar],
+        original_subexprs: Sequence[G],
         quantifier: tuple[int, int | None],
     ) -> Grammar | None:
         """Simplify the provided subexpressions for the grouped grammar.
@@ -459,7 +479,7 @@ class And(GroupGrammar):
             The resulting grammar and its parts are copies, and the original grammar is not modified.
 
         Args:
-            original_subexprs (list[Grammar]): Subexpressions to simplify.
+            original_subexprs (Sequence[G]): Subexpressions to simplify.
             quantifier (tuple[int, int | None]): Quantifier for the expression.
 
         Returns:
@@ -485,12 +505,7 @@ class And(GroupGrammar):
         # The upper bound of the quantifier is calculated by taking the sum of the upper bounds of the subexpressions and multiplying it by the upper bound of the outer expression
         if (
             quantifier[0] in (0, 1)
-            and all(
-                map(
-                    lambda x: isinstance(x, GroupGrammar) and x.quantifier[0] == 0,
-                    subexprs,
-                )
-            )
+            and all(map(is_optional_group_grammar, subexprs))
             and all(
                 subexprs[i].equals(subexprs[i + 1], check_quantifier=False)
                 for i in range(n - 1)
@@ -498,12 +513,13 @@ class And(GroupGrammar):
         ):
             upper_bound = sum(
                 map(
-                    lambda x: cast(int, cast(GroupGrammar, x).quantifier[1]),
+                    lambda x: cast(int, get_group_grammar_quantifier(x)[1]),
                     subexprs,
                 )
             ) * cast(int, quantifier[1])
-            return cast(GroupGrammar, subexprs[0]).simplify_subexprs(
-                cast(GroupGrammar, subexprs[0]).subexprs,
+            grouped_subexpr = cast(GroupGrammar[Grammar], subexprs[0])
+            return grouped_subexpr.simplify_subexprs(
+                get_group_grammar_subexprs(grouped_subexpr),
                 (0, upper_bound),
             )
 
@@ -514,7 +530,7 @@ class And(GroupGrammar):
             # And that is optional (0, 1) can recursively unwrap to the first simple or non-single, non-default (1, 1), and non-optional (0, 1) grouped grammar.
             if (
                 (quantifier == (0, 1))
-                and isinstance(subexprs[0], GroupGrammar)
+                and is_group_grammar(subexprs[0])
                 and (subexprs[0].quantifier in ((0, 1), (1, 1)))
             ):
                 return And.simplify_subexprs(subexprs[0].subexprs, quantifier)
@@ -530,59 +546,24 @@ class And(GroupGrammar):
             return And.simplify_subexprs(grouped, quantifier)
 
         # And that is optional (0, n) containing subexpressions that are all optional (0, n) does not need to then be optional itself
-        if (quantifier[0] == 0) and all(
-            map(
-                lambda x: isinstance(x, GroupGrammar) and (x.quantifier[0] == 0),
-                subexprs,
-            )
-        ):
+        if (quantifier[0] == 0) and all(map(is_optional_group_grammar, subexprs)):
             return And.simplify_subexprs(subexprs, (1, quantifier[1]))
 
         return And(subexprs, quantifier=quantifier)
 
 
-def merge_adjacent_default_and_grammars(subexprs: list[Grammar], n: int) -> int:
-    """Merge adjacent And expressions having default quantifier (1, 1) in-place.
+def is_and_grammar(g: Grammar) -> TypeGuard[And[Grammar]]:
+    return isinstance(g, And)
 
-    Args:
-        subexprs (list[Grammar]): Subexpressions to merge.
-        n (int): Number of subexpressions.
 
-    Returns:
-        int: Number of subexpressions after merging.
-    """
-    if n < 2:
-        return n
-    last_idx = -1
-    for i in range(n - 1, -1, -1):
-        if isinstance(subexprs[i], And) and (
-            cast(And, subexprs[i]).quantifier == (1, 1)
-        ):
-            if last_idx < 1:
-                last_idx = i
-            else:
-                n -= 1
-        else:
-            if last_idx > 0:
-                subexprs[i + 1] = And(
-                    (
-                        s
-                        for subexpr in subexprs[i + 1 : last_idx + 1]
-                        for s in cast(And, subexpr).subexprs
-                    )
-                )
-                del subexprs[i + 2 : last_idx + 1]
-            last_idx = -1
-    if last_idx > 0:
-        subexprs[0] = And(
-            (
-                s
-                for subexpr in subexprs[0 : last_idx + 1]
-                for s in cast(And, subexpr).subexprs
-            )
-        )
-        del subexprs[1 : last_idx + 1]
-    return n
+def is_default_and_grammar(g: Grammar) -> TypeGuard[And[Grammar]]:
+    return is_default_group_grammar(g) and is_and_grammar(g)
+
+
+def _get_and_subexprs(g: Grammar) -> list[Grammar]:
+    if not is_and_grammar(g):
+        raise TypeError(f"Expected And grammar, got {type(g).__name__}")
+    return g.subexprs
 
 
 def _iter_group_spans(n: int, size: int, offset: int) -> Iterator[tuple[int, int]]:
@@ -603,6 +584,49 @@ def _iter_group_spans(n: int, size: int, offset: int) -> Iterator[tuple[int, int
         if start < 0:
             return
         yield start, end
+
+
+def merge_adjacent_default_and_grammars(subexprs: list[Grammar], n: int) -> int:
+    """Merge adjacent And expressions having default quantifier (1, 1) in-place.
+
+    Args:
+        subexprs (list[Grammar]): Subexpressions to merge.
+        n (int): Number of subexpressions.
+
+    Returns:
+        int: Number of subexpressions after merging.
+    """
+    if n < 2:
+        return n
+
+    last_idx = -1
+    for i in range(n - 1, -1, -1):
+        if is_default_and_grammar(subexprs[i]):
+            if last_idx < 1:
+                last_idx = i
+            else:
+                n -= 1
+        else:
+            if last_idx > 0:
+                subexprs[i + 1] = And(
+                    tuple(
+                        s
+                        for subexpr in subexprs[i + 1 : last_idx + 1]
+                        for s in _get_and_subexprs(subexpr)
+                    )
+                )
+                del subexprs[i + 2 : last_idx + 1]
+            last_idx = -1
+    if last_idx > 0:
+        subexprs[0] = And(
+            tuple(
+                s
+                for subexpr in subexprs[0 : last_idx + 1]
+                for s in _get_and_subexprs(subexpr)
+            )
+        )
+        del subexprs[1 : last_idx + 1]
+    return n
 
 
 def group_repeating_subexprs(

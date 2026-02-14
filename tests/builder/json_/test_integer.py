@@ -1,10 +1,12 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
-from grammatica.builder.json_.integer import JSONInteger, JSONIntegerLiteral
-from grammatica.grammar.char_range import CharRange
-from grammatica.grammar.group.and_ import And
-from grammatica.grammar.group.or_ import Or
-from grammatica.grammar.string import String
+from grammatica.builder.json_ import JSONInteger, JSONIntegerLiteral
+from grammatica.grammar import CharRange, String
+from grammatica.grammar.group import And, Or
 
 try:
     from ...helpers import fmt_result
@@ -15,44 +17,46 @@ except ImportError:
     sys.path.append(path.dirname(path.dirname(path.dirname(path.abspath(__file__)))))
     from tests.helpers import fmt_result
 
+if TYPE_CHECKING:
+    from typing import Any
+
 
 @pytest.mark.parametrize(
     "test_case",
     [
         {
             "description": "Large negative",
-            "value": -1234567890,
+            "component": JSONIntegerLiteral(-1234567890),
             "expected": String("-1234567890"),
         },
         {
             "description": "Negative",
-            "value": -42,
+            "component": JSONIntegerLiteral(-42),
             "expected": String("-42"),
         },
         {
             "description": "Zero",
-            "value": 0,
+            "component": JSONIntegerLiteral(0),
             "expected": String("0"),
         },
         {
             "description": "Positive",
-            "value": 42,
+            "component": JSONIntegerLiteral(42),
             "expected": String("42"),
         },
         {
             "description": "Large positive",
-            "value": 1234567890,
+            "component": JSONIntegerLiteral(1234567890),
             "expected": String("1234567890"),
         },
     ],
 )
-def test_json_integer_literal_grammar(test_case):
-    component = JSONIntegerLiteral(test_case["value"])
-    actual = component.grammar()
+def test_json_integer_literal_grammar(test_case: dict[str, Any]) -> None:
+    actual = test_case["component"].grammar()
     assert actual == test_case["expected"], "\n".join(
         (
             f"Description: {test_case['description']!r}",
-            f"Value: {test_case['value']!r}",
+            f"Component: {fmt_result(test_case['component'])!s}",
             f"Expected: {fmt_result(test_case['expected'])!s}",
             f"Actual: {fmt_result(actual)!s}",
         )
@@ -64,28 +68,27 @@ def test_json_integer_literal_grammar(test_case):
     [
         {
             "description": "Negative integer literal",
-            "value": -42,
+            "component": JSONIntegerLiteral(-42),
             "expected": {"value": -42},
         },
         {
             "description": "Zero literal",
-            "value": 0,
+            "component": JSONIntegerLiteral(0),
             "expected": {"value": 0},
         },
         {
             "description": "Positive integer literal",
-            "value": 42,
+            "component": JSONIntegerLiteral(42),
             "expected": {"value": 42},
         },
     ],
 )
-def test_json_integer_literal_attrs_dict(test_case):
-    component = JSONIntegerLiteral(test_case["value"])
-    actual = component.attrs_dict()
+def test_json_integer_literal_attrs_dict(test_case: dict[str, Any]) -> None:
+    actual = test_case["component"].attrs_dict()
     assert actual == test_case["expected"], "\n".join(
         (
             f"Description: {test_case['description']!r}",
-            f"Value: {test_case['value']!r}",
+            f"Component: {fmt_result(test_case['component'])!s}",
             f"Expected: {fmt_result(test_case['expected'])!s}",
             f"Actual: {fmt_result(actual)!s}",
         )
@@ -112,7 +115,7 @@ def test_json_integer_literal_attrs_dict(test_case):
         },
     ],
 )
-def test_json_integer_literal_as_string(test_case):
+def test_json_integer_literal_as_string(test_case: dict[str, Any]) -> None:
     actual = test_case["component"].as_string(indent=None)
     assert actual == test_case["expected"], "\n".join(
         (
@@ -168,16 +171,31 @@ def test_json_integer_literal_as_string(test_case):
                             String("-"),
                             Or(
                                 [
-                                    And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(2, None))]),
+                                    And(
+                                        [
+                                            CharRange([("1", "9")]),
+                                            And([CharRange([("0", "9")])], quantifier=(2, None)),
+                                        ]
+                                    ),
                                     And([String("9"), CharRange([("0", "9")])]),
-                                    And([CharRange([("2", "8")]), CharRange([("0", "9")])]),
+                                    And(
+                                        [
+                                            CharRange([("2", "8")]),
+                                            CharRange([("0", "9")]),
+                                        ]
+                                    ),
                                     And([String("1"), CharRange([("0", "9")])]),
                                 ],
                             ),
                         ],
                     ),
                     String("0"),
-                    And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(0, None))]),
+                    And(
+                        [
+                            CharRange([("1", "9")]),
+                            And([CharRange([("0", "9")])], quantifier=(0, None)),
+                        ]
+                    ),
                 ],
             ),
         },
@@ -191,14 +209,24 @@ def test_json_integer_literal_as_string(test_case):
                             String("-"),
                             Or(
                                 [
-                                    And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(1, None))]),
+                                    And(
+                                        [
+                                            CharRange([("1", "9")]),
+                                            And([CharRange([("0", "9")])], quantifier=(1, None)),
+                                        ]
+                                    ),
                                     CharRange([("5", "9")]),
                                 ]
                             ),
                         ]
                     ),
                     String("0"),
-                    And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(0, None))]),
+                    And(
+                        [
+                            CharRange([("1", "9")]),
+                            And([CharRange([("0", "9")])], quantifier=(0, None)),
+                        ]
+                    ),
                 ]
             ),
         },
@@ -208,14 +236,24 @@ def test_json_integer_literal_as_string(test_case):
             "expected": Or(
                 [
                     String("0"),
-                    And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(0, None))]),
+                    And(
+                        [
+                            CharRange([("1", "9")]),
+                            And([CharRange([("0", "9")])], quantifier=(0, None)),
+                        ]
+                    ),
                 ]
             ),
         },
         {
             "description": "Unbounded max from one: [1, infinity)",
             "component": JSONInteger(minval=1, maxval=None),
-            "expected": And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(0, None))]),
+            "expected": And(
+                [
+                    CharRange([("1", "9")]),
+                    And([CharRange([("0", "9")])], quantifier=(0, None)),
+                ]
+            ),
         },
         {
             "description": "Unbounded max from positive (where 1 < min < 10): [5, infinity)",
@@ -223,7 +261,12 @@ def test_json_integer_literal_as_string(test_case):
             "expected": Or(
                 [
                     CharRange([("5", "9")]),
-                    And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(1, None))]),
+                    And(
+                        [
+                            CharRange([("1", "9")]),
+                            And([CharRange([("0", "9")])], quantifier=(1, None)),
+                        ]
+                    ),
                 ]
             ),
         },
@@ -235,7 +278,12 @@ def test_json_integer_literal_as_string(test_case):
                     And([String("1"), CharRange([("0", "9")])]),
                     And([CharRange([("2", "8")]), CharRange([("0", "9")])]),
                     And([String("9"), CharRange([("0", "9")])]),
-                    And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(2, None))]),
+                    And(
+                        [
+                            CharRange([("1", "9")]),
+                            And([CharRange([("0", "9")])], quantifier=(2, None)),
+                        ]
+                    ),
                 ],
             ),
         },
@@ -247,7 +295,12 @@ def test_json_integer_literal_as_string(test_case):
                     And([String("1"), CharRange([("0", "9")])]),
                     And([CharRange([("2", "8")]), CharRange([("0", "9")])]),
                     And([String("9"), CharRange([("0", "9")])]),
-                    And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(2, None))]),
+                    And(
+                        [
+                            CharRange([("1", "9")]),
+                            And([CharRange([("0", "9")])], quantifier=(2, None)),
+                        ]
+                    ),
                 ],
             ),
         },
@@ -259,7 +312,12 @@ def test_json_integer_literal_as_string(test_case):
                     String("-"),
                     Or(
                         [
-                            And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(2, None))]),
+                            And(
+                                [
+                                    CharRange([("1", "9")]),
+                                    And([CharRange([("0", "9")])], quantifier=(2, None)),
+                                ]
+                            ),
                             And([String("9"), CharRange([("0", "9")])]),
                             And([CharRange([("2", "8")]), CharRange([("0", "9")])]),
                             And([String("1"), CharRange([("0", "9")])]),
@@ -276,7 +334,12 @@ def test_json_integer_literal_as_string(test_case):
                     String("-"),
                     Or(
                         [
-                            And([CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(1, None))]),
+                            And(
+                                [
+                                    CharRange([("1", "9")]),
+                                    And([CharRange([("0", "9")])], quantifier=(1, None)),
+                                ]
+                            ),
                             CharRange([("5", "9")]),
                         ]
                     ),
@@ -288,7 +351,13 @@ def test_json_integer_literal_as_string(test_case):
             "component": JSONInteger(minval=None, maxval=0),
             "expected": Or(
                 [
-                    And([String("-"), CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(0, None))]),
+                    And(
+                        [
+                            String("-"),
+                            CharRange([("1", "9")]),
+                            And([CharRange([("0", "9")])], quantifier=(0, None)),
+                        ]
+                    ),
                     String("0"),
                 ]
             ),
@@ -298,7 +367,13 @@ def test_json_integer_literal_as_string(test_case):
             "component": JSONInteger(minval=None, maxval=5),
             "expected": Or(
                 [
-                    And([String("-"), CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(0, None))]),
+                    And(
+                        [
+                            String("-"),
+                            CharRange([("1", "9")]),
+                            And([CharRange([("0", "9")])], quantifier=(0, None)),
+                        ]
+                    ),
                     CharRange([("0", "5")]),
                 ]
             ),
@@ -308,7 +383,13 @@ def test_json_integer_literal_as_string(test_case):
             "component": JSONInteger(minval=None, maxval=10),
             "expected": Or(
                 [
-                    And([String("-"), CharRange([("1", "9")]), And([CharRange([("0", "9")])], quantifier=(0, None))]),
+                    And(
+                        [
+                            String("-"),
+                            CharRange([("1", "9")]),
+                            And([CharRange([("0", "9")])], quantifier=(0, None)),
+                        ]
+                    ),
                     CharRange([("0", "9")]),
                     String("10"),
                 ],
@@ -399,7 +480,12 @@ def test_json_integer_literal_as_string(test_case):
             "expected": Or(
                 [
                     CharRange([("0", "9")]),
-                    And([CharRange([("1", "9")]), CharRange([("0", "9")])]),
+                    And(
+                        [
+                            CharRange([("1", "9")]),
+                            CharRange([("0", "9")]),
+                        ]
+                    ),
                     String("100"),
                 ]
             ),
@@ -418,7 +504,12 @@ def test_json_integer_literal_as_string(test_case):
                     Or(
                         [
                             And([String("4"), CharRange([("0", "2")])]),
-                            And([CharRange([("2", "3")]), CharRange([("0", "9")])]),
+                            And(
+                                [
+                                    CharRange([("2", "3")]),
+                                    CharRange([("0", "9")]),
+                                ]
+                            ),
                             And([String("1"), CharRange([("0", "9")])]),
                             CharRange([("5", "9")]),
                         ],
@@ -506,7 +597,12 @@ def test_json_integer_literal_as_string(test_case):
                             Or(
                                 [
                                     And([String("0"), CharRange([("0", "9")])]),
-                                    And([CharRange([("1", "8")]), CharRange([("0", "9")])]),
+                                    And(
+                                        [
+                                            CharRange([("1", "8")]),
+                                            CharRange([("0", "9")]),
+                                        ]
+                                    ),
                                     And([String("9"), CharRange([("0", "9")])]),
                                 ]
                             ),
@@ -519,7 +615,12 @@ def test_json_integer_literal_as_string(test_case):
                             Or(
                                 [
                                     And([String("0"), CharRange([("0", "9")])]),
-                                    And([CharRange([("1", "8")]), CharRange([("0", "9")])]),
+                                    And(
+                                        [
+                                            CharRange([("1", "8")]),
+                                            CharRange([("0", "9")]),
+                                        ]
+                                    ),
                                     And([String("9"), CharRange([("0", "9")])]),
                                 ]
                             ),
@@ -530,7 +631,7 @@ def test_json_integer_literal_as_string(test_case):
         },
     ],
 )
-def test_json_integer_grammar(test_case):
+def test_json_integer_grammar(test_case: dict[str, Any]) -> None:
     actual = test_case["component"].grammar()
     assert actual == test_case["expected"], "\n".join(
         (
@@ -542,12 +643,12 @@ def test_json_integer_grammar(test_case):
     )
 
 
-def test_json_integer_invalid_range():
+def test_json_integer_invalid_range() -> None:
     with pytest.raises(ValueError, match="Invalid range"):
         JSONInteger(minval=10, maxval=5)
 
 
-def test_json_integer_attrs_dict():
+def test_json_integer_attrs_dict() -> None:
     comp = JSONInteger(minval=0, maxval=None)
     expected = {"minval": 0, "maxval": None}
     actual = comp.attrs_dict()
@@ -560,7 +661,7 @@ def test_json_integer_attrs_dict():
     )
 
 
-def test_json_integer_as_string():
+def test_json_integer_as_string() -> None:
     comp = JSONInteger(minval=0, maxval=None)
     expected = "JSONInteger(minval=0, maxval=None)"
     actual = comp.as_string(indent=None)

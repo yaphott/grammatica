@@ -17,13 +17,13 @@ if TYPE_CHECKING:
 class Grammar(Component, ABC):
     """Base class for grammar expressions."""
 
-    # __slots__: tuple[str, ...] = ()
+    __slots__: tuple[str, ...] = ()
 
     def __init__(self) -> None:  # pylint: disable=W0246
         super().__init__()
 
     @abstractmethod
-    def render(self, **kwargs) -> str | None:
+    def render(self, **kwargs: Any) -> str | None:
         """Render the grammar as a regular expression.
 
         Args:
