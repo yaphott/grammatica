@@ -43,6 +43,7 @@ def parse_args() -> Args:
         "--prefix",
         type=str,
         default=None,
+        metavar="PREFIX",
         help="Pattern for filtering which functions/methods to validate.",
     )
     parser.add_argument(
@@ -55,14 +56,15 @@ def parse_args() -> Args:
         type=str,
         choices=["text", "json"],
         default="text",
+        metavar="FORMAT",
         help="Format of the output report.",
     )
     parser.add_argument(
         "-v",
         "--verbose",
         action="count",
-        dest="verbosity",
         default=0,
+        dest="verbosity",
         help="Increase logging verbosity (0-2).",
     )
     args = parser.parse_args()
@@ -233,10 +235,8 @@ def main():
         log_level = logging.ERROR
     elif args.verbosity == 1:
         log_level = logging.INFO
-    elif args.verbosity == 2:
-        log_level = logging.DEBUG
     else:
-        raise ValueError(f"Invalid verbosity level: {args.verbosity}")
+        log_level = logging.DEBUG
     logging.basicConfig(
         level=log_level,
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",

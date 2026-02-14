@@ -49,9 +49,9 @@ def parse_args() -> Args:
         "-v",
         "--verbose",
         action="count",
-        dest="verbosity",
         default=0,
-        help="Increase logging verbosity (0-1).",
+        dest="verbosity",
+        help="Increase logging verbosity (0-2).",
     )
     args = parser.parse_args()
     return Args(
@@ -67,11 +67,11 @@ def main() -> None:
 
     log_level: int
     if args.verbosity == 0:
-        log_level = logging.INFO
+        log_level = logging.ERROR
     elif args.verbosity == 1:
-        log_level = logging.DEBUG
+        log_level = logging.INFO
     else:
-        raise ValueError(f"Invalid verbosity level: {args.verbosity}")
+        log_level = logging.DEBUG
     logging.basicConfig(
         level=log_level,
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
