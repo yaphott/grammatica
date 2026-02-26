@@ -164,7 +164,6 @@ class JSONStringLiteral(JSONComposition):
 
     __slots__: tuple[str, ...] = ("value", "ensure_ascii")
 
-    # TODO: Allow support for either escaped or non-escaped mix by providing `ensure_ascii=None`
     def __init__(self, value: Iterable[str], ensure_ascii: bool = True) -> None:
         super().__init__()
 

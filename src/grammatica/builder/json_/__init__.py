@@ -6,10 +6,11 @@ from grammatica.builder.json_.group import (
     JSONArray,
     JSONArrayLiteral,
     JSONObject,
+    JSONString,
+    JSONStringLiteral,
 )
 from grammatica.builder.json_.integer import JSONInteger, JSONIntegerLiteral
 from grammatica.builder.json_.null import JSONNullLiteral
-from grammatica.builder.json_.string import JSONString, JSONStringLiteral
 
 __all__ = [
     "JSONComposition",

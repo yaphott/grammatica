@@ -26,11 +26,11 @@ def coerce_to_json_composition(
     from grammatica.builder.json_ import JSONBooleanLiteral
     from grammatica.builder.json_.group.array_ import JSONArrayLiteral
     from grammatica.builder.json_.group.object_ import JSONObject
-    from grammatica.builder.json_.integer import JSONIntegerLiteral
-    from grammatica.builder.json_.null import JSONNullLiteral
 
     # from grammatica.builder.json.float_ import JSONFloatLiteral
-    from grammatica.builder.json_.string import JSONStringLiteral
+    from grammatica.builder.json_.group.string import JSONStringLiteral
+    from grammatica.builder.json_.integer import JSONIntegerLiteral
+    from grammatica.builder.json_.null import JSONNullLiteral
 
     if value is None:
         return JSONNullLiteral()
