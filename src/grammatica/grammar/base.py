@@ -5,7 +5,6 @@ Provides abstractions for building and rendering grammar expressions.
 
 from __future__ import annotations
 
-import sys
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
@@ -14,10 +13,6 @@ from grammatica.base import Component
 if TYPE_CHECKING:
     from typing import Any
 
-if sys.version_info >= (3, 11):  # pragma: no cover
-    from typing import Self
-else:  # pragma: no cover
-    from typing_extensions import Self
 
 class Grammar(Component, ABC):
     """Base class for grammar expressions."""
@@ -58,7 +53,7 @@ class Grammar(Component, ABC):
         return super().attrs_dict()
 
     @abstractmethod
-    def copy(self) -> Self:
+    def copy(self) -> Grammar:
         """Create a copy of the grammar.
 
         Returns:

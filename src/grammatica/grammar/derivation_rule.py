@@ -10,6 +10,7 @@ from typing import (
     TYPE_CHECKING,
     Generic,
     TypeVar,
+    cast,
 )
 
 from grammatica.grammar.base import Grammar
@@ -228,4 +229,5 @@ class DerivationRule(Grammar, Generic[G]):
         Returns:
             DerivationRule[Grammar]: Copy of the grammar.
         """
-        return DerivationRule(self._symbol, self.value.copy())
+        value = cast(G, self.value.copy())
+        return DerivationRule(self._symbol, value)

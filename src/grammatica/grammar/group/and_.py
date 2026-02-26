@@ -573,10 +573,8 @@ class And(GroupGrammar[G]):
         Returns:
             And[Grammar]: Copy of the grammar.
         """
-        return And(
-            subexprs=[subexpr.copy() for subexpr in self.subexprs],
-            quantifier=self.quantifier,
-        )
+        subexprs = cast(list[G], [s.copy() for s in self.subexprs])
+        return And(subexprs=subexprs, quantifier=self.quantifier)
 
 
 def is_and_grammar(g: Grammar) -> TypeGuard[And[Grammar]]:

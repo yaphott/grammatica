@@ -5,7 +5,7 @@ Classes and utilities for logical OR operations.
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from grammatica.grammar.group.and_ import And
 from grammatica.grammar.group.base import (
@@ -404,10 +404,8 @@ class Or(GroupGrammar[G]):
         Returns:
             Or[Grammar]: Copy of the grammar.
         """
-        return Or(
-            subexprs=[subexpr.copy() for subexpr in self.subexprs],
-            quantifier=self.quantifier,
-        )
+        subexprs = cast(list[G], [s.copy() for s in self.subexprs])
+        return Or(subexprs=subexprs, quantifier=self.quantifier)
 
 
 def is_or_grammar(g: Grammar) -> TypeGuard[Or[Grammar]]:
