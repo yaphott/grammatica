@@ -76,14 +76,14 @@ def parse_args() -> Args:
     )
 
 
-def load_object(name: str) -> object:
+def load_object(name: str) -> Any:
     """Import an object using its full name.
 
     Args:
         name (str): Full name of the object to import (e.g., "module.submodule.Class.method").
 
     Returns:
-        object: Imported object.
+        Any: Imported object.
 
     Raises:
         ImportError: No module can be imported from the given name.
@@ -102,7 +102,7 @@ def load_object(name: str) -> object:
     for part in func_parts:
         obj = getattr(obj, part)
 
-    if isinstance(obj, Callable):
+    if callable(obj):
         obj = inspect.unwrap(obj)
 
     return obj
@@ -163,7 +163,7 @@ def validate_all(
     prefix: str | None,
     raise_on_error: bool,
     verbose: bool,
-) -> dict:
+) -> dict[str, Any]:
     """Execute and validate all docstring examples.
 
     Args:
@@ -172,7 +172,7 @@ def validate_all(
         verbose (bool, optional): Whether to enable verbose output.
 
     Returns:
-        dict: Validation results for each module.
+        dict[str, Any]: Validation results for each module.
     """
     result: dict[str, Any] = {}
     for obj_name, obj, section, subsection in get_all_api_items():
@@ -219,7 +219,7 @@ def validate_all(
     return result
 
 
-def get_all_api_items():
+def get_all_api_items() -> Iterator[tuple[str, Any, str, str]]:
     project_dir = pathlib.Path(__file__).parent.parent
     api_reference_dir = pathlib.Path(project_dir, "docs", "source", "api_reference")
     for path in api_reference_dir.rglob("*.rst"):
@@ -248,33 +248,33 @@ def main():
             raise_on_error=args.raise_on_error,
             verbose=log_level <= logging.INFO,
         )
-    except doctest.UnexpectedException as e:
-        file_path = Path(e.test.filename).resolve()
-        line_no = e.test.lineno + e.example.lineno + 1
+    except doctest.UnexpectedException as err:
+        file_path = Path(err.test.filename).resolve()
+        line_no = err.test.lineno + err.example.lineno + 1
         logger.error(
             "DocTest failed for %s at %s:%d",
-            e.test.name,
+            err.test.name,
             file_path,
             line_no,
-            exc_info=e,
+            exc_info=err,
         )
         print(f"Doctest Failure at {file_path.relative_to(PROJECT_DIR)}:{line_no}")
-        print(f"Name: {e.test.name}")
+        print(f"Name: {err.test.name}")
         sys.exit(1)
-    except doctest.DocTestFailure as e:
-        file_path = Path(e.test.filename).resolve()
-        line_no = e.test.lineno + e.example.lineno + 1
+    except doctest.DocTestFailure as err:
+        file_path = Path(err.test.filename).resolve()
+        line_no = err.test.lineno + err.example.lineno + 1
         logger.error(
             "DocTest failed for %s at %s:%d",
-            e.test.name,
+            err.test.name,
             file_path,
             line_no,
-            exc_info=e,
+            exc_info=err,
         )
         print(f"Doctest Failure at {file_path.relative_to(PROJECT_DIR)}:{line_no}")
-        print(f"Name: {e.test.name}")
-        print("Expected: " + e.example.want.removesuffix("\n"))
-        print("Actual: " + e.got.removesuffix("\n"))
+        print(f"Name: {err.test.name}")
+        print("Expected: " + err.example.want.removesuffix("\n"))
+        print("Actual: " + err.got.removesuffix("\n"))
         sys.exit(1)
 
     if args.output_format == "json":
