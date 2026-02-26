@@ -76,3 +76,12 @@ class GroupJSONComposition(JSONComposition, ABC):
 
     @abstractmethod
     def grammar(self) -> Grammar: ...
+
+    @abstractmethod
+    def copy(self) -> GroupJSONComposition:
+        """Create a copy of the composition.
+
+        Returns:
+            GroupJSONComposition: Copy of the composition.
+        """
+        raise NotImplementedError(f"copy not implemented for {type(self).__name__}")

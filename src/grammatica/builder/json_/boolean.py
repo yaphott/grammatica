@@ -46,6 +46,14 @@ class JSONBoolean(JSONComposition):
         """
         return Or([String("true"), String("false")])
 
+    def copy(self) -> JSONBoolean:
+        """Create a copy of the composition.
+
+        Returns:
+            JSONBoolean: Copy of the composition.
+        """
+        return JSONBoolean()
+
 
 class JSONBooleanLiteral(JSONComposition):
     """Composition that constructs a grammar to match a JSON boolean literal.
@@ -94,3 +102,11 @@ class JSONBooleanLiteral(JSONComposition):
             String(value='true')
         """
         return String("true" if self.value else "false")
+
+    def copy(self) -> JSONBooleanLiteral:
+        """Create a copy of the composition.
+
+        Returns:
+            JSONBooleanLiteral: Copy of the composition.
+        """
+        return JSONBooleanLiteral(value=self.value)

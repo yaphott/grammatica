@@ -40,3 +40,11 @@ class JSONNullLiteral(JSONComposition):
             String(value='null')
         """
         return String("null")
+
+    def copy(self) -> JSONNullLiteral:
+        """Create a copy of the composition.
+
+        Returns:
+            JSONNullLiteral: Copy of the composition.
+        """
+        return JSONNullLiteral()

@@ -177,6 +177,14 @@ class JSONString(GroupJSONComposition):
             ],
         )
 
+    def copy(self) -> JSONString:
+        """Create a copy of the composition.
+
+        Returns:
+            JSONString: Copy of the composition.
+        """
+        return JSONString(quantifier=self.quantifier)
+
 
 class JSONStringLiteral(JSONComposition):
     """Composition that constructs a grammar to match a JSON string literal.
@@ -265,3 +273,14 @@ class JSONStringLiteral(JSONComposition):
         else:
             encoded = "".join(map(self._encode, self.value))
         return String('"' + encoded + '"')
+
+    def copy(self) -> JSONStringLiteral:
+        """Create a copy of the composition.
+
+        Returns:
+            JSONStringLiteral: Copy of the composition.
+        """
+        return JSONStringLiteral(
+            value=self.value,
+            ensure_ascii=self.ensure_ascii,
+        )

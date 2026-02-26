@@ -155,6 +155,19 @@ class JSONArray(GroupJSONComposition):
             return And([String("["), And(grammars, quantifier=(0, 1)), String("]")])
         return And([String("["), *grammars, String("]")])
 
+    def copy(self) -> JSONArray:
+        """Create a copy of the composition.
+
+        Returns:
+            JSONArray: Copy of the composition.
+        """
+        return JSONArray(
+            value=self.value,
+            item_ws=self.item_ws,
+            key_ws=self.key_ws,
+            quantifier=self.quantifier,
+        )
+
 
 class JSONArrayLiteral(GroupJSONComposition):
     """Composition that constructs a grammar to match a JSON array with each
@@ -244,3 +257,15 @@ class JSONArrayLiteral(GroupJSONComposition):
             grammars.append(self.item_ws)
         grammars.append(String("]"))
         return And(grammars)
+
+    def copy(self) -> JSONArrayLiteral:
+        """Create a copy of the composition.
+
+        Returns:
+            JSONArrayLiteral: Copy of the composition.
+        """
+        return JSONArrayLiteral(
+            values=self.values,
+            item_ws=self.item_ws,
+            key_ws=self.key_ws,
+        )

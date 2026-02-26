@@ -238,6 +238,14 @@ class JSONInteger(JSONComposition):
         #   [minval, maxval] where 0 <= minval <= maxval
         return NumberUtil.nonnegative_range_expr(self.minval, self.maxval)
 
+    def copy(self) -> JSONInteger:
+        """Create a copy of the composition.
+
+        Returns:
+            JSONInteger: Copy of the composition.
+        """
+        return JSONInteger(minval=self.minval, maxval=self.maxval)
+
 
 class JSONIntegerLiteral(JSONComposition):
     """Composition that constructs a grammar to match a JSON integer literal.
@@ -273,3 +281,11 @@ class JSONIntegerLiteral(JSONComposition):
             String(value='42')
         """
         return String(str(self.value))
+
+    def copy(self) -> JSONIntegerLiteral:
+        """Create a copy of the composition.
+
+        Returns:
+            JSONIntegerLiteral: Copy of the composition.
+        """
+        return JSONIntegerLiteral(value=self.value)

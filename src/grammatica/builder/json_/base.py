@@ -38,6 +38,15 @@ class JSONComposition(Composition, ABC):
     @abstractmethod
     def grammar(self) -> Grammar: ...
 
+    @abstractmethod
+    def copy(self) -> JSONComposition:
+        """Create a copy of the composition.
+
+        Returns:
+            JSONComposition: Copy of the composition.
+        """
+        raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
+
 
 DEFAULT_SPACE_GRAMMAR: Or[String] = Or([String(" "), String("\t")])
 DEFAULT_NEWLINE_GRAMMAR: Or[String] = Or([String("\n"), String("\r\n")])

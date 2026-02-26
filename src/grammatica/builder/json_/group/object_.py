@@ -133,3 +133,15 @@ class JSONObject(GroupJSONComposition):
             grammars.append(self.item_ws)
         grammars.append(String("}"))
         return And(grammars)
+
+    def copy(self) -> JSONObject:
+        """Create a copy of the composition.
+
+        Returns:
+            JSONObject: Copy of the composition.
+        """
+        return JSONObject(
+            value=self.value,
+            item_ws=self.item_ws,
+            key_ws=self.key_ws,
+        )
