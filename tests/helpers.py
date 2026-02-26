@@ -24,6 +24,9 @@ class NoOpGrammar(Grammar):
     def attrs_dict(self) -> dict[str, Any]:
         return {}
 
+    def copy(self) -> NoOpGrammar:
+        return NoOpGrammar()
+
 
 class NoOpGrammarAlt(Grammar):
     def __init__(self):
@@ -38,6 +41,9 @@ class NoOpGrammarAlt(Grammar):
     def attrs_dict(self) -> dict[str, Any]:
         return {}
 
+    def copy(self) -> NoOpGrammarAlt:
+        return NoOpGrammarAlt()
+
 
 class NoOpGroupGrammar(GroupGrammar[G]):
     separator = " "
@@ -45,16 +51,17 @@ class NoOpGroupGrammar(GroupGrammar[G]):
     def __init__(
         self,
         exprs: Sequence[G],
-        quantifier: int | tuple[int, int | None] | None = None,
+        quantifier: int | tuple[int, int | None] = (1, 1),
     ):
         super().__init__(
             subexprs=exprs,
-            quantifier=quantifier if quantifier else (1, 1),
+            quantifier=quantifier,
         )
 
-    @staticmethod
+    @classmethod
     def simplify_subexprs(
-        original_subexprs: Sequence[G],
+        cls,
+        original_subexprs: Sequence[Grammar],
         quantifier: tuple[int, int | None],
     ) -> Grammar | None:
         return None
@@ -64,6 +71,12 @@ class NoOpGroupGrammar(GroupGrammar[G]):
 
     def attrs_dict(self) -> dict[str, Any]:  # pylint: disable=W0246
         return super().attrs_dict()
+
+    def copy(self) -> NoOpGroupGrammar[G]:
+        return NoOpGroupGrammar(
+            exprs=[subexpr.copy() for subexpr in self.subexprs],
+            quantifier=self.quantifier,
+        )
 
 
 def fmt_result(result: Any, indent: int = 2) -> str:

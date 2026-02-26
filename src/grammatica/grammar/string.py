@@ -149,6 +149,14 @@ class String(Grammar):
     def as_string(self, indent: int | None = None) -> str:
         return super().as_string(indent=None)
 
+    def copy(self) -> String:
+        """Create a copy of the grammar.
+
+        Returns:
+            String: Copy of the grammar.
+        """
+        return String(self.value)
+
 
 def merge_adjacent_string_grammars(subexprs: list[Grammar], n: int) -> int:
     """Merge adjacent String grammars in-place.

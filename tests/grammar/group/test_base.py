@@ -79,21 +79,6 @@ def test_group_grammar_render(grammar: NoOpGroupGrammar[Grammar], expected: str 
         assert actual == expected
 
 
-def test_group_grammar_simplify() -> None:
-    grammar: NoOpGroupGrammar[Grammar] = NoOpGroupGrammar([])
-    assert super(NoOpGroupGrammar, grammar).simplify() is None
-
-
-def test_group_grammar_simplify_subexprs() -> None:
-    grammar: NoOpGroupGrammar[Grammar] = NoOpGroupGrammar([])
-    assert super(NoOpGroupGrammar, grammar).simplify_subexprs(grammar.subexprs, grammar.quantifier) is None
-
-
-def test_group_grammar_needs_wrapped() -> None:
-    grammar: NoOpGroupGrammar[Grammar] = NoOpGroupGrammar([])
-    assert super(NoOpGroupGrammar, grammar).needs_wrapped() is False
-
-
 def test_group_grammar_attrs_dict() -> None:
     grammar: NoOpGroupGrammar[Grammar] = NoOpGroupGrammar([])
     assert super(NoOpGroupGrammar, grammar).attrs_dict() == {
@@ -115,6 +100,6 @@ def test_group_grammar_attrs_dict() -> None:
         ((2, None), "{2,}"),
     ],
 )
-def test_group_grammar_render_quantifier(quantifier: tuple[int, int] | None, expected: str | None) -> None:
+def test_group_grammar_render_quantifier(quantifier: tuple[int, int | None], expected: str | None) -> None:
     grammar: NoOpGroupGrammar[Grammar] = NoOpGroupGrammar([], quantifier=quantifier)
     assert grammar.render_quantifier() == expected

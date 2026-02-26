@@ -28,7 +28,7 @@ else:  # pragma: no cover
 
 
 G = TypeVar("G", bound=Grammar, covariant=True)
-"""TypeVar for generic grammar type in grouped grammars."""
+"""Generic grammar type in grouped grammars."""
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -39,7 +39,7 @@ class GroupGrammar(Grammar, Generic[G], ABC):
     """Base class for grouped grammar expressions.
 
     Args:
-        subexprs (Sequence[G]): Group of grammars.
+        subexprs (Sequence[Grammar]): Group of grammars.
         quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions the expression must match.
 
     Raises:
@@ -142,10 +142,11 @@ class GroupGrammar(Grammar, Generic[G], ABC):
     def simplify(self) -> Grammar | None:
         return self.simplify_subexprs(self.subexprs, self.quantifier)
 
-    @staticmethod
+    @classmethod
     @abstractmethod
     def simplify_subexprs(
-        original_subexprs: Sequence[G],
+        cls,
+        original_subexprs: Sequence[Grammar],
         quantifier: tuple[int, int | None],
     ) -> Grammar | None:
         """Simplify the provided subexpressions for the grouped grammar.
@@ -156,13 +157,13 @@ class GroupGrammar(Grammar, Generic[G], ABC):
             The resulting grammar and its parts are copies, and the original grammar is not modified.
 
         Args:
-            original_subexprs (Sequence[G]): Subexpressions to simplify.
+            original_subexprs (Sequence[Grammar]): Subexpressions to simplify.
             quantifier (tuple[int, int | None]): Quantifier for the expression.
 
         Returns:
             Grammar | None: Simplified expression. If the expression is empty, return None.
         """
-        return None
+        raise NotImplementedError(f"simplify_subexprs not implemented for {cls.__name__}")
 
     @abstractmethod
     def needs_wrapped(self) -> bool:
@@ -171,7 +172,7 @@ class GroupGrammar(Grammar, Generic[G], ABC):
         Returns:
             bool: True if the expression needs to be wrapped, False otherwise.
         """
-        return False
+        raise NotImplementedError(f"needs_wrapped not implemented for {type(self).__name__}")
 
     @override
     def equals(self, other: Any, check_quantifier: bool = True, **kwargs: Any) -> bool:

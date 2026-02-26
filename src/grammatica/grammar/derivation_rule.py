@@ -6,7 +6,11 @@ from __future__ import annotations
 
 import logging
 import sys
-from typing import TYPE_CHECKING
+from typing import (
+    TYPE_CHECKING,
+    Generic,
+    TypeVar,
+)
 
 from grammatica.grammar.base import Grammar
 from grammatica.utils import value_to_string
@@ -23,7 +27,11 @@ if TYPE_CHECKING:
 logger: logging.Logger = logging.getLogger(__name__)
 
 
-class DerivationRule(Grammar):
+G = TypeVar("G", bound=Grammar, covariant=True)
+"""Generic grammar type in derivation rules."""
+
+
+class DerivationRule(Grammar, Generic[G]):
     """Derivation rule that expands to an expression (grammar).
 
     Non-terminal symbol and an expression separated by a metasymbol (e.g. 'symbol ::= expression').
@@ -50,13 +58,13 @@ class DerivationRule(Grammar):
     separator: str = " ::= "
     """Separator metasymbol to use for the derivation rule."""
 
-    def __init__(self, symbol: str, value: Grammar) -> None:
+    def __init__(self, symbol: str, value: G) -> None:
         super().__init__()
 
         self._symbol: str
         self.symbol = symbol
 
-        self.value: Grammar = value
+        self.value: G = value
         """Grammar the symbol derives into."""
 
     @property
@@ -85,7 +93,7 @@ class DerivationRule(Grammar):
                 value,
             )
 
-    def render(self, full: bool = True, wrap: bool = True, **kwargs) -> str | None:
+    def render(self, full: bool = True, wrap: bool = True, **kwargs: Any) -> str | None:
         """Render the grammar as a regular expression.
 
         Args:
@@ -130,7 +138,7 @@ class DerivationRule(Grammar):
         expr = f"{self._symbol}{self.separator}{rendered}"
         return expr
 
-    def simplify(self) -> DerivationRule | None:
+    def simplify(self) -> DerivationRule[Grammar] | None:
         """Simplify the grammar.
 
         Attempts to reduce redundancy and optimize the grammar.
@@ -139,7 +147,7 @@ class DerivationRule(Grammar):
             The resulting grammar and its parts are copies, and the original grammar is not modified.
 
         Returns:
-            DerivationRule | None: Simplified expression, or None if resolved to empty.
+            DerivationRule[Grammar] | None: Simplified expression, or None if resolved to empty.
 
         Examples:
             >>> from grammatica.grammar import CharRange, DerivationRule, String
@@ -208,3 +216,11 @@ class DerivationRule(Grammar):
                     msg += "\n"
         msg += ")"
         return msg
+
+    def copy(self) -> DerivationRule[G]:
+        """Create a copy of the grammar.
+
+        Returns:
+            DerivationRule[Grammar]: Copy of the grammar.
+        """
+        return DerivationRule(self._symbol, self.value.copy())

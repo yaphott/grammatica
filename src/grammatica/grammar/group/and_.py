@@ -58,7 +58,7 @@ class And(GroupGrammar[G]):
     """Grouped grammar that represents a logical AND operation between grammars.
 
     Args:
-        subexprs (Sequence[G]): Grammars to group with AND logic.
+        subexprs (Sequence[Grammar]): Grammars to group with AND logic.
         quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions the expression must match. Defaults to (1, 1).
 
     Raises:
@@ -468,9 +468,10 @@ class And(GroupGrammar[G]):
         """
         return super().simplify()
 
-    @staticmethod
+    @classmethod
     def simplify_subexprs(
-        original_subexprs: Sequence[G],
+        cls,
+        original_subexprs: Sequence[Grammar],
         quantifier: tuple[int, int | None],
     ) -> Grammar | None:
         """Simplify the provided subexpressions for the grouped grammar.
@@ -479,7 +480,7 @@ class And(GroupGrammar[G]):
             The resulting grammar and its parts are copies, and the original grammar is not modified.
 
         Args:
-            original_subexprs (Sequence[G]): Subexpressions to simplify.
+            original_subexprs (Sequence[Grammar]): Subexpressions to simplify.
             quantifier (tuple[int, int | None]): Quantifier for the expression.
 
         Returns:
@@ -533,23 +534,34 @@ class And(GroupGrammar[G]):
                 and is_group_grammar(subexprs[0])
                 and (subexprs[0].quantifier in ((0, 1), (1, 1)))
             ):
-                return And.simplify_subexprs(subexprs[0].subexprs, quantifier)
+                return cls.simplify_subexprs(subexprs[0].subexprs, quantifier)
 
         merged_n = merge_adjacent_default_and_grammars(subexprs, n)
         if merged_n < n:
-            return And.simplify_subexprs(subexprs, quantifier)
+            return cls.simplify_subexprs(subexprs, quantifier)
         merged_n = merge_adjacent_string_grammars(subexprs, n)
         if merged_n < n:
-            return And.simplify_subexprs(subexprs, quantifier)
+            return cls.simplify_subexprs(subexprs, quantifier)
         grouped, grouped_n = group_repeating_subexprs(subexprs, n)
         if grouped_n < n:
-            return And.simplify_subexprs(grouped, quantifier)
+            return cls.simplify_subexprs(grouped, quantifier)
 
         # And that is optional (0, n) containing subexpressions that are all optional (0, n) does not need to then be optional itself
         if (quantifier[0] == 0) and all(map(is_optional_group_grammar, subexprs)):
-            return And.simplify_subexprs(subexprs, (1, quantifier[1]))
+            return cls.simplify_subexprs(subexprs, (1, quantifier[1]))
 
         return And(subexprs, quantifier=quantifier)
+
+    def copy(self) -> And[G]:
+        """Create a copy of the grammar.
+
+        Returns:
+            And[Grammar]: Copy of the grammar.
+        """
+        return And(
+            subexprs=[subexpr.copy() for subexpr in self.subexprs],
+            quantifier=self.quantifier,
+        )
 
 
 def is_and_grammar(g: Grammar) -> TypeGuard[And[Grammar]]:

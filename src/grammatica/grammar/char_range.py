@@ -310,3 +310,11 @@ class CharRange(Grammar):
             "char_ranges": self.char_ranges,
             "negate": self.negate,
         } | super().attrs_dict()
+
+    def copy(self) -> CharRange:
+        """Create a copy of the grammar.
+
+        Returns:
+            CharRange: Copy of the grammar.
+        """
+        return CharRange(self.char_ranges, negate=self.negate)

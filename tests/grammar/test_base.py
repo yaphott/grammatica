@@ -31,16 +31,6 @@ if TYPE_CHECKING:
     from grammatica.grammar import Grammar
 
 
-def test_grammar_render() -> None:
-    grammar = NoOpGrammar()
-    assert super(NoOpGrammar, grammar).render() is None
-
-
-def test_grammar_simplify() -> None:
-    grammar = NoOpGrammar()
-    assert super(NoOpGrammar, grammar).simplify() is None
-
-
 def test_grammar_attrs_dict() -> None:
     grammar = NoOpGrammar()
     assert super(NoOpGrammar, grammar).attrs_dict() == {}

@@ -38,7 +38,7 @@ class Or(GroupGrammar[G]):
     """Grouped grammar that represents a logical OR operation between grammars.
 
     Args:
-        subexprs (Sequence[G]): Grammars to group with OR logic.
+        subexprs (Sequence[Grammar]): Grammars to group with OR logic.
         quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions the expression must match. Defaults to (1, 1).
 
     Raises:
@@ -338,9 +338,10 @@ class Or(GroupGrammar[G]):
         """
         return super().simplify()
 
-    @staticmethod
+    @classmethod
     def simplify_subexprs(
-        original_subexprs: Sequence[G],
+        cls,
+        original_subexprs: Sequence[Grammar],
         quantifier: tuple[int, int | None],
     ) -> Grammar | None:
         """Simplify the provided subexpressions for the grouped grammar.
@@ -349,7 +350,7 @@ class Or(GroupGrammar[G]):
             The resulting grammar and its parts are copies, and the original grammar is not modified.
 
         Args:
-            original_subexprs (Sequence[G]): Subexpressions to simplify.
+            original_subexprs (Sequence[Grammar]): Subexpressions to simplify.
             quantifier (tuple[int, int | None]): Quantifier for the expression.
 
         Returns:
@@ -389,13 +390,24 @@ class Or(GroupGrammar[G]):
 
         merged_n = merge_adjacent_default_or_grammars(subexprs, n)
         if merged_n < n:
-            return Or.simplify_subexprs(subexprs, quantifier)
+            return cls.simplify_subexprs(subexprs, quantifier)
 
         # Or that is optional (0, n) containing subexpressions that are all optional (0, n) does not need to then be optional itself
         if (quantifier[0] == 0) and all(map(is_optional_group_grammar, subexprs)):
-            return Or.simplify_subexprs(subexprs, (1, quantifier[1]))
+            return cls.simplify_subexprs(subexprs, (1, quantifier[1]))
 
         return Or(subexprs, quantifier=quantifier)
+
+    def copy(self) -> Or[G]:
+        """Create a copy of the grammar.
+
+        Returns:
+            Or[Grammar]: Copy of the grammar.
+        """
+        return Or(
+            subexprs=[subexpr.copy() for subexpr in self.subexprs],
+            quantifier=self.quantifier,
+        )
 
 
 def is_or_grammar(g: Grammar) -> TypeGuard[Or[Grammar]]:
@@ -406,7 +418,7 @@ def is_default_or_grammar(g: Grammar) -> TypeGuard[Or[Grammar]]:
     return is_default_group_grammar(g) and isinstance(g, Or)
 
 
-def _get_or_subexprs(g: Grammar) -> list[Grammar]:
+def get_or_subexprs(g: Grammar) -> list[Grammar]:
     if not is_or_grammar(g):
         raise TypeError(f"Expected Or grammar, got {type(g).__name__}")
     return g.subexprs
@@ -438,7 +450,7 @@ def merge_adjacent_default_or_grammars(subexprs: list[Grammar], n: int) -> int:
                     tuple(
                         s
                         for subexpr in subexprs[i + 1 : last_idx + 1]
-                        for s in _get_or_subexprs(subexpr)
+                        for s in get_or_subexprs(subexpr)
                     )
                 )
                 del subexprs[i + 2 : last_idx + 1]
@@ -448,7 +460,7 @@ def merge_adjacent_default_or_grammars(subexprs: list[Grammar], n: int) -> int:
             tuple(
                 s
                 for subexpr in subexprs[0 : last_idx + 1]
-                for s in _get_or_subexprs(subexpr)
+                for s in get_or_subexprs(subexpr)
             )
         )
         del subexprs[1 : last_idx + 1]

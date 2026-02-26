@@ -228,5 +228,5 @@ def test_derivation_rule_attrs_dict() -> None:
         ),
     ],
 )
-def test_derivation_rule_as_string(grammar: DerivationRule, indent: int | None, expected: str) -> None:
+def test_derivation_rule_as_string(grammar: DerivationRule[Grammar], indent: int | None, expected: str) -> None:
     assert grammar.as_string(indent=indent) == expected

@@ -5,14 +5,19 @@ Provides abstractions for building and rendering grammar expressions.
 
 from __future__ import annotations
 
+import sys
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from grammatica.base import Component
 
 if TYPE_CHECKING:
     from typing import Any
 
+if sys.version_info >= (3, 11):  # pragma: no cover
+    from typing import Self
+else:  # pragma: no cover
+    from typing_extensions import Self
 
 class Grammar(Component, ABC):
     """Base class for grammar expressions."""
@@ -32,7 +37,7 @@ class Grammar(Component, ABC):
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
         """
-        return None
+        raise NotImplementedError(f"render not implemented for {type(self).__name__}")
 
     @abstractmethod
     def simplify(self) -> Grammar | None:
@@ -46,16 +51,17 @@ class Grammar(Component, ABC):
         Returns:
             Grammar | None: Simplified expression, or None if resolved to empty.
         """
-        return None
+        raise NotImplementedError(f"simplify not implemented for {type(self).__name__}")
 
     @abstractmethod
     def attrs_dict(self) -> dict[str, Any]:
         return super().attrs_dict()
 
-    def copy(self) -> Grammar:
+    @abstractmethod
+    def copy(self) -> Self:
         """Create a copy of the grammar.
 
         Returns:
             Grammar: Copy of the grammar.
         """
-        return cast(Grammar, super().copy())
+        raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
