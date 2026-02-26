@@ -195,6 +195,7 @@ class JSONArrayLiteral(GroupJSONComposition):
     def __init__(
         self,
         values: Iterable[JSONValue | Grammar | Composition],
+        *,
         item_ws: Grammar | None = None,
         key_ws: Grammar | None = None,
     ) -> None:

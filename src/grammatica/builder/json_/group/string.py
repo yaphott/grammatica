@@ -74,7 +74,7 @@ class JSONString(GroupJSONComposition):
         :class:`grammatica.builder.json_.JSONStringLiteral`: JSON string composition with fixed content.
     """
 
-    def __init__(self, quantifier: int | tuple[int, int | None] = (0, None)) -> None:
+    def __init__(self, *, quantifier: int | tuple[int, int | None] = (0, None)) -> None:
         super().__init__(
             quantifier=quantifier,
             item_ws=None,
@@ -204,7 +204,7 @@ class JSONStringLiteral(JSONComposition):
 
     __slots__: tuple[str, ...] = ("value", "ensure_ascii")
 
-    def __init__(self, value: Iterable[str], ensure_ascii: bool = True) -> None:
+    def __init__(self, value: Iterable[str], *, ensure_ascii: bool = True) -> None:
         super().__init__()
 
         self.value: str = "".join(value)

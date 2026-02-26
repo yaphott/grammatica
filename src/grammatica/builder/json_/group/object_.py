@@ -45,6 +45,7 @@ class JSONObject(GroupJSONComposition):
             JSONValue | Grammar | Composition,
             JSONValue | Grammar | Composition,
         ],
+        *,
         item_ws: Grammar | None = None,
         key_ws: Grammar | None = None,
     ) -> None:
