@@ -163,7 +163,9 @@ class GroupGrammar(Grammar, Generic[G], ABC):
         Returns:
             Grammar | None: Simplified expression. If the expression is empty, return None.
         """
-        raise NotImplementedError(f"simplify_subexprs not implemented for {cls.__name__}")
+        raise NotImplementedError(
+            f"simplify_subexprs not implemented for {cls.__name__}"
+        )
 
     @abstractmethod
     def needs_wrapped(self) -> bool:
@@ -172,8 +174,11 @@ class GroupGrammar(Grammar, Generic[G], ABC):
         Returns:
             bool: True if the expression needs to be wrapped, False otherwise.
         """
-        raise NotImplementedError(f"needs_wrapped not implemented for {type(self).__name__}")
+        raise NotImplementedError(
+            f"needs_wrapped not implemented for {type(self).__name__}"
+        )
 
+    # TODO: Add `elementwise` parameter to allow comparing without concern over order.
     @override
     def equals(self, other: Any, check_quantifier: bool = True, **kwargs: Any) -> bool:
         """Check equality with another value.
@@ -206,6 +211,15 @@ class GroupGrammar(Grammar, Generic[G], ABC):
             "subexprs": self.subexprs,
             "quantifier": self.quantifier,
         } | super().attrs_dict()
+
+    @abstractmethod
+    def copy(self) -> GroupGrammar[G]:
+        """Create a copy of the grammar.
+
+        Returns:
+            GroupGrammar[Grammar]: Copy of the grammar.
+        """
+        raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
 
 
 def is_group_grammar(grammar: Grammar) -> TypeGuard[GroupGrammar[Grammar]]:

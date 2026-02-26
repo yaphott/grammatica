@@ -30,16 +30,14 @@ class Component(ABC):
         """
         return {}
 
+    @abstractmethod
     def copy(self) -> Component:
         """Create a copy of the component.
 
         Returns:
             Component: Copy of the component.
         """
-        cls = type(self)
-        kwargs = self.attrs_dict()
-        component = cls(**kwargs)
-        return component
+        raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
 
     def as_string(self, indent: int | None = None) -> str:
         """Return a string representation of the component.

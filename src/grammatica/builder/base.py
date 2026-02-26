@@ -32,18 +32,20 @@ class Composition(Component, ABC):
         Returns:
             Grammar: Grammar for the composition.
         """
+        raise NotImplementedError(f"grammar not implemented for {type(self).__name__}")
 
     @abstractmethod
     def attrs_dict(self) -> dict[str, Any]:
         return super().attrs_dict()
 
+    @abstractmethod
     def copy(self) -> Composition:
         """Create a copy of the composition.
 
         Returns:
             Composition: Copy of the composition.
         """
-        return cast(Composition, super().copy())
+        raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
 
 
 class RuleBuilder(Component, ABC):
@@ -55,7 +57,7 @@ class RuleBuilder(Component, ABC):
         super().__init__()
 
     @abstractmethod
-    def build(self, value: Any, **kwargs: Any) -> list[DerivationRule]:
+    def build(self, value: Any, **kwargs: Any) -> list[DerivationRule[Grammar]]:
         """Build the derivation rules for the given value.
 
         Args:
@@ -63,8 +65,9 @@ class RuleBuilder(Component, ABC):
             **kwargs: Keyword arguments for the current context.
 
         Returns:
-            list[DerivationRule]: Derivation rules.
+            list[DerivationRule[Grammar]]: Derivation rules.
         """
+        raise NotImplementedError(f"build not implemented for {type(self).__name__}")
 
     def render(
         self,
@@ -104,4 +107,4 @@ class RuleBuilder(Component, ABC):
         Returns:
             RuleBuilder: Copy of the grammar builder.
         """
-        return cast(RuleBuilder, super().copy())
+        raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
