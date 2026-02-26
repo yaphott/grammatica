@@ -37,7 +37,7 @@ class JSONObject(GroupJSONComposition):
         ValueError: Range lower bound is greater than range upper bound.
     """
 
-    __slots__: tuple[str, ...] = ("value", "n", "item_ws", "key_ws")
+    __slots__: tuple[str, ...] = ("value", "quantifier", "item_ws", "key_ws")
 
     def __init__(
         self,
@@ -49,7 +49,7 @@ class JSONObject(GroupJSONComposition):
         key_ws: Grammar | None = None,
     ) -> None:
         super().__init__(
-            n=(1, 1),
+            quantifier=(1, 1),
             item_ws=item_ws,
             key_ws=key_ws,
         )
@@ -101,10 +101,10 @@ class JSONObject(GroupJSONComposition):
                 quantifier=(1, 1)
             )
         """
-        if self.n[1] == 0:
+        if self.quantifier[1] == 0:
             return String("{}")
 
-        if self.n[1] == 0:
+        if self.quantifier[1] == 0:
             return String("{}")
 
         grammars: list[Grammar] = []

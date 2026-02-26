@@ -67,15 +67,15 @@ class JSONString(GroupJSONComposition):
     """Composition that constructs a grammar to match a JSON string.
 
     Args:
-        n (int | tuple[int, int | None]): Minimum and maximum number of characters in the string (excluding quotes).
+        quantifier (int | tuple[int, int | None]): Minimum and maximum number of characters in the string (excluding quotes).
 
     See Also:
         :class:`grammatica.builder.json_.JSONStringLiteral`: JSON string composition with fixed content.
     """
 
-    def __init__(self, n: int | tuple[int, int | None] = (0, None)) -> None:
+    def __init__(self, quantifier: int | tuple[int, int | None] = (0, None)) -> None:
         super().__init__(
-            n=n,
+            quantifier=quantifier,
             item_ws=None,
             key_ws=None,
         )

@@ -20,7 +20,7 @@ class GroupJSONComposition(JSONComposition, ABC):
     """Base class for grouped JSON compositions.
 
     Args:
-        n (int | tuple[int, int | None]): Minimum and maximum repetitions the grammar must match.
+        quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions the grammar must match.
         item_ws (Grammar | None): Whitespace grammar between items.
         key_ws (Grammar | None): Whitespace grammar between keys and values.
 
@@ -30,31 +30,35 @@ class GroupJSONComposition(JSONComposition, ABC):
         ValueError: Range lower bound is greater than range upper bound.
     """
 
-    __slots__: tuple[str, ...] = ("item_ws", "key_ws", "n")
+    __slots__: tuple[str, ...] = ("quantifier", "item_ws", "key_ws")
 
     def __init__(
         self,
         *,
-        n: int | tuple[int, int | None],
+        quantifier: int | tuple[int, int | None],
         item_ws: Grammar | None,
         key_ws: Grammar | None,
     ) -> None:
         lower: int
         upper: int | None
-        if isinstance(n, int):
-            lower = upper = n
+        if isinstance(quantifier, int):
+            lower = upper = quantifier
         else:  # tuple
-            lower, upper = n
+            lower, upper = quantifier
         if lower < 0:
-            raise ValueError(f"n lower bound must be non-negative: {n}")
+            raise ValueError(
+                f"quantifier lower bound must be non-negative: {quantifier}"
+            )
         if upper is not None:
             if upper < 0:
                 raise ValueError(
-                    f"n upper bound must be non-negative or None (infinity): {n}"
+                    f"quantifier upper bound must be non-negative or None (infinity): {quantifier}"
                 )
             if lower > upper:
-                raise ValueError(f"n lower bound must be <= n upper bound: {n}")
-        self.n: tuple[int, int | None] = (lower, upper)
+                raise ValueError(
+                    f"quantifier lower bound must be <= quantifier upper bound: {quantifier}"
+                )
+        self.quantifier: tuple[int, int | None] = (lower, upper)
         """Minimum and maximum repetitions the grammar must match."""
 
         self.item_ws: Grammar | None = item_ws
@@ -65,7 +69,7 @@ class GroupJSONComposition(JSONComposition, ABC):
     @abstractmethod
     def attrs_dict(self) -> dict[str, Any]:
         return {
-            "n": self.n,
+            "quantifier": self.quantifier,
             "item_ws": self.item_ws,
             "key_ws": self.key_ws,
         } | super().attrs_dict()

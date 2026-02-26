@@ -30,7 +30,7 @@ class JSONArray(GroupJSONComposition):
         value (JSONValue | Grammar | Composition): Grammar or value to match for each item in the JSON array.
         item_ws (Grammar | None): Whitespace grammar between items.
         key_ws (Grammar | None): Whitespace grammar between keys and values.
-        n (int | tuple[int, int | None]): Minimum and maximum number of items in the array.
+        quantifier (int | tuple[int, int | None]): Minimum and maximum number of items in the array.
 
     Raises:
         ValueError: Range lower bound is negative.
@@ -41,7 +41,7 @@ class JSONArray(GroupJSONComposition):
         :class:`grammatica.builder.json_.JSONArrayLiteral`: JSON array composition that constructs a grammar to match a JSON array with a fixed length.
     """
 
-    __slots__: tuple[str, ...] = ("value", "n", "item_ws", "key_ws")
+    __slots__: tuple[str, ...] = ("value", "quantifier", "item_ws", "key_ws")
 
     def __init__(
         self,
@@ -49,10 +49,10 @@ class JSONArray(GroupJSONComposition):
         *,
         item_ws: Grammar | None = None,
         key_ws: Grammar | None = None,
-        n: int | tuple[int, int | None] = (0, None),
+        quantifier: int | tuple[int, int | None] = (0, None),
     ) -> None:
         super().__init__(
-            n=n,
+            quantifier=quantifier,
             item_ws=item_ws,
             key_ws=key_ws,
         )
@@ -76,9 +76,9 @@ class JSONArray(GroupJSONComposition):
             >>> from grammatica.builder.json_ import JSONArray
             >>> from grammatica.grammar import CharRange
             >>> alphanum = CharRange([("0", "9"), ("A", "Z"), ("a", "z")])
-            >>> comp = JSONArray(alphanum, n=(2, 5))
+            >>> comp = JSONArray(alphanum, quantifier=(2, 5))
             >>> comp
-            JSONArray(value=CharRange(ranges=[('0', '9'), ('A', 'Z'), ('a', 'z')]), item_ws=None, key_ws=None, n=(2, 5))
+            JSONArray(value=CharRange(char_ranges=[('0', '9'), ('A', 'Z'), ('a', 'z')], negate=False), quantifier=(2, 5), item_ws=None, key_ws=None)
             >>> g = comp.grammar()
             >>> print(g.as_string(indent=4))
             And(
@@ -86,14 +86,28 @@ class JSONArray(GroupJSONComposition):
                     String(value='['),
                     And(
                         subexprs=[
-                            CharRange(char_ranges=[('0', '9'), ('A', 'Z'), ('a', 'z')], negate=False)
+                            CharRange(
+                                char_ranges=[
+                                    ('0', '9'),
+                                    ('A', 'Z'),
+                                    ('a', 'z')
+                                ],
+                                negate=False
+                            )
                         ],
                         quantifier=(1, 1)
                     ),
                     And(
                         subexprs=[
                             String(value=','),
-                            CharRange(char_ranges=[('0', '9'), ('A', 'Z'), ('a', 'z')], negate=False)
+                            CharRange(
+                                char_ranges=[
+                                    ('0', '9'),
+                                    ('A', 'Z'),
+                                    ('a', 'z')
+                                ],
+                                negate=False
+                            )
                         ],
                         quantifier=(1, 4)
                     ),
@@ -103,7 +117,7 @@ class JSONArray(GroupJSONComposition):
             )
         """
         # If the range is (0, 0), return an empty array
-        if self.n[1] == 0:
+        if self.quantifier[1] == 0:
             return String("[]")
 
         # Matches 1 or more values
@@ -121,22 +135,22 @@ class JSONArray(GroupJSONComposition):
         initial_grammar = And(initial_subexprs)
         grammars.append(initial_grammar)
 
-        if (self.n[1] is None) or (self.n[1] > 1):
+        if (self.quantifier[1] is None) or (self.quantifier[1] > 1):
             repeat_subexprs: list[Grammar] = []
             repeat_subexprs.append(String(","))
             if self.item_ws is not None:
                 repeat_subexprs.append(self.item_ws)
             repeat_subexprs.append(value_grammar)
             repeat_quantifier = (
-                self.n[0] - 1 if self.n[0] > 0 else 0,
-                (self.n[1] - 1 if self.n[1] is not None else None),
+                self.quantifier[0] - 1 if self.quantifier[0] > 0 else 0,
+                (self.quantifier[1] - 1 if self.quantifier[1] is not None else None),
             )
             repeat_grammar = And(repeat_subexprs, quantifier=repeat_quantifier)
             grammars.append(repeat_grammar)
         if self.item_ws is not None:
             grammars.append(self.item_ws)
 
-        if self.n[0] == 0:
+        if self.quantifier[0] == 0:
             # Wrap if optional
             return And([String("["), And(grammars, quantifier=(0, 1)), String("]")])
         return And([String("["), *grammars, String("]")])
@@ -163,7 +177,7 @@ class JSONArrayLiteral(GroupJSONComposition):
         :class:`grammatica.builder.json_.JSONArray`: JSON array composition that constructs a grammar to match a JSON array with a variable length.
     """
 
-    __slots__: tuple[str, ...] = ("values", "n", "item_ws", "key_ws")
+    __slots__: tuple[str, ...] = ("values", "quantifier", "item_ws", "key_ws")
 
     def __init__(
         self,
@@ -172,7 +186,7 @@ class JSONArrayLiteral(GroupJSONComposition):
         key_ws: Grammar | None = None,
     ) -> None:
         super().__init__(
-            n=(1, 1),
+            quantifier=(1, 1),
             item_ws=item_ws,
             key_ws=key_ws,
         )
@@ -195,7 +209,7 @@ class JSONArrayLiteral(GroupJSONComposition):
             >>> from grammatica.builder.json_ import JSONArrayLiteral
             >>> comp = JSONArrayLiteral(["apple", "banana", "cherry"])
             >>> comp
-            JSONArrayLiteral(values=['apple', 'banana', 'cherry'], n=(1, 1), item_ws=None, key_ws=None)
+            JSONArrayLiteral(values=['apple', 'banana', 'cherry'], quantifier=(1, 1), item_ws=None, key_ws=None)
             >>> g = comp.grammar()
             >>> print(g.as_string(indent=4))
             And(
@@ -211,7 +225,7 @@ class JSONArrayLiteral(GroupJSONComposition):
                 quantifier=(1, 1)
             )
         """
-        if self.n[1] == 0:
+        if self.quantifier[1] == 0:
             return String("[]")
         grammars: list[Grammar] = []
         grammars.append(String("["))
