@@ -185,12 +185,11 @@ class DerivationRule(Grammar, Generic[G]):
         } | super().attrs_dict()
 
     @override
-    def as_string(self, indent: int | None = None, **kwargs: Any) -> str:
+    def as_string(self, indent: int | None = None) -> str:
         """Return a string representation of the grammar.
 
         Args:
             indent (int, optional): Number of spaces to indent each level. Defaults to None.
-            **kwargs: Keyword arguments for the current context.
 
         Returns:
             str: String representation of the grammar.
@@ -200,7 +199,6 @@ class DerivationRule(Grammar, Generic[G]):
         """
         attrs = self.attrs_dict()
         n = len(attrs)
-        kwargs["indent"] = indent
         msg = f"{type(self).__name__}("
         for j, (name, value) in enumerate(attrs.items()):
             if indent is None:
@@ -212,9 +210,9 @@ class DerivationRule(Grammar, Generic[G]):
                 msg += "\n" + (" " * indent)
             msg += f"{name}="
             if indent is None:
-                msg += value_to_string(value, **kwargs)
+                msg += value_to_string(value, indent=indent)
             else:
-                msg += value_to_string(value, **kwargs).replace(
+                msg += value_to_string(value, indent=indent).replace(
                     "\n",
                     "\n" + (" " * indent),
                 )
