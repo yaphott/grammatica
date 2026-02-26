@@ -190,7 +190,8 @@ class JSONRuleBuilder(RuleBuilder):
         if space_chars_n < 2:
             self.space = String(space_chars_tuple[0])
         else:
-            self.space = Or(map(String, space_chars_tuple))
+            subexprs = list(map(String, space_chars_tuple))
+            self.space = Or(subexprs)
 
         newline_chars_tuple = tuple(newline_chars)
         newline_chars_n = len(newline_chars_tuple)
@@ -200,7 +201,8 @@ class JSONRuleBuilder(RuleBuilder):
         if newline_chars_n < 2:
             self.newline = String(newline_chars_tuple[0])
         else:
-            self.newline = Or(map(String, newline_chars_tuple))
+            subexprs = list(map(String, newline_chars_tuple))
+            self.newline = Or(subexprs)
 
     def attrs_dict(self) -> dict[str, Any]:
         return {
