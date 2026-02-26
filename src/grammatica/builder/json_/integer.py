@@ -68,12 +68,21 @@ class JSONInteger(JSONComposition):
                     And(
                         subexprs=[
                             String(value='-'),
-                            CharRange(char_ranges=[('1', '5')], negate=False)
+                            CharRange(
+                                char_ranges=[
+                                    ('1', '5')
+                                ],
+                                negate=False
+                            )
                         ],
                         quantifier=(1, 1)
                     ),
-                    CharRange(char_ranges=[('1', '5')], negate=False),
-                    String(value='0')
+                    CharRange(
+                        char_ranges=[
+                            ('0', '5')
+                        ],
+                        negate=False
+                    )
                 ],
                 quantifier=(1, 1)
             )

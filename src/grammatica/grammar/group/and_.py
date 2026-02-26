@@ -396,9 +396,19 @@ class And(GroupGrammar[G]):
             >>> print(simplified.as_string(indent=4))
             And(
                 subexprs=[
-                    CharRange(char_ranges=[('a', 'c')], negate=False),
+                    CharRange(
+                        char_ranges=[
+                            ('a', 'c')
+                        ],
+                        negate=False
+                    ),
                     String(value='d'),
-                    CharRange(char_ranges=[('e', 'g')], negate=False),
+                    CharRange(
+                        char_ranges=[
+                            ('e', 'g')
+                        ],
+                        negate=False
+                    ),
                     String(value='h')
                 ],
                 quantifier=(1, 1)
@@ -427,7 +437,12 @@ class And(GroupGrammar[G]):
             >>> print(simplified.as_string(indent=4))
             And(
                 subexprs=[
-                    CharRange(char_ranges=[('a', 'z')], negate=False)
+                    CharRange(
+                        char_ranges=[
+                            ('a', 'z')
+                        ],
+                        negate=False
+                    )
                 ],
                 quantifier=(3, 3)
             )
@@ -528,7 +543,7 @@ class And(GroupGrammar[G]):
             # Unwrap a single default (1, 1) subexpression
             if quantifier == (1, 1):
                 return subexprs[0]
-            # And that is optional (0, 1) can recursively unwrap to the first simple or non-single, non-default (1, 1), and non-optional (0, 1) grouped grammar.
+            # And that is optional (0, 1) can recursively unwrap to the first simple or non-single, non-default (1, 1), and non-optional (0, 1) grouped grammar
             if (
                 (quantifier == (0, 1))
                 and is_group_grammar(subexprs[0])

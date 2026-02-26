@@ -49,7 +49,12 @@ class DerivationRule(Grammar, Generic[G]):
         >>> print(rule.as_string(indent=4))
         DerivationRule(
             symbol='digits',
-            value=CharRange(char_ranges=[('0', '9')], negate=False)
+            value=CharRange(
+                char_ranges=[
+                    ('0', '9')
+                ],
+                negate=False
+            )
         )
     """
 

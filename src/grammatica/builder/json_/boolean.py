@@ -42,7 +42,7 @@ class JSONBoolean(JSONComposition):
             >>> comp = JSONBoolean()
             >>> g = comp.grammar()
             >>> g
-            Or(items=[String(value='true'), String(value='false')])
+            Or(subexprs=[String(value='true'), String(value='false')], quantifier=(1, 1))
         """
         return Or([String("true"), String("false")])
 

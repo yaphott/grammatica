@@ -124,7 +124,6 @@ class CharRange(Grammar):
         """
         if len(self.char_ranges) == 0:
             return None
-        # TODO: Should character ranges be validated before rendering? They're currently only validated upon construction.
         ords: set[int] = set()
         for cstart, cend in self.char_ranges:
             ords.update(range(ord(cstart), ord(cend) + 1))

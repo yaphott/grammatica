@@ -378,7 +378,7 @@ class Or(GroupGrammar[G]):
             # Unwrap a single default (1, 1) subexpression
             if quantifier == (1, 1):
                 return subexprs[0]
-            # Or that is optional (0, 1) can recursively unwrap to the first simple or non-single, non-default (1, 1), and non-optional (0, 1) grouped grammar.
+            # Or that is optional (0, 1) can recursively unwrap to the first simple or non-single, non-default (1, 1), and non-optional (0, 1) grouped grammar
             if (
                 (quantifier == (0, 1))
                 and isinstance(subexprs[0], GroupGrammar)
