@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING
 from grammatica.builder.json_.base import JSONComposition
 from grammatica.builder.json_.constants import CHAR_ENCODE_MAP, PRINTABLE_CHARS
 from grammatica.builder.json_.group.base import GroupJSONComposition
-from grammatica.grammar.base import Grammar
 from grammatica.grammar.char_range import CharRange
 from grammatica.grammar.group.and_ import And
 from grammatica.grammar.group.or_ import Or
@@ -21,7 +20,9 @@ if TYPE_CHECKING:
 
 
 _HEX_CHAR_RANGE: CharRange = CharRange([("0", "9"), ("A", "F"), ("a", "f")])
-_ESCAPED_CHAR: Or[CharRange | And[Grammar]] = Or(
+_ESCAPED_CHAR: Or[
+    CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]
+] = Or(
     [
         # Safe characters (excludes quote, backslash, and control characters)
         CharRange.from_ords(
@@ -83,44 +84,71 @@ class JSONString(GroupJSONComposition):
     def attrs_dict(self) -> dict[str, Any]:  # pylint: disable=W0246
         return super().attrs_dict()
 
-    def grammar(self) -> Grammar:
+    def grammar(
+        self,
+    ) -> And[
+        String
+        | Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]]
+    ]:
         """Construct a grammar for the composition.
 
         Returns:
-            Grammar: Grammar for the composition.
+            And[String | Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]]]: Grammar for the composition.
 
         Examples:
             Create a composition and construct a grammar that matches a JSON string containing **one or more** characters
 
             >>> from grammatica.builder.json_ import JSONString
-            >>> comp = JSONString(n=(1, None))
+            >>> comp = JSONString(quantifier=(1, None))
             >>> g = comp.grammar()
-            >>> print(comp.as_string(indent=4))
+            >>> print(g.as_string(indent=4))
             And(
                 subexprs=[
                     String(value='"'),
-                    And(
+                    Or(
                         subexprs=[
-                            Or(
+                            CharRange(
+                                char_ranges=[
+                                    ('\\x00', '\\x1f'),
+                                    ('"', '"'),
+                                    ('\\\\', '\\\\'),
+                                    ('\\x7f', '\\x7f')
+                                ],
+                                negate=True
+                            ),
+                            And(
                                 subexprs=[
-                                    CharRange(char_ranges=[('\\x00', '\\x1f'), ('"', '"'), ('\\\\', '\\\\'), ('\\x7f', '\\x7f')], negate=True),
-                                    And(
+                                    String(value='\\\\'),
+                                    Or(
                                         subexprs=[
-                                            String(value='\\\\'),
-                                            Or(
+                                            CharRange(
+                                                char_ranges=[
+                                                    ('"', '"'),
+                                                    ('/', '/'),
+                                                    ('\\\\', '\\\\'),
+                                                    ('b', 'b'),
+                                                    ('f', 'f'),
+                                                    ('n', 'n'),
+                                                    ('r', 'r'),
+                                                    ('t', 't')
+                                                ],
+                                                negate=False
+                                            ),
+                                            And(
                                                 subexprs=[
-                                                    CharRange(char_ranges=[('"', '"'), ('/', '/'), ('\\\\', '\\\\'), ('b', 'b'), ('f', 'f'), ('n', 'n'), ('r', 'r'), ('t', 't')], negate=False),
+                                                    String(value='u'),
                                                     And(
                                                         subexprs=[
-                                                            String(value='u'),
-                                                            And(
-                                                                subexprs=[
-                                                                    CharRange(char_ranges=[('0', '9'), ('A', 'F'), ('a', 'f')], negate=False)
+                                                            CharRange(
+                                                                char_ranges=[
+                                                                    ('0', '9'),
+                                                                    ('A', 'F'),
+                                                                    ('a', 'f')
                                                                 ],
-                                                                quantifier=(4, 4)
+                                                                negate=False
                                                             )
                                                         ],
-                                                        quantifier=(1, 1)
+                                                        quantifier=(4, 4)
                                                     )
                                                 ],
                                                 quantifier=(1, 1)
@@ -139,13 +167,12 @@ class JSONString(GroupJSONComposition):
                 quantifier=(1, 1)
             )
         """
+        escaped_char_grammar = _ESCAPED_CHAR.copy()
+        escaped_char_grammar.quantifier = (1, None)
         return And(
             [
-                # self.quote,
-                # Grammar([self.escaped_char], length_range=self.length_range),
-                # self.quote,
                 String('"'),
-                And([_ESCAPED_CHAR.copy()], quantifier=self.n),
+                escaped_char_grammar,
                 String('"'),
             ],
         )
