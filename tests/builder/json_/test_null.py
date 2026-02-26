@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from grammatica.builder.json_.null import JSONNullLiteral
-from grammatica.grammar.string import String
+from grammatica.builder.json_ import JSONNullLiteral
+from grammatica.grammar import String
 
 try:
     from ...helpers import fmt_result
