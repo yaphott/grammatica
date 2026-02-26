@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 class JSONNullLiteral(JSONComposition):
     """Composition that constructs a grammar to match a JSON null literal."""
 
-    # __slots__: tuple[str, ...] = ()
+    __slots__: tuple[str, ...] = ()
 
     def __init__(self) -> None:  # pylint: disable=W0246
         super().__init__()

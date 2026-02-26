@@ -94,11 +94,17 @@ class JSONInteger(JSONComposition):
             nonzero_subexpr: And[Grammar]
             if is_default_and_grammar(digits_subexpr):
                 nonzero_subexpr = And(
-                    [And([String("-")], quantifier=(0, 1))] + digits_subexpr.subexprs
+                    [
+                        And([String("-")], quantifier=(0, 1)),
+                    ]
+                    + digits_subexpr.subexprs,
                 )
             else:
                 nonzero_subexpr = And(
-                    [And([String("-")], quantifier=(0, 1)), digits_subexpr]
+                    [
+                        And([String("-")], quantifier=(0, 1)),
+                        digits_subexpr,
+                    ]
                 )
             return Or(
                 [

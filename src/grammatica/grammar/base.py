@@ -50,6 +50,11 @@ class Grammar(Component, ABC):
 
     @abstractmethod
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the grammar.
+
+        Returns:
+            dict[str, Any]: Dictionary of instance attributes.
+        """
         return super().attrs_dict()
 
     @abstractmethod

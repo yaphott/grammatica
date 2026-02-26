@@ -227,8 +227,8 @@ class JSONRuleBuilder(RuleBuilder):
             | JSONComposition
         ),
         **kwargs: Any,
-    ) -> list[DerivationRule]:
-        rules: list[DerivationRule] = []
+    ) -> list[DerivationRule[Grammar]]:
+        rules: list[DerivationRule[Grammar]] = []
         item_ws_rule = None
         key_ws_rule = None
         if not self.compact:

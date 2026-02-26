@@ -16,6 +16,9 @@ __all__ = [
 JSONPrimitive = str | int | float | bool | None
 JSONCollection = (
     list["JSONValue | Grammar | Composition"]
-    | dict["JSONValue | Grammar | Composition", "JSONValue | Grammar | Composition"]
+    | dict[
+        "JSONValue | Grammar | Composition",
+        "JSONValue | Grammar | Composition",
+    ]
 )
 JSONValue = JSONPrimitive | JSONCollection

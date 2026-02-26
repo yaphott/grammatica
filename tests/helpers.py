@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from grammatica.grammar import Grammar
 from grammatica.grammar.group import G, GroupGrammar
@@ -50,11 +50,11 @@ class NoOpGroupGrammar(GroupGrammar[G]):
 
     def __init__(
         self,
-        exprs: Sequence[G],
+        subexprs: Sequence[G],
         quantifier: int | tuple[int, int | None] = (1, 1),
     ):
         super().__init__(
-            subexprs=exprs,
+            subexprs=subexprs,
             quantifier=quantifier,
         )
 
@@ -73,10 +73,8 @@ class NoOpGroupGrammar(GroupGrammar[G]):
         return super().attrs_dict()
 
     def copy(self) -> NoOpGroupGrammar[G]:
-        return NoOpGroupGrammar(
-            exprs=[subexpr.copy() for subexpr in self.subexprs],
-            quantifier=self.quantifier,
-        )
+        subexprs = cast(list[G], [subexpr.copy() for subexpr in self.subexprs])
+        return NoOpGroupGrammar(subexprs=subexprs, quantifier=self.quantifier)
 
 
 def fmt_result(result: Any, indent: int = 2) -> str:

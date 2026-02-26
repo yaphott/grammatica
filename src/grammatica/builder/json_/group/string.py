@@ -193,6 +193,11 @@ class JSONStringLiteral(JSONComposition):
         value (Iterable[str]): String value to match.
         ensure_ascii (bool, optional): Whether non-ASCII (non-printable) characters must match their Unicode-escaped representation in the constructed grammar, otherwise they must match their literal representation. Defaults to True.
 
+    Raises:
+        ValueError: Range lower bound is negative.
+        ValueError: Range upper bound is not positive or None (infinity).
+        ValueError: Range lower bound is greater than range upper bound.
+
     See Also:
         :class:`grammatica.builder.json_.JSONString`: JSON string composition with flexible content.
     """
