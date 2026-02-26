@@ -26,7 +26,7 @@ logger: logging.Logger = logging.getLogger(__name__)
 class JSONComposition(Composition, ABC):
     """Base class for JSON compositions."""
 
-    # __slots__: tuple[str, ...] = ()
+    __slots__: tuple[str, ...] = ()
 
     def __init__(self) -> None:  # pylint: disable=W0246
         super().__init__()

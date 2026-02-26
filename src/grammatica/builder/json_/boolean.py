@@ -21,7 +21,7 @@ class JSONBoolean(JSONComposition):
         :class:`grammatica.builder.json_.JSONBooleanLiteral`: JSON boolean composition that constructs a grammar to match a specific boolean value.
     """
 
-    # __slots__: tuple[str, ...] = ()
+    __slots__: tuple[str, ...] = ()
 
     def __init__(self) -> None:  # pylint: disable=W0246
         super().__init__()

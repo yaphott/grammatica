@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 class Composition(Component, ABC):
     """Base class for compositions that build grammars."""
 
-    # __slots__: tuple[str, ...] = ()
+    __slots__: tuple[str, ...] = ()
 
     def __init__(self) -> None:  # pylint: disable=W0246
         super().__init__()
@@ -51,7 +51,7 @@ class Composition(Component, ABC):
 class RuleBuilder(Component, ABC):
     """Base class for rule builders."""
 
-    # __slots__: tuple[str, ...] = ()
+    __slots__: tuple[str, ...] = ()
 
     def __init__(self) -> None:  # pylint: disable=W0246
         super().__init__()

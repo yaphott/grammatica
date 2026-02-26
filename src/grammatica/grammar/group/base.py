@@ -48,7 +48,7 @@ class GroupGrammar(Grammar, Generic[G], ABC):
         ValueError: Range lower bound is greater than range upper bound.
     """
 
-    __slots__: tuple[str, ...] = ("separator", "subexprs", "quantifier")
+    __slots__: tuple[str, ...] = ("subexprs", "quantifier")
 
     separator: str
     """Separator to use for the grammar."""
