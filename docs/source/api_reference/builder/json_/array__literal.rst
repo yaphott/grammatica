@@ -20,7 +20,7 @@ Attributes
 
    JSONArrayLiteral.item_ws
    JSONArrayLiteral.key_ws
-   JSONArrayLiteral.n
+   JSONArrayLiteral.quantifier
 
 Grammar
 -------

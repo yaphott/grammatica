@@ -18,7 +18,7 @@ Attributes
 .. autosummary::
    :toctree: ../../api/
 
-   JSONString.n
+   JSONString.quantifier
 
 Grammar
 -------

@@ -21,7 +21,7 @@ Attributes
    JSONArray.value
    JSONArray.item_ws
    JSONArray.key_ws
-   JSONArray.n
+   JSONArray.quantifier
 
 Grammar
 -------
