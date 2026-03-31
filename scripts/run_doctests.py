@@ -4,27 +4,22 @@ from __future__ import annotations
 
 import argparse
 import doctest
-import importlib
 import inspect
 import json
 import logging
-import pathlib
 import sys
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from scripts.helpers import iter_api_items
+
 if TYPE_CHECKING:
-    from collections.abc import Iterator
-    from typing import (
-        Any,
-        Literal,
-        TextIO,
-    )
+    from typing import Any, Literal
 
 
 PROJECT_DIR: Path = Path(__file__).resolve().parent.parent
+MODULE_NAME: str = "grammatica"
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -76,91 +71,10 @@ def parse_args() -> Args:
     )
 
 
-def load_object(name: str) -> Any:
-    """Import an object using its full name.
-
-    Args:
-        name (str): Full name of the object to import (e.g., "module.submodule.Class.method").
-
-    Returns:
-        Any: Imported object.
-
-    Raises:
-        ImportError: No module can be imported from the given name.
-    """
-    for maxsplit in range(name.count(".") + 1):
-        module_name, *func_parts = name.rsplit(".", maxsplit)
-        try:
-            obj = importlib.import_module(module_name)
-        except ImportError:
-            pass
-        else:
-            break
-    else:
-        raise ImportError(f"No module can be imported from {name!r}")
-
-    for part in func_parts:
-        obj = getattr(obj, part)
-
-    if callable(obj):
-        obj = inspect.unwrap(obj)
-
-    return obj
-
-
-def get_api_items(fd: TextIO) -> Iterator[tuple[str, object, str, str]]:
-    """Yield information about all public API items.
-
-    Args:
-        fd (TextIO): File descriptor of the API documentation page, containing the table of contents with all the public API.
-
-    Yields:
-        tuple[str, object, str, str]: Tuple containing the name of the object, the object itself, the section name, and the subsection name.
-    """
-    current_module = "grammatica"
-    previous_line = current_section = current_subsection = ""
-    position: Literal["autosummary", "items"] | None = None
-    for line in fd:
-        line_stripped = line.strip()
-        if len(line_stripped) == len(previous_line):
-            if set(line_stripped) == set("-"):
-                current_section = previous_line
-                continue
-            if set(line_stripped) == set("~"):
-                current_subsection = previous_line
-                continue
-
-        if line_stripped.startswith(".. currentmodule::"):
-            current_module = line_stripped.removeprefix(".. currentmodule::").strip()
-            continue
-
-        if line_stripped == ".. autosummary::":
-            position = "autosummary"
-            continue
-
-        if position == "autosummary":
-            if line_stripped == "":
-                position = "items"
-                continue
-
-        if position == "items":
-            if line_stripped == "":
-                position = None
-                continue
-            func_name = f"{current_module}.{line_stripped}"
-            func = load_object(func_name)
-            yield (
-                func_name,
-                func,
-                current_section,
-                current_subsection,
-            )
-
-        previous_line = line_stripped
-
-
 def validate_all(
     prefix: str | None,
+    api_ref_dir: Path,
+    *,
     raise_on_error: bool,
     verbose: bool,
 ) -> dict[str, Any]:
@@ -168,6 +82,7 @@ def validate_all(
 
     Args:
         prefix (str | None): Prefix of object names to validate. If None, validate all objects.
+        api_ref_dir (Path): Path to the reference API documentation.
         raise_on_error (bool, optional): Whether to raise an exception on the first error encountered.
         verbose (bool, optional): Whether to enable verbose output.
 
@@ -175,7 +90,7 @@ def validate_all(
         dict[str, Any]: Validation results for each module.
     """
     result: dict[str, Any] = {}
-    for obj_name, obj, section, subsection in get_all_api_items():
+    for obj_name, obj, section, subsection in iter_api_items(api_ref_dir, MODULE_NAME):
         if prefix and not obj_name.startswith(prefix):
             continue
 
@@ -219,15 +134,7 @@ def validate_all(
     return result
 
 
-def get_all_api_items() -> Iterator[tuple[str, Any, str, str]]:
-    project_dir = pathlib.Path(__file__).parent.parent
-    api_reference_dir = pathlib.Path(project_dir, "docs", "source", "api_reference")
-    for path in api_reference_dir.rglob("*.rst"):
-        with open(path, encoding="utf-8") as f:
-            yield from get_api_items(f)
-
-
-def main():
+def main() -> None:
     args = parse_args()
 
     log_level: int
@@ -242,37 +149,35 @@ def main():
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     )
 
+    api_ref_dir = PROJECT_DIR / "docs" / "source" / "api_reference"
+    if not api_ref_dir.is_dir():
+        raise FileNotFoundError(f"API reference directory not found: {api_ref_dir}")
+
     try:
         result = validate_all(
             prefix=args.prefix,
+            api_ref_dir=api_ref_dir,
             raise_on_error=args.raise_on_error,
             verbose=log_level <= logging.INFO,
         )
     except doctest.UnexpectedException as err:
-        file_path = Path(err.test.filename).resolve()
-        line_no = err.test.lineno + err.example.lineno + 1
-        logger.error(
-            "DocTest failed for %s at %s:%d",
-            err.test.name,
-            file_path,
-            line_no,
-            exc_info=err,
-        )
-        print(f"Doctest Failure at {file_path.relative_to(PROJECT_DIR)}:{line_no}")
-        print(f"Name: {err.test.name}")
+        msg = f"DocTest raised an unexpected exception for {err.test.name}"
+        if (err.test.filename is not None) and (err.test.lineno is not None):
+            file_path = Path(err.test.filename).resolve()
+            line_no = err.test.lineno + err.example.lineno + 1
+            msg += f" at {file_path}:{line_no}"
+        logger.error(msg, exc_info=err)
+        print(msg)
+        print("Error: " + str(err.exc_info[1]))
         sys.exit(1)
     except doctest.DocTestFailure as err:
-        file_path = Path(err.test.filename).resolve()
-        line_no = err.test.lineno + err.example.lineno + 1
-        logger.error(
-            "DocTest failed for %s at %s:%d",
-            err.test.name,
-            file_path,
-            line_no,
-            exc_info=err,
-        )
-        print(f"Doctest Failure at {file_path.relative_to(PROJECT_DIR)}:{line_no}")
-        print(f"Name: {err.test.name}")
+        msg = f"DocTest failed for {err.test.name}"
+        if (err.test.filename is not None) and (err.test.lineno is not None):
+            file_path = Path(err.test.filename).resolve()
+            line_no = err.test.lineno + err.example.lineno + 1
+            msg += f" at {file_path}:{line_no}"
+        logger.error(msg, exc_info=err)
+        print(msg)
         print("Expected: " + err.example.want.removesuffix("\n"))
         print("Actual: " + err.got.removesuffix("\n"))
         sys.exit(1)
