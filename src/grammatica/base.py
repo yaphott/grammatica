@@ -4,13 +4,37 @@ Base component classes.
 
 from __future__ import annotations
 
+import sys
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypedDict
 
 from grammatica.utils import value_to_string
 
+if sys.version_info >= (3, 11):
+    from typing import Self, Unpack
+else:
+    from typing_extensions import Self, Unpack
+
 if TYPE_CHECKING:
-    from typing import Any
+    from typing import Any, TypeGuard
+
+
+class EqualsCheckQuantifierKwargs(TypedDict, total=False):
+    """Keyword arguments for equality checks that include quantifiers.
+
+    Args:
+        check_quantifier (bool): Include the quantifier in the comparison.
+    """
+
+    check_quantifier: bool
+
+
+class ComponentEqualsKwargs(EqualsCheckQuantifierKwargs, total=False):
+    """Keyword arguments for component equality checks.
+
+    Args:
+        check_quantifier (bool): Include the quantifier in the comparison.
+    """
 
 
 class Component(ABC):
@@ -31,7 +55,7 @@ class Component(ABC):
         return {}
 
     @abstractmethod
-    def copy(self) -> Component:
+    def copy(self) -> Self:
         """Create a copy of the component.
 
         Returns:
@@ -81,12 +105,11 @@ class Component(ABC):
     def __str__(self) -> str:
         return self.as_string(indent=None)
 
-    def equals(self, other: Any, **kwargs: Any) -> bool:
+    def equals(self, other: object, **_kwargs: Unpack[ComponentEqualsKwargs]) -> bool:
         """Check equality with another value.
 
         Args:
             other (Any): Value to compare against.
-            **kwargs: Keyword arguments for the current context.
 
         Returns:
             bool: True if the values are equal, False otherwise.
@@ -101,5 +124,9 @@ class Component(ABC):
             k: other_attrs[k] for k in sorted(other_attrs)
         }
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         return self.equals(other)
+
+
+def is_component(value: Any) -> TypeGuard[Component]:
+    return isinstance(value, Component)

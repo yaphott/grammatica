@@ -5,30 +5,46 @@ Classes and utilities for string literal expressions.
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from grammatica.constants import (
     ALWAYS_SAFE_CHARS,
     CHAR_ESCAPE_MAP,
     STRING_LITERAL_ESCAPE_CHARS,
 )
-from grammatica.grammar.base import Grammar
+from grammatica.grammar.base import (
+    Grammar,
+    GrammarRenderFullKwargs,
+    GrammarRenderWrapKwargs,
+)
+from grammatica.grammar.group.base import is_default_quantifier
 from grammatica.utils import char_to_hex
 
-if sys.version_info >= (3, 12):  # pragma: no cover
+if sys.version_info >= (3, 11):
+    from typing import Self, Unpack
+else:
+    from typing_extensions import Self, Unpack
+
+if sys.version_info >= (3, 12):
     from typing import override
-else:  # pragma: no cover
+else:
     from typing_extensions import override
-
-
-if sys.version_info >= (3, 10):  # pragma: no cover
-    from typing import TypeGuard
-else:  # pragma: no cover
-    from typing_extensions import TypeGuard
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
-    from typing import Any
+    from typing import Any, TypeGuard
+
+    from grammatica.grammar.base import G2
+    from grammatica.grammar.group.and_ import And
+    from grammatica.grammar.group.or_ import Or
+
+
+class _UnusedStringRenderKwargs(
+    GrammarRenderWrapKwargs,
+    GrammarRenderFullKwargs,
+    total=False,
+):
+    pass
 
 
 class String(Grammar):
@@ -52,11 +68,8 @@ class String(Grammar):
         self.value: str = "".join(value)
         """String to match exactly."""
 
-    def render(self, **kwargs: Any) -> str | None:
+    def render(self, **_kwargs: Unpack[_UnusedStringRenderKwargs]) -> str | None:
         """Render the grammar as a regular expression.
-
-        Args:
-            **kwargs: Keyword arguments for the current context.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -149,13 +162,14 @@ class String(Grammar):
     def as_string(self, indent: int | None = None) -> str:
         return super().as_string(indent=None)
 
-    def copy(self) -> String:
+    def copy(self) -> Self:
         """Create a copy of the grammar.
 
         Returns:
             String: Copy of the grammar.
         """
-        return String(self.value)
+        cls: type[Self] = type(self)
+        return cls(value=self.value)
 
 
 def merge_adjacent_string_grammars(subexprs: list[Grammar], n: int) -> int:
@@ -181,17 +195,10 @@ def merge_adjacent_string_grammars(subexprs: list[Grammar], n: int) -> int:
     if n < 2:
         return n
 
-    def _is_string_grammar(g: Grammar) -> TypeGuard[String]:
-        return isinstance(g, String)
-
-    def _string_value(g: Grammar) -> str:
-        if _is_string_grammar(g):
-            return g.value
-        raise TypeError(f"Expected String grammar, got {type(g).__name__}")
-
     last_idx = -1
     for i in range(n - 1, -1, -1):
-        if isinstance(subexprs[i], String):
+        s = subexprs[i]
+        if is_string_grammar(s):
             if last_idx < 1:
                 last_idx = i
             else:
@@ -199,13 +206,29 @@ def merge_adjacent_string_grammars(subexprs: list[Grammar], n: int) -> int:
         else:
             if last_idx > 0:
                 subexprs[i + 1] = String(
-                    "".join(_string_value(s) for s in subexprs[i + 1 : last_idx + 1])
+                    "".join(
+                        s.value
+                        for s in cast(
+                            "list[String]",
+                            subexprs[i + 1 : last_idx + 1],
+                        )
+                    )
                 )
                 del subexprs[i + 2 : last_idx + 1]
             last_idx = -1
     if last_idx > 0:
         subexprs[0] = String(
-            "".join(_string_value(s) for s in subexprs[0 : last_idx + 1])
+            "".join(
+                s.value
+                for s in cast(
+                    "list[String]",
+                    subexprs[0 : last_idx + 1],
+                )
+            )
         )
         del subexprs[1 : last_idx + 1]
     return n
+
+
+def is_string_grammar(grammar: Grammar) -> TypeGuard[String]:
+    return isinstance(grammar, String)

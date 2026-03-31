@@ -100,6 +100,6 @@ def test_group_grammar_attrs_dict() -> None:
         ((2, None), "{2,}"),
     ],
 )
-def test_group_grammar_render_quantifier(quantifier: tuple[int, int | None], expected: str | None) -> None:
+def test_group_grammar_render_quantifier(quantifier: tuple[int, int | None], expected: str) -> None:
     grammar: NoOpGroupGrammar[Grammar] = NoOpGroupGrammar([], quantifier=quantifier)
     assert grammar.render_quantifier() == expected

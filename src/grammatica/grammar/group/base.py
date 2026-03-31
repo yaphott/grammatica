@@ -10,32 +10,44 @@ from abc import ABC, abstractmethod
 from typing import (
     TYPE_CHECKING,
     Generic,
-    TypeVar,
+    TypedDict,
 )
 
-from grammatica.grammar.base import Grammar
+from grammatica.grammar.base import (
+    G,
+    Grammar,
+    GrammarRenderFullKwargs,
+)
 
-if sys.version_info >= (3, 12):  # pragma: no cover
+if sys.version_info >= (3, 11):
+    from typing import Self, Unpack
+else:
+    from typing_extensions import Self, Unpack
+
+if sys.version_info >= (3, 12):
     from typing import override
-else:  # pragma: no cover
+else:
     from typing_extensions import override
-
-
-if sys.version_info >= (3, 10):  # pragma: no cover
-    from typing import TypeGuard
-else:  # pragma: no cover
-    from typing_extensions import TypeGuard
-
-
-G = TypeVar("G", bound=Grammar, covariant=True)
-"""Generic grammar type in grouped grammars."""
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
-    from typing import Any
+    from typing import (
+        Any,
+        ClassVar,
+        Literal,
+        TypeGuard,
+    )
 
 
-class GroupGrammar(Grammar, Generic[G], ABC):
+class _UnusedGroupGrammarRenderKwargs(GrammarRenderFullKwargs, total=False):
+    pass
+
+
+class _UnusedGroupGrammarEqualsKwargs(TypedDict, total=True):
+    pass
+
+
+class GroupGrammar(Grammar, ABC, Generic[G]):
     """Base class for grouped grammar expressions.
 
     Args:
@@ -48,9 +60,9 @@ class GroupGrammar(Grammar, Generic[G], ABC):
         ValueError: Range lower bound is greater than range upper bound.
     """
 
-    __slots__: tuple[str, ...] = ("subexprs", "quantifier")
+    __slots__: tuple[str, ...] = ("quantifier", "separator", "subexprs")
 
-    separator: str
+    separator: ClassVar[str]
     """Separator to use for the grammar."""
 
     def __init__(
@@ -84,12 +96,16 @@ class GroupGrammar(Grammar, Generic[G], ABC):
         self.quantifier: tuple[int, int | None] = (lower, upper)
         """Minimum and maximum repetitions the expression must match."""
 
-    def render(self, wrap: bool = True, **kwargs: Any) -> str | None:
+    def render(
+        self,
+        *,
+        wrap: bool = True,
+        **kwargs: Unpack[_UnusedGroupGrammarRenderKwargs],
+    ) -> str | None:
         """Render the grammar as a regular expression.
 
         Args:
             wrap (bool, optional): Wrap the expression in parentheses. Defaults to True.
-            **kwargs: Keyword arguments for the current context.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -101,7 +117,7 @@ class GroupGrammar(Grammar, Generic[G], ABC):
         found = False
         for subexpr in self.subexprs:
             kwargs["full"] = False
-            rendered = subexpr.render(**kwargs)
+            rendered = subexpr.render(wrap=True, **kwargs)
             if rendered is not None:
                 if found:
                     expr += self.separator
@@ -142,11 +158,10 @@ class GroupGrammar(Grammar, Generic[G], ABC):
     def simplify(self) -> Grammar | None:
         return self.simplify_subexprs(self.subexprs, self.quantifier)
 
-    @classmethod
+    @staticmethod
     @abstractmethod
     def simplify_subexprs(
-        cls,
-        original_subexprs: Sequence[Grammar],
+        original_subexprs: Sequence[Grammar | GroupGrammar[Grammar]],
         quantifier: tuple[int, int | None],
     ) -> Grammar | None:
         """Simplify the provided subexpressions for the grouped grammar.
@@ -157,15 +172,13 @@ class GroupGrammar(Grammar, Generic[G], ABC):
             The resulting grammar and its parts are copies, and the original grammar is not modified.
 
         Args:
-            original_subexprs (Sequence[Grammar]): Subexpressions to simplify.
+            original_subexprs (Sequence[Grammar | GroupGrammar[Grammar]]): Subexpressions to simplify.
             quantifier (tuple[int, int | None]): Quantifier for the expression.
 
         Returns:
             Grammar | None: Simplified expression. If the expression is empty, return None.
         """
-        raise NotImplementedError(
-            f"simplify_subexprs not implemented for {cls.__name__}"
-        )
+        raise NotImplementedError("simplify_subexprs not implemented")
 
     @abstractmethod
     def needs_wrapped(self) -> bool:
@@ -179,14 +192,18 @@ class GroupGrammar(Grammar, Generic[G], ABC):
         )
 
     # TODO: Add `elementwise` parameter to allow comparing without concern over order.
-    @override
-    def equals(self, other: Any, check_quantifier: bool = True, **kwargs: Any) -> bool:
+    def equals(
+        self,
+        other: Any,
+        *,
+        check_quantifier: bool = True,
+        **_kwargs: Unpack[_UnusedGroupGrammarEqualsKwargs],
+    ) -> bool:
         """Check equality with another value.
 
         Args:
             other (Any): Value to compare against.
             check_quantifier (bool, optional): Include the quantifier in the comparison. Defaults to True.
-            **kwargs: Keyword arguments for the current context.
 
         Returns:
             bool: True if the values are equal, False otherwise.
@@ -213,7 +230,7 @@ class GroupGrammar(Grammar, Generic[G], ABC):
         } | super().attrs_dict()
 
     @abstractmethod
-    def copy(self) -> GroupGrammar[G]:
+    def copy(self) -> Self:
         """Create a copy of the grammar.
 
         Returns:
@@ -222,29 +239,19 @@ class GroupGrammar(Grammar, Generic[G], ABC):
         raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
 
 
-def is_group_grammar(grammar: Grammar) -> TypeGuard[GroupGrammar[Grammar]]:
+def is_group_grammar(
+    grammar: Grammar | GroupGrammar[G],
+) -> TypeGuard[GroupGrammar[G]]:
     return isinstance(grammar, GroupGrammar)
 
 
-def is_default_group_grammar(g: Grammar) -> TypeGuard[GroupGrammar[Grammar]]:
-    return is_group_grammar(g) and (g.quantifier == (1, 1))
+def is_default_quantifier(
+    quantifier: tuple[int, int | None],
+) -> TypeGuard[tuple[Literal[1], Literal[1]]]:
+    return quantifier == (1, 1)
 
 
-def is_default_single_group_grammar(g: Grammar) -> TypeGuard[GroupGrammar[Grammar]]:
-    return is_default_group_grammar(g) and (len(g.subexprs) == 1)
-
-
-def is_optional_group_grammar(g: Grammar) -> TypeGuard[GroupGrammar[Grammar]]:
-    return is_group_grammar(g) and (g.quantifier[0] == 0)
-
-
-def get_group_grammar_quantifier(g: Grammar) -> tuple[int, int | None]:
-    if not is_group_grammar(g):
-        raise TypeError(f"Expected GroupGrammar, got {type(g).__name__}")
-    return g.quantifier
-
-
-def get_group_grammar_subexprs(g: Grammar) -> list[Grammar]:
-    if not is_group_grammar(g):
-        raise TypeError(f"Expected GroupGrammar, got {type(g).__name__}")
-    return g.subexprs
+def is_optional_quantifier(
+    quantifier: tuple[int, int | None],
+) -> TypeGuard[tuple[Literal[0], int | None]]:
+    return quantifier[0] == 0

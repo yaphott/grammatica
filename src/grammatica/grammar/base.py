@@ -5,13 +5,63 @@ Provides abstractions for building and rendering grammar expressions.
 
 from __future__ import annotations
 
+import sys
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import (
+    TYPE_CHECKING,
+    TypedDict,
+    TypeVar,
+)
 
 from grammatica.base import Component
 
+if sys.version_info >= (3, 11):
+    from typing import Self, Unpack
+else:
+    from typing_extensions import Self, Unpack
+
 if TYPE_CHECKING:
-    from typing import Any
+    from typing import Any, TypeGuard
+
+    from grammatica.grammar.group.and_ import And
+    from grammatica.grammar.group.or_ import Or
+
+
+G = TypeVar("G", bound="Grammar")
+G2 = TypeVar("G2", bound="Grammar")
+
+
+class GrammarRenderWrapKwargs(TypedDict, total=False):
+    """Keyword arguments for rendering grammars that can be wrapped.
+
+    Args:
+        wrap (bool): Wrap the expression in parentheses.
+    """
+
+    wrap: bool
+
+
+class GrammarRenderFullKwargs(TypedDict, total=False):
+    """Keyword arguments for rendering grammars that have short and full variations.
+
+    Args:
+        full (bool): Render the full variation of the grammar.
+    """
+
+    full: bool
+
+
+class GrammarRenderKwargs(
+    GrammarRenderFullKwargs,
+    GrammarRenderWrapKwargs,
+    total=False,
+):
+    """Keyword arguments for rendering grammars.
+
+    Args:
+        full (bool): Render the full variation of the grammar.
+        wrap (bool): Wrap the expression in parentheses.
+    """
 
 
 class Grammar(Component, ABC):
@@ -19,15 +69,12 @@ class Grammar(Component, ABC):
 
     __slots__: tuple[str, ...] = ()
 
-    def __init__(self) -> None:  # pylint: disable=W0246
+    def __init__(self) -> None:
         super().__init__()
 
     @abstractmethod
-    def render(self, **kwargs: Any) -> str | None:
+    def render(self, **kwargs: Unpack[GrammarRenderKwargs]) -> str | None:
         """Render the grammar as a regular expression.
-
-        Args:
-            **kwargs: Keyword arguments for the current context.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -58,10 +105,14 @@ class Grammar(Component, ABC):
         return super().attrs_dict()
 
     @abstractmethod
-    def copy(self) -> Grammar:
+    def copy(self) -> Self:
         """Create a copy of the grammar.
 
         Returns:
             Grammar: Copy of the grammar.
         """
         raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
+
+
+def is_grammar(obj: Any) -> TypeGuard[Grammar]:
+    return isinstance(obj, Grammar)

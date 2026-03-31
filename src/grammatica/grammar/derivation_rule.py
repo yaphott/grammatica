@@ -1,5 +1,5 @@
 """
-Classes and utilities for defining derivation rules.
+Classes and utilities for derivation rules.
 """
 
 from __future__ import annotations
@@ -9,27 +9,36 @@ import sys
 from typing import (
     TYPE_CHECKING,
     Generic,
-    TypeVar,
-    cast,
+    TypedDict,
 )
 
-from grammatica.grammar.base import Grammar
+from grammatica.grammar.base import G, Grammar
+from grammatica.grammar.group.base import is_default_quantifier
 from grammatica.utils import value_to_string
 
-if sys.version_info >= (3, 12):  # pragma: no cover
+if sys.version_info >= (3, 11):
+    from typing import Self, Unpack
+else:
+    from typing_extensions import Self, Unpack
+
+if sys.version_info >= (3, 12):
     from typing import override
-else:  # pragma: no cover
+else:
     from typing_extensions import override
 
 if TYPE_CHECKING:
     from typing import Any
 
+    from grammatica.grammar.base import G2
+    from grammatica.grammar.group.and_ import And
+    from grammatica.grammar.group.or_ import Or
+
 
 logger: logging.Logger = logging.getLogger(__name__)
 
 
-G = TypeVar("G", bound=Grammar, covariant=True)
-"""Generic grammar type in derivation rules."""
+class _UnusedDerivationRuleRenderKwargs(TypedDict, total=False):
+    pass
 
 
 class DerivationRule(Grammar, Generic[G]):
@@ -99,13 +108,18 @@ class DerivationRule(Grammar, Generic[G]):
                 value,
             )
 
-    def render(self, full: bool = True, wrap: bool = True, **kwargs: Any) -> str | None:
+    def render(
+        self,
+        *,
+        full: bool = True,
+        wrap: bool = True,
+        **kwargs: Unpack[_UnusedDerivationRuleRenderKwargs],
+    ) -> str | None:
         """Render the grammar as a regular expression.
 
         Args:
-            full (bool, optional): Render the full derivation rule. Defaults to True.
+            full (bool, optional): Render the full variation of the grammar. Defaults to True.
             wrap (bool, optional): Wrap the expression in parentheses. Defaults to True.
-            **kwargs: Keyword arguments for the current context.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -136,9 +150,7 @@ class DerivationRule(Grammar, Generic[G]):
         """
         if not full:
             return self._symbol
-        kwargs["full"] = False
-        kwargs["wrap"] = wrap
-        rendered = self.value.render(**kwargs)
+        rendered = self.value.render(full=False, wrap=wrap, **kwargs)
         if not rendered:
             return None
         expr = f"{self._symbol}{self.separator}{rendered}"
@@ -221,11 +233,12 @@ class DerivationRule(Grammar, Generic[G]):
         msg += ")"
         return msg
 
-    def copy(self) -> DerivationRule[G]:
+    def copy(self) -> Self:
         """Create a copy of the grammar.
 
         Returns:
             DerivationRule[Grammar]: Copy of the grammar.
         """
-        value = cast(G, self.value.copy())
-        return DerivationRule(self._symbol, value)
+        cls: type[Self] = type(self)
+        value: G = self.value.copy()
+        return cls(symbol=self._symbol, value=value)

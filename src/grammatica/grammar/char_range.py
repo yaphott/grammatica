@@ -4,6 +4,7 @@ Classes and utilities for character range expressions that define sets of allowe
 
 from __future__ import annotations
 
+import sys
 from typing import TYPE_CHECKING
 
 from grammatica.constants import (
@@ -11,13 +12,35 @@ from grammatica.constants import (
     CHAR_ESCAPE_MAP,
     RANGE_ESCAPE_CHARS,
 )
-from grammatica.grammar.base import Grammar
+from grammatica.grammar.base import (
+    Grammar,
+    GrammarRenderFullKwargs,
+    GrammarRenderWrapKwargs,
+)
+from grammatica.grammar.group.base import is_default_quantifier
 from grammatica.grammar.string import String
 from grammatica.utils import char_to_hex
+
+if sys.version_info >= (3, 11):
+    from typing import Self, Unpack
+else:
+    from typing_extensions import Self, Unpack
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
     from typing import Any
+
+    from grammatica.grammar.base import G2
+    from grammatica.grammar.group.and_ import And
+    from grammatica.grammar.group.or_ import Or
+
+
+class _UnusedCharRangeRenderKwargs(
+    GrammarRenderWrapKwargs,
+    GrammarRenderFullKwargs,
+    total=False,
+):
+    pass
 
 
 class CharRange(Grammar):
@@ -98,14 +121,11 @@ class CharRange(Grammar):
         self.negate: bool = negate
         """Negate the character range."""
 
-    def render(self, **kwargs: Any) -> str | None:
-        """Render the character range grammar as a GBNF string.
-
-        Args:
-            **kwargs: Keyword arguments for the current context.
+    def render(self, **_kwargs: Unpack[_UnusedCharRangeRenderKwargs]) -> str | None:
+        """Render the grammar as a regular expression.
 
         Returns:
-            str | None: Rendered GBNF string, or None if character ranges are empty.
+            str | None: Rendered expression, or None if resolved to empty.
 
         Examples:
             Render a character range that matches an alphanumeric character
@@ -206,7 +226,7 @@ class CharRange(Grammar):
         return char_to_hex(char)
 
     @classmethod
-    def from_chars(cls, chars: Iterable[str], negate: bool = False) -> CharRange:
+    def from_chars(cls, chars: Iterable[str], negate: bool = False) -> Self:
         """Create an instance of :class:`grammatica.grammar.CharRange` from an iterable of characters.
 
         Note:
@@ -250,7 +270,7 @@ class CharRange(Grammar):
         return chr(ord_range[0]), chr(ord_range[1])
 
     @classmethod
-    def from_ords(cls, ords: Iterable[int], negate: bool = False) -> CharRange:
+    def from_ords(cls, ords: Iterable[int], negate: bool = False) -> Self:
         """Create an instance of :class:`grammatica.grammar.CharRange` from an iterable of ordinals.
 
         Note:
@@ -276,7 +296,7 @@ class CharRange(Grammar):
         """
         ord_ranges = cls._iter_ords_to_ord_ranges(ords)
         char_ranges = map(cls._ord_range_to_char_range, ord_ranges)
-        return cls(char_ranges, negate=negate)
+        return cls(char_ranges=char_ranges, negate=negate)
 
     @staticmethod
     def _iter_ords_to_ord_ranges(ords: Iterable[int]) -> Iterator[tuple[int, int]]:
@@ -310,10 +330,11 @@ class CharRange(Grammar):
             "negate": self.negate,
         } | super().attrs_dict()
 
-    def copy(self) -> CharRange:
+    def copy(self) -> Self:
         """Create a copy of the grammar.
 
         Returns:
             CharRange: Copy of the grammar.
         """
-        return CharRange(self.char_ranges, negate=self.negate)
+        cls: type[Self] = type(self)
+        return cls(char_ranges=self.char_ranges, negate=self.negate)

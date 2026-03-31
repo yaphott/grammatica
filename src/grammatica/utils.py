@@ -4,18 +4,11 @@ General utility functions.
 
 from __future__ import annotations
 
-import sys
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
-    from typing import Any
-
-if sys.version_info >= (3, 10):  # pragma: no cover
-    from typing import TypeGuard
-else:  # pragma: no cover
-    from typing_extensions import TypeGuard
-
+    from typing import Any, TypeGuard
 
 __all__ = [
     "char_to_cpoint",
@@ -46,7 +39,7 @@ def ord_to_hex(ordinal: int) -> str:
 
 def _is_collection(
     value: Any,
-) -> TypeGuard[tuple[Any, ...] | list[Any] | set[Any] | frozenset[Any],]:
+) -> TypeGuard[tuple[Any, ...] | list[Any] | set[Any] | frozenset[Any]]:
     return isinstance(value, (tuple, list, set, frozenset))
 
 

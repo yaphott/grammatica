@@ -8,9 +8,9 @@ from grammatica.grammar.derivation_rule import DerivationRule
 from grammatica.grammar.string import String, merge_adjacent_string_grammars
 
 __all__ = [
-    "Grammar",
     "CharRange",
     "DerivationRule",
+    "Grammar",
     "String",
     "merge_adjacent_string_grammars",
 ]

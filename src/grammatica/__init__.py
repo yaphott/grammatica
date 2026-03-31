@@ -10,5 +10,5 @@ __all__ = [
 
 try:
     __version__ = version(__name__)
-except PackageNotFoundError:  # pragma: no cover
+except PackageNotFoundError:
     __version__ = "0.0.0.dev0"
