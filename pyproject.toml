@@ -245,6 +245,10 @@ task-tags = ["TODO", "NOTE"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = [
+    # undocumented-public-class
+    "D101",
+    # undocumented-public-method
+    "D102",
     # undocumented-public-function
     "D103",
     # flake8-use-pathlib
@@ -253,6 +257,32 @@ task-tags = ["TODO", "NOTE"]
     "PT018",
     # relative-imports
     "TID252",
+]
+"docs/*" = [
+    # undocumented-public-class
+    "D101",
+    # undocumented-public-method
+    "D102",
+    # undocumented-public-function
+    "D103",
+    # flake8-use-pathlib
+    "PTH",
+    # pytest-composite-assertion
+    "PT018",
+]
+"scripts/*" = [
+    # undocumented-public-class
+    "D101",
+    # undocumented-public-method
+    "D102",
+    # undocumented-public-function
+    "D103",
+    # undocumented-public-module
+    "D100",
+    # flake8-use-pathlib
+    "PTH",
+    # pytest-composite-assertion
+    "PT018",
 ]
 
 [tool.ruff.lint.pycodestyle]
