@@ -9,8 +9,7 @@ dependencies:
   - editables>=0.3
 
   # Code checks
-  - black>=22.10.0
-  - pylint>=3.0.0
+  - ruff>=0.15.8
   - isort>=5.2.1
   - mypy>=1.0
 

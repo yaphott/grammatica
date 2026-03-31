@@ -32,16 +32,15 @@ doctest:
 
 lint:
 	@echo 'Linting code'
-	${PYTHON} -m pylint src
-	${PYTHON} -m mypy src
+	${PYTHON} -m ruff check --config pyproject.toml src
 	@echo 'Done'
 
 format:
 	@echo 'Formatting code'
 	${PYTHON} -m isort --sp pyproject.toml src
-	${PYTHON} -m isort --sp pyproject.toml -l ${EXTENDED_LINE_LENGTH} tests docs scripts ci
-	${PYTHON} -m black --config pyproject.toml src
-	${PYTHON} -m black --config pyproject.toml -l ${EXTENDED_LINE_LENGTH} tests docs scripts ci
+	${PYTHON} -m isort --sp pyproject.toml --line-length ${EXTENDED_LINE_LENGTH} tests docs scripts ci
+	${PYTHON} -m ruff format --config pyproject.toml src
+	${PYTHON} -m ruff format --config pyproject.toml --line-length ${EXTENDED_LINE_LENGTH} tests docs scripts ci
 	@echo 'Done'
 
 build:

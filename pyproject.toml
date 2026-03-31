@@ -57,12 +57,7 @@ doc = [
     "sphinx-design==0.6.1",
     "sphinx-copybutton==0.5.2",
 ]
-dev = [
-    "black>=22.10.0",
-    "pylint>=3.0.0",
-    "isort>=5.2.1",
-    "mypy>=1.0",
-]
+dev = ["ruff>=0.15.8", "isort>=5.2.1", "mypy>=1.0"]
 test = [
     "psutil>=7.1.3",
     "pytest>=9.0.1",
@@ -114,42 +109,190 @@ exclude_lines = [
     "if TYPE_CHECKING:",
 ]
 
-[tool.pylint.messages_control]
-max-line-length = 95
-disable = []
+[tool.ruff]
+required-version = ">=0.15.8"
+line-length = 95
+target-version = "py310"
+exclude = [
+    "docs/build",
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".ipynb_checkpoints",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pyenv",
+    ".pytest_cache",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    ".vscode",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "site-packages",
+    "venv",
+]
 
-[tool.black]
-target-version = ["py310", "py311", "py312"]
-exclude = '''
-(
-    asv_bench/env
-  | \.egg
-  | \.git
-  | \.hg
-  | \.mypy_cache
-  | \.nox
-  | \.tox
-  | \.venv
-  | _build/
-  | build/
-  | dist/
-  | setup.py
-)
-'''
+[tool.ruff.lint]
+select = [
+    # Pyflakes
+    "F",
+    # pycodestyle
+    "E",
+    "W",
+    # flake8-2020
+    "YTT",
+    # flake8-bugbear
+    "B",
+    # flake8-quotes
+    "Q",
+    # flake8-debugger
+    "T10",
+    # flake8-gettext
+    "INT",
+    # Pylint
+    "PL",
+    # flake8-pytest-style
+    "PT",
+    # flake8-pie
+    "PIE",
+    # flake8-pyi
+    "PYI",
+    # flake8-tidy-imports
+    "TID",
+    # flake8-implicit-str-concat
+    "ISC",
+    # flake8-type-checking
+    "TC",
+    # flake8-comprehensions
+    "C4",
+    # pygrep-hooks
+    "PGH",
+    # Ruff-specific rules
+    "RUF",
+    # Perflint
+    "PERF",
+    # flynt
+    "FLY",
+    # flake8-logging-format
+    "G",
+    # flake8-future-annotations
+    "FA",
+    # unconventional-import-alias
+    "ICN001",
+    # flake8-slots
+    "SLOT",
+    # flake8-raise
+    "RSE",
+    # flake8-boolean-trap
+    "FBT",
+    # flake8-builtins
+    "A",
+    # flake8-commas
+    "COM",
+    # flake8-datetimez (DTZ)
+    "DTZ",
+    # flake8-logging
+    "LOG",
+    # flake8-self
+    "SLF",
+    # flake8-use-pathlib
+    "PTH",
+    # pydocstyle
+    "D",
+    # pyupgrade
+    "UP",
+    # refurb
+    "FURB",
+    # pep8-naming
+    "N",
+]
+unfixable = []
+ignore = [
+    # import-outside-toplevel
+    "PLC0415",
+    # too-many-return-statements
+    "PLR0911",
+    # too-many-branches
+    "PLR0912",
+    # Too many statements
+    "PLR0915",
+    # redundant-numeric-union
+    "PYI041",
+    # zip-without-explicit-strict
+    "B905",
+    # undocumented-magic-method
+    "D105",
+    # undocumented-public-init
+    "D107",
+    # line-too-long
+    "E501",
+    # missing-trailing-comma
+    "COM812",
+]
+future-annotations = true
+logger-objects = []
+task-tags = ["TODO", "NOTE"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    # undocumented-public-function
+    "D103",
+    # flake8-use-pathlib
+    "PTH",
+    # pytest-composite-assertion
+    "PT018",
+    # relative-imports
+    "TID252",
+]
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 120
+ignore-overlong-task-comments = true
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-builtins]
+strict-checking = true
+
+[tool.ruff.lint.pylint]
+allow-magic-value-types = ["str", "bytes", "int"]
+
+[tool.ruff.format]
+docstring-code-format = true
+docstring-code-line-length = 80
+
+[tool.ruff.analyze]
+detect-string-imports = true
 
 [tool.mypy]
 python_version = "3.10"
 files = ["src"]
 show_error_codes = true
 pretty = true
-# strict = true
+strict = true
 allow_redefinition = true
+disallow_any_generics = true
+disallow_incomplete_defs = true
 disallow_subclassing_any = false
+disallow_untyped_defs = true
 no_implicit_optional = true
 local_partial_types = true
-# no_implicit_reexport = true
+no_implicit_reexport = true
 strict_equality = true
+warn_no_return = true
 warn_redundant_casts = true
+warn_return_any = true
 warn_unused_configs = true
 warn_unused_ignores = true
 warn_unreachable = true
@@ -174,7 +317,7 @@ sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
 # skip_glob = []
 
 [tool.pytest.ini_options]
-minversion = "7.0"
+minversion = "9.0.1"
 addopts = "--strict-config --strict-markers --capture=no --junitxml=test-data.xml"
 empty_parameter_set_mark = "fail_at_collect"
 # Must fail if any test is marked as xfail but passes
