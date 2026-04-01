@@ -16,7 +16,7 @@ from grammatica.grammar.base import (
     GrammarRenderWrapKwargs,
 )
 from grammatica.grammar.group.base import is_default_quantifier
-from grammatica.utils import char_to_hex
+from grammatica.utils import escape_char
 
 if sys.version_info >= (3, 11):
     from typing import Self, Unpack
@@ -151,7 +151,7 @@ class String(Grammar):
             return CHAR_ESCAPE_MAP[char]
         if char in STRING_LITERAL_ESCAPE_CHARS:
             return "\\" + char
-        return char_to_hex(char)
+        return escape_char(char)
 
     def attrs_dict(self) -> dict[str, Any]:
         return {"value": self.value} | super().attrs_dict()

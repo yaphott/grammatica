@@ -17,7 +17,7 @@ from grammatica.grammar.base import (
 )
 from grammatica.grammar.group.base import is_default_quantifier
 from grammatica.grammar.string import String
-from grammatica.utils import char_to_hex
+from grammatica.utils import escape_char
 
 if sys.version_info >= (3, 11):
     from typing import Self, Unpack
@@ -225,7 +225,7 @@ class CharRange(Grammar):
             return char
         if char in CHAR_ESCAPE_MAP:
             return CHAR_ESCAPE_MAP[char]
-        return char_to_hex(char)
+        return escape_char(char)
 
     @classmethod
     def from_chars(cls, chars: Iterable[str], *, negate: bool = False) -> Self:

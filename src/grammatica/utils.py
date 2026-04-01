@@ -9,30 +9,30 @@ if TYPE_CHECKING:
     from typing import Any, TypeGuard
 
 __all__ = [
-    "char_to_cpoint",
-    "char_to_hex",
-    "ord_to_cpoint",
-    "ord_to_hex",
+    "escape_char",
     "value_to_string",
 ]
 
 
-def char_to_cpoint(char: str) -> str:
-    return ord_to_cpoint(ord(char))
+def escape_char(char: str) -> str:
+    r"""Create the Unicode escape sequence for a character.
 
+    Args:
+        char (str): Character to escape.
 
-def ord_to_cpoint(ordinal: int) -> str:
-    if ordinal < 0x10000:
-        return f"\\u{ordinal:04X}"
-    return f"\\U{ordinal:08X}"
+    Returns:
+        str: Escaped character.
 
-
-def char_to_hex(char: str) -> str:
-    return ord_to_hex(ord(char))
-
-
-def ord_to_hex(ordinal: int) -> str:
-    return f"\\x{ordinal:02X}"
+    Examples:
+        >>> from grammatica.utils import escape_char
+        >>> escape_char("a")
+        ... "\x61"
+        >>> escape_char("Δ")
+        ... "\x394"
+        >>> escape_char("😀")
+        ... "\x1f600"
+    """
+    return f"\\x{ord(char):02X}"
 
 
 def _is_collection(
