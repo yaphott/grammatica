@@ -12,8 +12,8 @@ from grammatica.constants import (
 )
 from grammatica.grammar.base import (
     Grammar,
-    GrammarRenderFullKwargs,
-    GrammarRenderWrapKwargs,
+    RenderFullKwargs,
+    RenderWrapKwargs,
 )
 from grammatica.grammar.group.base import is_default_quantifier
 from grammatica.grammar.string import String
@@ -34,8 +34,8 @@ if TYPE_CHECKING:
 
 
 class _UnusedCharRangeRenderKwargs(
-    GrammarRenderWrapKwargs,
-    GrammarRenderFullKwargs,
+    RenderWrapKwargs,
+    RenderFullKwargs,
     total=False,
 ):
     pass

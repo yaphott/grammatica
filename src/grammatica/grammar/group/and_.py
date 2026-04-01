@@ -9,9 +9,8 @@ from typing import (
     cast,
 )
 
-from grammatica.grammar.base import G
+from grammatica.grammar.base import G, RenderFullKwargs
 from grammatica.grammar.group.base import (
-    GrammarRenderFullKwargs,
     GroupGrammar,
     is_default_quantifier,
     is_group_grammar,
@@ -37,7 +36,7 @@ if TYPE_CHECKING:
     from grammatica.grammar.group.or_ import Or
 
 
-class _UnusedAndRenderKwargs(GrammarRenderFullKwargs, total=False):
+class _UnusedAndRenderKwargs(RenderFullKwargs, total=False):
     pass
 
 

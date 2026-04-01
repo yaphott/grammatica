@@ -16,7 +16,7 @@ from typing import (
 from grammatica.grammar.base import (
     G,
     Grammar,
-    GrammarRenderFullKwargs,
+    RenderFullKwargs,
 )
 
 if sys.version_info >= (3, 11):
@@ -39,7 +39,7 @@ if TYPE_CHECKING:
     )
 
 
-class _UnusedGroupGrammarRenderKwargs(GrammarRenderFullKwargs, total=False):
+class _UnusedGroupGrammarRenderKwargs(RenderFullKwargs, total=False):
     pass
 
 

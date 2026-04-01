@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING, cast
 
-from grammatica.grammar.base import G, GrammarRenderFullKwargs
+from grammatica.grammar.base import G, RenderFullKwargs
 from grammatica.grammar.group.base import (
     GroupGrammar,
     is_default_quantifier,
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from grammatica.grammar.group.and_ import And
 
 
-class _UnusedOrRenderKwargs(GrammarRenderFullKwargs, total=False):
+class _UnusedOrRenderKwargs(RenderFullKwargs, total=False):
     pass
 
 

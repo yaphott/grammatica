@@ -27,7 +27,7 @@ class EqualsCheckQuantifierKwargs(TypedDict, total=False):
     check_quantifier: bool
 
 
-class ComponentEqualsKwargs(EqualsCheckQuantifierKwargs, total=False):
+class _ComponentEqualsKwargs(EqualsCheckQuantifierKwargs, total=False):
     """Keyword arguments for component equality checks.
 
     Args:
@@ -103,7 +103,7 @@ class Component(ABC):
     def __str__(self) -> str:
         return self.as_string(indent=None)
 
-    def equals(self, other: object, **_kwargs: Unpack[ComponentEqualsKwargs]) -> bool:
+    def equals(self, other: object, **_kwargs: Unpack[_ComponentEqualsKwargs]) -> bool:
         """Check equality with another value.
 
         Args:

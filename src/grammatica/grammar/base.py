@@ -31,7 +31,7 @@ G = TypeVar("G", bound="Grammar")
 G2 = TypeVar("G2", bound="Grammar")
 
 
-class GrammarRenderWrapKwargs(TypedDict, total=False):
+class RenderWrapKwargs(TypedDict, total=False):
     """Keyword arguments for rendering grammars that can be wrapped.
 
     Args:
@@ -41,7 +41,7 @@ class GrammarRenderWrapKwargs(TypedDict, total=False):
     wrap: bool
 
 
-class GrammarRenderFullKwargs(TypedDict, total=False):
+class RenderFullKwargs(TypedDict, total=False):
     """Keyword arguments for rendering grammars that have short and full variations.
 
     Args:
@@ -52,8 +52,8 @@ class GrammarRenderFullKwargs(TypedDict, total=False):
 
 
 class GrammarRenderKwargs(
-    GrammarRenderFullKwargs,
-    GrammarRenderWrapKwargs,
+    RenderFullKwargs,
+    RenderWrapKwargs,
     total=False,
 ):
     """Keyword arguments for rendering grammars.
