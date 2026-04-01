@@ -224,6 +224,8 @@ ignore = [
     "PLR0911",
     # too-many-branches
     "PLR0912",
+    # too-many-branches
+    "PLR0913",
     # Too many statements
     "PLR0915",
     # redundant-numeric-union
