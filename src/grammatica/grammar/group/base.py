@@ -52,7 +52,8 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
 
     Args:
         subexprs (Sequence[Grammar]): Group of grammars.
-        quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions the expression must match.
+        quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions
+            the expression must match.
 
     Raises:
         ValueError: Range lower bound is negative.
@@ -166,10 +167,12 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
     ) -> Grammar | None:
         """Simplify the provided subexpressions for the grouped grammar.
 
-        Simplifying grouped grammars is a complex operation, and requires recursively employing multiple strategies.
+        Simplifying grouped grammars is a complex operation, and requires recursively
+        employing multiple strategies.
 
         Note:
-            The resulting grammar and its parts are copies, and the original grammar is not modified.
+            The resulting grammar and its parts are copies, and the original grammar
+            is not modified.
 
         Args:
             original_subexprs (Sequence[Grammar | GroupGrammar[Grammar]]): Subexpressions to simplify.
@@ -187,14 +190,12 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
         Returns:
             bool: True if the expression needs to be wrapped, False otherwise.
         """
-        raise NotImplementedError(
-            f"needs_wrapped not implemented for {type(self).__name__}"
-        )
+        raise NotImplementedError(f"needs_wrapped not implemented for {type(self).__name__}")
 
     # TODO: Add `elementwise` parameter to allow comparing without concern over order.
     def equals(
         self,
-        other: Any,
+        other: object,
         *,
         check_quantifier: bool = True,
         **_kwargs: Unpack[_UnusedGroupGrammarEqualsKwargs],
@@ -203,7 +204,8 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
 
         Args:
             other (Any): Value to compare against.
-            check_quantifier (bool, optional): Include the quantifier in the comparison. Defaults to True.
+            check_quantifier (bool, optional): Include the quantifier in the comparison.
+                Defaults to True.
 
         Returns:
             bool: True if the values are equal, False otherwise.

@@ -88,7 +88,8 @@ class Grammar(Component, ABC):
         Attempts to reduce redundancy and optimize the grammar.
 
         Note:
-            The resulting grammar and its parts are copies, and the original grammar is not modified.
+            The resulting grammar and its parts are copies, and the original grammar
+            is not modified.
 
         Returns:
             Grammar | None: Simplified expression, or None if resolved to empty.

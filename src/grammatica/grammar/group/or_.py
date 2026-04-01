@@ -1,6 +1,4 @@
-"""
-Classes and utilities for logical OR operations.
-"""
+"""Classes and utilities for logical OR operations."""
 
 from __future__ import annotations
 
@@ -42,7 +40,8 @@ class Or(GroupGrammar[G]):
 
     Args:
         subexprs (Sequence[Grammar]): Grammars to group with OR logic.
-        quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions the expression must match. Defaults to (1, 1).
+        quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions
+            the expression must match. Defaults to (1, 1).
 
     Raises:
         ValueError: Range lower bound is negative.
@@ -79,7 +78,8 @@ class Or(GroupGrammar[G]):
         """Render the grammar as a regular expression.
 
         Args:
-            wrap (bool, optional): Wrap the expression in parentheses. Defaults to True.
+            wrap (bool, optional): Wrap the expression in parentheses.
+                Defaults to True.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -154,7 +154,8 @@ class Or(GroupGrammar[G]):
             >>> g.needs_wrapped()
             True
 
-            Do not wrap when there is a single subexpression that is not a grouped grammar (subclass of :class:`grammatica.grammar.group.GroupGrammar`)
+            Do not wrap when there is a single subexpression that is not a grouped
+            grammar (subclass of :class:`grammatica.grammar.group.GroupGrammar`)
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import Or
@@ -173,7 +174,9 @@ class Or(GroupGrammar[G]):
             >>> g.needs_wrapped()
             False
 
-            Do not wrap when there is a single grouped subexpression that is a grouped grammar (subclass of :class:`grammatica.grammar.group.GroupGrammar`) and the parent has a default quantifier (default is :py:data:`(1, 1)`)
+            Do not wrap when there is a single grouped subexpression that is a grouped
+            grammar (subclass of :class:`grammatica.grammar.group.GroupGrammar`)
+            and the parent has a default quantifier (default is :py:data:`(1, 1)`)
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import And, Or
@@ -187,7 +190,8 @@ class Or(GroupGrammar[G]):
             >>> g.needs_wrapped()
             False
 
-            Otherwise, iterate subexpressions recursively until one of the above conditions is met
+            Otherwise, iterate subexpressions recursively until one of the above
+            conditions is met
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import And, Or
@@ -227,17 +231,20 @@ class Or(GroupGrammar[G]):
     def simplify(self) -> Grammar | None:
         """Simplify the grammar.
 
-        Attempts to reduce redundancy and optimize the grammar.
-        Simplifying grouped grammars is a complex operation, and requires recursively employing multiple strategies.
+        Attempts to reduce redundancy and optimize the grammar. Simplifying grouped
+        grammars is a complex operation, and requires recursively employing multiple
+        strategies.
 
         Note:
-            The resulting grammar and its parts are copies, and the original grammar is not modified.
+            The resulting grammar and its parts are copies, and the original grammar
+            is not modified.
 
         Returns:
             Grammar | None: Simplified expression, or None if resolved to empty.
 
         See Also:
-            :meth:`grammatica.grammar.group.Or.simplify_subexprs`: Low-level simplification of subexpressions for ``Or`` grouped grammars.
+            :meth:`grammatica.grammar.group.Or.simplify_subexprs`: Low-level simplification
+            of subexpressions for ``Or`` grouped grammars.
 
         Examples:
             All child subexpressions are simplified
@@ -282,7 +289,8 @@ class Or(GroupGrammar[G]):
             >>> g.simplify()
             String(value='hello')
 
-            Unwrap grouped grammars having a single subexpression and default quantifier (default is :py:data:`(1, 1)`)
+            Unwrap grouped grammars having a single subexpression and default
+            quantifier (default is :py:data:`(1, 1)`)
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import Or
@@ -290,7 +298,8 @@ class Or(GroupGrammar[G]):
             >>> g.simplify()
             String(value='only one')
 
-            Any grouped grammar that has a single subexpression is equivalent to an ``And`` grammar having the same subexpression
+            Any grouped grammar that has a single subexpression is equivalent to an
+            ``And`` grammar having the same subexpression
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import Or
@@ -298,23 +307,24 @@ class Or(GroupGrammar[G]):
             >>> g.simplify()
             And(subexprs=[String(value='only one')], quantifier=(0, 1))
 
-            Grouped grammars with consecutive subexpressions that are grouped, have the same type, and have default
-            quantifiers (default is :py:data:`(1, 1)`) are merged
+            Grouped grammars with consecutive subexpressions that are grouped, have
+            the same type, and have default quantifiers (default is :py:data:`(1, 1)`)
+            are merged
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import Or
             >>> g = Or(
             ...     [
-            ...         Or([String("a")]),
-            ...         Or([String("b")]),
-            ...         Or([String("c")]),
+            ...         Or([String("frodo")]),
+            ...         Or([String("sam")]),
             ...     ],
             ... )
             >>> g.simplify()
-            Or(subexprs=[String(value='a'), String(value='b'), String(value='c')], quantifier=(1, 1))
+            Or(subexprs=[String(value='frodo'), String(value='sam')], quantifier=(1, 1))
 
-            When an ``Or`` grouped grammar that is optional (``(0, n)``) containing subexpressions that are all optional
-            (``(0, n)``) does not need to then be optional itself
+            When an ``Or`` grouped grammar that is optional (``(0, n)``) containing
+            subexpressions that are all optional (``(0, n)``) does not need to
+            then be optional itself
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import And, Or
@@ -357,7 +367,8 @@ class Or(GroupGrammar[G]):
         """Simplify the provided subexpressions for the grouped grammar.
 
         Note:
-            The resulting grammar and its parts are copies, and the original grammar is not modified.
+            The resulting grammar and its parts are copies, and the original grammar
+            is not modified.
 
         Args:
             original_subexprs (Sequence[Grammar]): Subexpressions to simplify.
@@ -367,7 +378,8 @@ class Or(GroupGrammar[G]):
             Grammar | None: Simplified expression. If the expression is empty, return None.
 
         See Also:
-            :meth:`grammatica.grammar.group.Or.simplify`: High-level simplification of ``Or`` grouped grammars.
+            :meth:`grammatica.grammar.group.Or.simplify`: High-level simplification
+            of ``Or`` grouped grammars.
         """
         from grammatica.grammar.group.and_ import And
 
@@ -390,7 +402,8 @@ class Or(GroupGrammar[G]):
             # Unwrap a single default (1, 1) subexpression
             if is_default_quantifier(quantifier):
                 return subexprs[0]
-            # Or that is optional (0, 1) can recursively unwrap to the first simple or non-single, non-default (1, 1), and non-optional (0, 1) grouped grammar
+            # Or that is optional (0, 1) can recursively unwrap to the first simple or
+            #   non-single, non-default (1, 1), and non-optional (0, 1) grouped grammar
             if (
                 (quantifier == (0, 1))
                 and is_group_grammar(subexprs[0])
@@ -404,7 +417,8 @@ class Or(GroupGrammar[G]):
         if merged_n < n:
             return Or.simplify_subexprs(subexprs, quantifier)
 
-        # Or that is optional (0, n) containing subexpressions that are all optional (0, n) does not need to then be optional itself
+        # Or that is optional (0, n) containing subexpressions that are all optional (0, n)
+        #   does not need to then be optional itself
         if is_optional_quantifier(quantifier) and all(
             is_group_grammar(subexpr) and is_optional_quantifier(subexpr.quantifier)
             for subexpr in subexprs

@@ -1,6 +1,4 @@
-"""
-Classes and utilities for string literal expressions.
-"""
+"""Classes and utilities for string literal expressions."""
 
 from __future__ import annotations
 
@@ -69,7 +67,7 @@ class String(Grammar):
         """String to match exactly."""
 
     def render(self, **_kwargs: Unpack[_UnusedStringRenderKwargs]) -> str | None:
-        """Render the grammar as a regular expression.
+        r"""Render the grammar as a regular expression.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -82,19 +80,19 @@ class String(Grammar):
             >>> print(g.render())
             "gandalf"
 
-            Characters such as whitespace are escaped using a backslash (``\\``)
+            Characters such as whitespace are escaped using a backslash (``\``)
 
             >>> from grammatica.grammar import String
-            >>> g = String("line\\nbreak")
+            >>> g = String("line\nbreak")
             >>> print(g.render())
-            "line\\nbreak"
+            "line\nbreak"
 
             Otherwise characters are escaped to their hexadecimal representation
 
             >>> from grammatica.grammar import String
-            >>> g = String("\\u6C34\\u706B")
+            >>> g = String("\u6c34\u706b")
             >>> print(g.render())
-            "\\x6C34\\x706B"
+            "\x6C34\x706B"
 
             Empty strings are rendered as :py:obj:`None`
 

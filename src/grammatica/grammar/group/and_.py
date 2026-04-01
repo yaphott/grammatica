@@ -1,6 +1,4 @@
-"""
-Classes and utilities for logical AND operations.
-"""
+"""Classes and utilities for logical AND operations."""
 
 from __future__ import annotations
 
@@ -62,7 +60,8 @@ class And(GroupGrammar[G]):
 
     Args:
         subexprs (Sequence[Grammar]): Grammars to group with AND logic.
-        quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions the expression must match. Defaults to (1, 1).
+        quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions
+            the expression must match. Defaults to (1, 1).
 
     Raises:
         ValueError: Range lower bound is negative.
@@ -216,7 +215,8 @@ class And(GroupGrammar[G]):
             >>> g.needs_wrapped()
             False
 
-            Wrap when there are multiple subexpressions if the parent has a non-default quantifier (default is :py:data:`(1, 1)`)
+            Wrap when there are multiple subexpressions if the parent has a non-default
+            quantifier (default is :py:data:`(1, 1)`)
 
             >>> from grammatica.grammar import CharRange, String
             >>> from grammatica.grammar.group import And, Or
@@ -265,7 +265,8 @@ class And(GroupGrammar[G]):
             >>> g.needs_wrapped()
             False
 
-            Otherwise, iterate subexpressions recursively until one of the above conditions is met
+            Otherwise, iterate subexpressions recursively until one of the above
+            conditions is met
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import And, Or
@@ -305,17 +306,20 @@ class And(GroupGrammar[G]):
     def simplify(self) -> Grammar | None:
         """Simplify the grammar.
 
-        Attempts to reduce redundancy and optimize the grammar.
-        Simplifying grouped grammars is a complex operation, and requires recursively employing multiple strategies.
+        Attempts to reduce redundancy and optimize the grammar. Simplifying grouped
+        grammars is a complex operation, and requires recursively employing multiple
+        strategies.
 
         Note:
-            The resulting grammar and its parts are copies, and the original grammar is not modified.
+            The resulting grammar and its parts are copies, and the original grammar
+            is not modified.
 
         Returns:
             Grammar | None: Simplified expression, or None if resolved to empty.
 
         See Also:
-            :meth:`grammatica.grammar.group.And.simplify_subexprs`: Low-level simplification of subexpressions for ``And`` grouped grammars.
+            :meth:`grammatica.grammar.group.And.simplify_subexprs`: Low-level simplification
+            of subexpressions for ``And`` grouped grammars.
 
         Examples:
             All child subexpressions are simplified
@@ -346,8 +350,9 @@ class And(GroupGrammar[G]):
             >>> g.simplify()
             String(value='hello')
 
-            If all subexpressions have a ``(0, n)`` (optional) quantifier and are equivalent (excluding their quantifer),
-            and the parent has either a :py:data:`(1, 1)` (default) or ``(0, n)`` (optional) quantifier, they can be
+            If all subexpressions have a ``(0, n)`` (optional) quantifier and are
+            equivalent (excluding their quantifer), and the parent has either a
+            :py:data:`(1, 1)` (default) or ``(0, n)`` (optional) quantifier, they can be
             simplified to a single grouped subexpression with an updated quantifier
 
             >>> from grammatica.grammar import String
@@ -374,7 +379,8 @@ class And(GroupGrammar[G]):
             >>> g.simplify()
             And(subexprs=[String(value='x')], quantifier=(0, 14))
 
-            Unwrap grouped grammars having a single subexpression and default quantifier (default is :py:data:`(1, 1)`)
+            Unwrap grouped grammars having a single subexpression and default
+            quantifier (default is :py:data:`(1, 1)`)
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import And
@@ -382,8 +388,9 @@ class And(GroupGrammar[G]):
             >>> g.simplify()
             String(value='only one')
 
-            Grouped grammars having consecutive subexpressions that are grouped, have the same type, and have default
-            quantifiers (default is :py:data:`(1, 1)`) are merged
+            Grouped grammars having consecutive subexpressions that are grouped,
+            have the same type, and have default quantifiers (default is :py:data:`(1, 1)`)
+            are merged
 
             >>> from grammatica.grammar import CharRange, String
             >>> from grammatica.grammar.group import And
@@ -391,13 +398,13 @@ class And(GroupGrammar[G]):
             ...     [
             ...         And(
             ...             [
-            ...                 CharRange([('a', 'c')]),
+            ...                 CharRange([("a", "c")]),
             ...                 String("d"),
             ...             ],
             ...         ),
             ...         And(
             ...             [
-            ...                 CharRange([('e', 'g')]),
+            ...                 CharRange([("e", "g")]),
             ...                 String("h"),
             ...             ],
             ...         ),
@@ -433,7 +440,8 @@ class And(GroupGrammar[G]):
             >>> g.simplify()
             String(value='abc')
 
-            Repeating sequences of subexpressions are grouped into a single subexpression with an appropriate quantifier
+            Repeating sequences of subexpressions are grouped into a single subexpression
+            with an appropriate quantifier
 
             >>> from grammatica.grammar import CharRange
             >>> from grammatica.grammar.group import And
@@ -458,8 +466,9 @@ class And(GroupGrammar[G]):
                 quantifier=(3, 3)
             )
 
-            When an ``And`` grouped grammar has a ``(0, n)`` (n>=1) quantifier, and has subexpressions that are all
-            grouped grammars with ``(0, m)`` (m>=1) quantifiers, the parent can be instead use a ``(1, n)`` quantifier
+            When an ``And`` grouped grammar has a ``(0, n)`` (n>=1) quantifier,
+            and has subexpressions that are all grouped grammars with ``(0, m)``
+            (m>=1) quantifiers, the parent can be instead use a ``(1, n)`` quantifier
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import And
@@ -502,7 +511,8 @@ class And(GroupGrammar[G]):
         """Simplify the provided subexpressions for the grouped grammar.
 
         Note:
-            The resulting grammar and its parts are copies, and the original grammar is not modified.
+            The resulting grammar and its parts are copies, and the original grammar
+            is not modified.
 
         Args:
             original_subexprs (Sequence[Grammar]): Subexpressions to simplify.
@@ -512,7 +522,8 @@ class And(GroupGrammar[G]):
             Grammar | None: Simplified expression. If the expression is empty, return None.
 
         See Also:
-            :meth:`grammatica.grammar.group.And.simplify`: High-level simplification of ``And`` grouped grammars.
+            :meth:`grammatica.grammar.group.And.simplify`: High-level simplification
+            of ``And`` grouped grammars.
         """
         from grammatica.grammar.group.or_ import Or
 
@@ -529,8 +540,12 @@ class And(GroupGrammar[G]):
         if n < 1:
             return None
 
-        # And that is (1, n) or optional (0, n) containing subexpressions that are all optional (0, n) and are equivalent to each other (excluding quantifier) can be simplified to a single subexpression with a quantifier
-        # The upper bound of the quantifier is calculated by taking the sum of the upper bounds of the subexpressions and multiplying it by the upper bound of the outer expression
+        # And that is (1, n) or optional (0, n) containing subexpressions that are
+        #   all optional (0, n) and are equivalent to each other (excluding quantifier)
+        #   can be simplified to a single subexpression with a quantifier
+        # The upper bound of the quantifier is calculated by taking the sum of the
+        #   upper bounds of the subexpressions and multiplying it by the upper bound
+        #   of the outer expression
         if (
             quantifier[0] in (0, 1)
             and all(
@@ -542,10 +557,10 @@ class And(GroupGrammar[G]):
                 for i in range(n - 1)
             )
         ):
-            group_subexprs = cast(list[GroupGrammar[Grammar]], subexprs)
+            group_subexprs = cast("list[GroupGrammar[Grammar]]", subexprs)
             upper_bound = sum(
-                cast(int, subexpr.quantifier[1]) for subexpr in group_subexprs
-            ) * cast(int, quantifier[1])
+                cast("int", subexpr.quantifier[1]) for subexpr in group_subexprs
+            ) * cast("int", quantifier[1])
             if isinstance(subexprs[0], And):
                 return And.simplify_subexprs(
                     group_subexprs[0].subexprs,
@@ -565,7 +580,8 @@ class And(GroupGrammar[G]):
             # Unwrap a single default (1, 1) subexpression
             if is_default_quantifier(quantifier):
                 return subexprs[0]
-            # And that is optional (0, 1) can recursively unwrap to the first simple or non-single, non-default (1, 1), and non-optional (0, 1) grouped grammar
+            # And that is optional (0, 1) can recursively unwrap to the first simple
+            #   or non-single, non-default (1, 1), and non-optional (0, 1) grouped grammar
             if (
                 (quantifier == (0, 1))
                 and is_group_grammar(subexprs[0])
@@ -583,7 +599,8 @@ class And(GroupGrammar[G]):
         if grouped_n < n:
             return And.simplify_subexprs(grouped, quantifier)
 
-        # And that is optional (0, n) containing subexpressions that are all optional (0, n) does not need to then be optional itself
+        # And that is optional (0, n) containing subexpressions that are all optional (0, n)
+        #   does not need to then be optional itself
         if is_optional_quantifier(quantifier) and all(
             is_group_grammar(subexpr) and is_optional_quantifier(subexpr.quantifier)
             for subexpr in subexprs
@@ -602,17 +619,18 @@ class And(GroupGrammar[G]):
         subexprs: list[G] = [subexpr.copy() for subexpr in self.subexprs]
         return cls(subexprs=subexprs, quantifier=self.quantifier)
 
+
 def is_and_grammar(grammar: Grammar | And[G]) -> TypeGuard[And[G]]:
     return isinstance(grammar, And)
 
 
 def _iter_group_spans(n: int, size: int, offset: int) -> Iterator[tuple[int, int]]:
-    """Generate all possible index ranges that would produce slices of the provided size, starting at the provided offset.
+    """Generate all possible index ranges that would produce slices of the provided size.
 
     Args:
         n (int): Number of subexpressions.
         size (int): Size of the group.
-        offset (int): Offset to start from.
+        offset (int): Starting offset.
 
     Yields:
         tuple[int, int]: Start and end indices of the group.
@@ -656,7 +674,7 @@ def merge_adjacent_default_and_grammars(
                     [
                         s
                         for subexpr in cast(
-                            list[And[G_co]],
+                            "list[And[G]]",
                             subexprs[i + 1 : last_idx + 1],
                         )
                         for s in subexpr.subexprs
@@ -669,7 +687,7 @@ def merge_adjacent_default_and_grammars(
             [
                 s
                 for subexpr in cast(
-                    list[And[G_co]],
+                    "list[And[G]]",
                     subexprs[0 : last_idx + 1],
                 )
                 for s in subexpr.subexprs
@@ -686,17 +704,19 @@ def group_repeating_subexprs(
     """Group repeating sequences of subexpressions into a single subexpression.
 
     Todo:
-
     * Split up strings into smaller strings when performing grouping (`.explode()`).
-    * Improve the features used to sort so that it takes the minimal number of grammars when counted recursively to the lowest non-group grammar types.
-      This function would likely then call itself and/or simplify. Be sure to avoid grouping repeating characters in a string if lower than a given threshold.
+    * Improve the features used to sort so that it takes the minimal number of grammars
+        when counted recursively to the lowest non-group grammar types. This function
+        would likely then call itself and/or simplify. Be sure to avoid grouping repeating
+        characters in a string if lower than a given threshold.
 
     Args:
         subexprs (list[Grammar]): Subexpressions to group.
         n (int): Length of the expression.
 
     Returns:
-        tuple[list[Grammar], int]: Grouped subexpressions and the number of subexpressions after grouping.
+        tuple[list[Grammar], int]: Grouped subexpressions and the number of subexpressions
+            after grouping.
     """
     best_subexprs = []
     best_n = 0
@@ -732,11 +752,11 @@ def group_repeating_subexprs(
                             subexprs[start : start + chunk_size],
                             quantifier=(count, count),
                         )
-                        best_subexprs = (
-                            subexprs[:start]
-                            + [grouped_grammar]
-                            + subexprs[start + (count * chunk_size) :]
-                        )
+                        best_subexprs = [
+                            *subexprs[:start],
+                            grouped_grammar,
+                            *subexprs[start + (count * chunk_size) :],
+                        ]
                         best_n = new_n
                         best_weight = weight
 
@@ -752,11 +772,11 @@ def group_repeating_subexprs(
                         subexprs[start : start + chunk_size],
                         quantifier=(count, count),
                     )
-                    best_subexprs = (
-                        subexprs[:start]
-                        + [grouped_grammar]
-                        + subexprs[start + (count * chunk_size) :]
-                    )
+                    best_subexprs = [
+                        *subexprs[:start],
+                        grouped_grammar,
+                        *subexprs[start + (count * chunk_size) :],
+                    ]
                     best_n = new_n
                     best_weight = weight
 

@@ -18,7 +18,7 @@ def test_group_grammar_equals_same_instance() -> None:
 
 
 @pytest.mark.parametrize(
-    "quantifier, expected",
+    ("quantifier", "expected"),
     [
         (1, (1, 1)),
         (5, (5, 5)),
@@ -64,7 +64,7 @@ def test_group_grammar_quantifier_validation_lower_bound_greater_than_upper_boun
 
 
 @pytest.mark.parametrize(
-    "grammar, expected",
+    ("grammar", "expected"),
     [
         (NoOpGroupGrammar[Grammar]([]), None),
         (NoOpGroupGrammar([String("")]), None),
@@ -88,7 +88,7 @@ def test_group_grammar_attrs_dict() -> None:
 
 
 @pytest.mark.parametrize(
-    "quantifier, expected",
+    ("quantifier", "expected"),
     [
         ((1, 1), None),
         ((0, 1), "?"),

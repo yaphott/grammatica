@@ -1,3 +1,5 @@
+"""Constant values."""
+
 __all__ = [
     "ALWAYS_SAFE_CHARS",
     "CHAR_ESCAPE_MAP",

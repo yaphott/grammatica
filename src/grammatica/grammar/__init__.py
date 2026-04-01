@@ -1,6 +1,4 @@
-"""
-Grammar classes and utility functions for handling grammar expressions.
-"""
+"""Grammar classes and utility functions for handling grammar expressions."""
 
 from grammatica.grammar.base import Grammar
 from grammatica.grammar.char_range import CharRange

@@ -154,14 +154,14 @@ if TYPE_CHECKING:
 )
 def test_or_simplify(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].simplify()
-    assert (actual == test_case["expected"]) and (
-        (test_case["expected"] is not actual) or (test_case["expected"] is actual is None)
-    ), "\n".join(
-        (
-            f"Description: {test_case['description']!r}",
-            f"Grammar: {fmt_result(test_case['grammar'])!s}",
-            f"Expected: {fmt_result(test_case['expected'])!s}",
-            f"Actual: {fmt_result(actual)!s}",
+    assert (actual == test_case["expected"]) and ((test_case["expected"] is not actual) or (test_case["expected"] is actual is None)), (
+        "\n".join(
+            (
+                f"Description: {test_case['description']!r}",
+                f"Grammar: {fmt_result(test_case['grammar'])!s}",
+                f"Expected: {fmt_result(test_case['expected'])!s}",
+                f"Actual: {fmt_result(actual)!s}",
+            )
         )
     )
 
@@ -218,14 +218,14 @@ def test_or_simplify(test_case: dict[str, Any]) -> None:
 )
 def test_or_render(test_case: dict[str, Any]) -> None:
     actual = test_case["grammar"].render()
-    assert (actual == test_case["expected"]) and (
-        (test_case["expected"] is not actual) or (test_case["expected"] is actual is None)
-    ), "\n".join(
-        (
-            f"Description: {test_case['description']!r}",
-            f"Grammar: {fmt_result(test_case['grammar'])!s}",
-            f"Expected: {fmt_result(test_case['expected'])!s}",
-            f"Actual: {fmt_result(actual)!s}",
+    assert (actual == test_case["expected"]) and ((test_case["expected"] is not actual) or (test_case["expected"] is actual is None)), (
+        "\n".join(
+            (
+                f"Description: {test_case['description']!r}",
+                f"Grammar: {fmt_result(test_case['grammar'])!s}",
+                f"Expected: {fmt_result(test_case['expected'])!s}",
+                f"Actual: {fmt_result(actual)!s}",
+            )
         )
     )
 

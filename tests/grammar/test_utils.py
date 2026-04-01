@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 
 @pytest.mark.parametrize(
-    "value, indent, expected",
+    ("value", "indent", "expected"),
     [
         # None
         (None, None, "None"),
@@ -66,8 +66,8 @@ if TYPE_CHECKING:
             "[None, False, 42, 4.2, 'test']",
         ),
         # Tuple
-        (tuple(), None, "()"),
-        (tuple(), 2, "()"),
+        ((), None, "()"),
+        ((), 2, "()"),
         ((42,), None, "(42,)"),
         ((42,), 2, "(42,)"),
         ((1, 2), None, "(1, 2)"),

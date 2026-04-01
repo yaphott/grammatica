@@ -1,6 +1,4 @@
-"""
-Classes and utilities for derivation rules.
-"""
+"""Classes and utilities for derivation rules."""
 
 from __future__ import annotations
 
@@ -125,8 +123,8 @@ class DerivationRule(Grammar, Generic[G]):
             str | None: Rendered expression, or None if resolved to empty.
 
         Examples:
-            Create a derivation rule where the symbol ``digits`` derives into a :class:`grammatica.grammar.CharRange`
-            grammar that matches digits ``0-9``
+            Create a derivation rule where the symbol ``digits`` derives into a
+            :class:`grammatica.grammar.CharRange` grammar that matches digits ``0-9``
 
             >>> from grammatica.grammar import DerivationRule, CharRange
             >>> rule = DerivationRule(
@@ -136,8 +134,9 @@ class DerivationRule(Grammar, Generic[G]):
             >>> print(rule.render())
             digits ::= [0-9]
 
-            Create a derivation rule where the symbol ``bool`` derives into an :class:`grammatica.grammar.group.Or`
-            grammar that matches either ``true`` or ``false``
+            Create a derivation rule where the symbol ``bool`` derives into an
+            :class:`grammatica.grammar.group.Or` grammar that matches either ``true``
+            or ``false``
 
             >>> from grammatica.grammar import DerivationRule, String
             >>> from grammatica.grammar.group import Or
@@ -162,7 +161,8 @@ class DerivationRule(Grammar, Generic[G]):
         Attempts to reduce redundancy and optimize the grammar.
 
         Note:
-            The resulting grammar and its parts are copies, and the original grammar is not modified.
+            The resulting grammar and its parts are copies, and the original grammar
+            is not modified.
 
         Returns:
             DerivationRule[Grammar] | None: Simplified expression, or None if resolved to empty.
@@ -176,7 +176,8 @@ class DerivationRule(Grammar, Generic[G]):
             >>> simplified_rule
             DerivationRule(symbol='hero', value=String(value='Samwise Gamgee'))
 
-            Expressions that simplify to :py:class:`None` result in the entire derivation rule simplifying to :py:class:`None`
+            Expressions that simplify to :py:class:`None` result in the entire derivation rule
+            simplifying to :py:class:`None`
 
             >>> from grammatica.grammar import String
             >>> empty_string = String("")

@@ -1,6 +1,4 @@
-"""
-Base component classes.
-"""
+"""Base component classes."""
 
 from __future__ import annotations
 
@@ -42,7 +40,7 @@ class Component(ABC):
 
     __slots__: tuple[str, ...] = ()
 
-    def __init__(self) -> None:
+    def __init__(self) -> None:  # noqa: B027
         pass
 
     @abstractmethod

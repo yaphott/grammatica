@@ -1,6 +1,4 @@
-"""
-Grammatica is a GBNF (GGML BNF) grammar builder that exposes the full richness of the GBNF notation system using a syntax that reflects the resulting grammar.
-"""
+"""Grammatica - a GBNF (GGML BNF) grammar builder for Python."""
 
 from importlib.metadata import PackageNotFoundError, version
 

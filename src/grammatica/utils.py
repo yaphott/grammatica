@@ -1,6 +1,4 @@
-"""
-General utility functions.
-"""
+"""General utility functions."""
 
 from __future__ import annotations
 
@@ -162,18 +160,21 @@ def value_to_string(value: Any, indent: int | None) -> str:
     """
     from grammatica.base import Component
 
+    result: str
     if value is None:
-        return "None"
-    if isinstance(value, bool):
-        return "True" if value else "False"
-    if isinstance(value, (int, float)):
-        return str(value)
-    if isinstance(value, str):
-        return repr(value)
-    if _is_collection(value):
-        return _collection_to_string(value, indent=indent)
-    if _is_mapping(value):
-        return _mapping_to_string(value, indent=indent)
-    if isinstance(value, Component):
-        return value.as_string(indent=indent)
-    raise ValueError(f"Unsupported value type: {type(value).__name__}")
+        result = "None"
+    elif isinstance(value, bool):
+        result = "True" if value else "False"
+    elif isinstance(value, (int, float)):
+        result = str(value)
+    elif isinstance(value, str):
+        result = repr(value)
+    elif _is_collection(value):
+        result = _collection_to_string(value, indent=indent)
+    elif _is_mapping(value):
+        result = _mapping_to_string(value, indent=indent)
+    elif isinstance(value, Component):
+        result = value.as_string(indent=indent)
+    else:
+        raise TypeError(f"Unsupported value type: {type(value).__name__}")
+    return result
