@@ -126,21 +126,21 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
                 found = True
         if not found:
             return None
-        if self.needs_wrapped() and (wrap or (rendered_quantifier is not None)):
+        if self.needs_wrapped() and (wrap or rendered_quantifier):
             expr = "(" + expr + ")"
-        if rendered_quantifier is not None:
+        if rendered_quantifier:
             expr += rendered_quantifier
         return expr
 
-    def render_quantifier(self) -> str | None:
+    def render_quantifier(self) -> str:
         """Render the quantifier.
 
         Returns:
-            str | None: A quantifier string or None if not applicable.
+            str: Rendered quantifier, or empty if has default quantifier (1, 1).
         """
         lower, upper = self.quantifier
         if lower == upper == 1:
-            return None
+            return ""
         if lower == 0:
             if upper is None:
                 return "*"

@@ -90,7 +90,7 @@ def test_group_grammar_attrs_dict() -> None:
 @pytest.mark.parametrize(
     ("quantifier", "expected"),
     [
-        ((1, 1), None),
+        ((1, 1), ""),
         ((0, 1), "?"),
         ((0, 2), "{0,2}"),
         ((0, None), "*"),
