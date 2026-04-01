@@ -30,7 +30,7 @@ of LLMs using interface engines such as [llama.cpp](https://github.com/ggml-org/
 **Grammatica** requires Python 3.10 or higher and is platform independent.
 
 > [!IMPORTANT]
-> [`typing-extensions`](https://github.com/python/typing_extensions) is required for Python 3.11 and lower.
+> [`typing-extensions`](https://github.com/python/typing_extensions) is required for Python 3.12 and lower.
 
 ## Issue Reporting
 
