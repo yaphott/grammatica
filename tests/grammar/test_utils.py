@@ -156,5 +156,5 @@ def test_value_to_string_unsupported_type() -> None:
     class CustomType:
         pass
 
-    with pytest.raises(ValueError, match=r"Unsupported value type: CustomType"):
+    with pytest.raises(TypeError, match=r"Unsupported value type: CustomType"):
         value_to_string(CustomType(), indent=None)
