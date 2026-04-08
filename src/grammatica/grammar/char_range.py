@@ -327,6 +327,11 @@ class CharRange(Grammar):
         yield start, end
 
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the grammar.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {
             "char_ranges": self.char_ranges,
             "negate": self.negate,

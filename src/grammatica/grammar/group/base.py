@@ -158,6 +158,19 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
         return "{" + str(lower) + "," + str(upper) + "}"
 
     def simplify(self) -> Grammar | None:
+        """Simplify the grammar.
+
+        Attempts to reduce redundancy and optimize the grammar. Simplifying grouped
+        grammars is a complex operation, and requires recursively employing multiple
+        strategies.
+
+        Note:
+            The resulting grammar and its parts are copies, and the original grammar
+            is not modified.
+
+        Returns:
+            Grammar | None: Simplified expression, or None if resolved to empty.
+        """
         return self.simplify_subexprs(self.subexprs, self.quantifier)
 
     @staticmethod
@@ -180,7 +193,7 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
             quantifier (tuple[int, int | None]): Quantifier for the expression.
 
         Returns:
-            Grammar | None: Simplified expression. If the expression is empty, return None.
+            Grammar | None: Simplified expression, or None if resolved to empty.
         """
         raise NotImplementedError("simplify_subexprs not implemented")
 
@@ -227,6 +240,11 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
 
     @override
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the grammar.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {
             "subexprs": self.subexprs,
             "quantifier": self.quantifier,

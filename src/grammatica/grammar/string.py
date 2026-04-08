@@ -154,6 +154,11 @@ class String(Grammar):
         return escape_char(char)
 
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the grammar.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {"value": self.value} | super().attrs_dict()
 
     @override

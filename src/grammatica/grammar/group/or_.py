@@ -379,7 +379,7 @@ class Or(GroupGrammar[G]):
             quantifier (tuple[int, int | None]): Quantifier for the expression.
 
         Returns:
-            Grammar | None: Simplified expression. If the expression is empty, return None.
+            Grammar | None: Simplified expression, or None if resolved to empty.
 
         See Also:
             :meth:`grammatica.grammar.group.Or.simplify`: High-level simplification

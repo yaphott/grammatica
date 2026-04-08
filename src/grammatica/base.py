@@ -48,7 +48,7 @@ class Component(ABC):
         """Return instance attributes of the component.
 
         Returns:
-            dict[str, Any]: Dictionary of instance attributes.
+            dict[str, Any]: Dictionary of attribute names and values.
         """
         return {}
 
