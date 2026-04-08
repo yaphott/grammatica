@@ -30,7 +30,11 @@ else:
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
-    from typing import ClassVar, TypeGuard
+    from typing import (
+        Any,
+        ClassVar,
+        TypeGuard,
+    )
 
     from grammatica.grammar.base import G2, Grammar
     from grammatica.grammar.group.or_ import Or
@@ -608,15 +612,17 @@ class And(GroupGrammar[G]):
 
         return And(subexprs, quantifier=quantifier)
 
-    def copy(self) -> Self:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the grammar.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             And[Grammar]: Copy of the grammar.
         """
-        cls: type[Self] = type(self)
-        subexprs: list[G] = [subexpr.copy() for subexpr in self.subexprs]
-        return cls(subexprs=subexprs, quantifier=self.quantifier)
+        return super().copy(memo=memo)
 
 
 def is_and_grammar(grammar: Grammar | And[G]) -> TypeGuard[And[G]]:

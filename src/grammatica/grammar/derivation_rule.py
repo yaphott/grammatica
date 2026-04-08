@@ -8,6 +8,7 @@ from typing import (
     TYPE_CHECKING,
     Generic,
     TypedDict,
+    cast,
 )
 
 from grammatica.grammar.base import G, Grammar
@@ -234,12 +235,20 @@ class DerivationRule(Grammar, Generic[G]):
         msg += ")"
         return msg
 
-    def copy(self) -> Self:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the grammar.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             DerivationRule[Grammar]: Copy of the grammar.
         """
-        cls: type[Self] = type(self)
-        value: G = self.value.copy()
-        return cls(symbol=self._symbol, value=value)
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            value: G = self.value.copy(memo=memo)
+            memo[self_id] = cls(symbol=self._symbol, value=value)
+        return cast("Self", memo[self_id])

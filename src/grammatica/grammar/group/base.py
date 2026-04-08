@@ -11,6 +11,7 @@ from typing import (
     TYPE_CHECKING,
     Generic,
     TypedDict,
+    cast,
 )
 
 from grammatica.grammar.base import (
@@ -231,14 +232,23 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
             "quantifier": self.quantifier,
         } | super().attrs_dict()
 
-    @abstractmethod
-    def copy(self) -> Self:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the grammar.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             GroupGrammar[Grammar]: Copy of the grammar.
         """
-        raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            subexprs: list[G] = [subexpr.copy(memo=memo) for subexpr in self.subexprs]
+            memo[self_id] = cls(subexprs=subexprs, quantifier=self.quantifier)
+        return cast("Self", memo[self_id])
 
 
 def is_group_grammar(

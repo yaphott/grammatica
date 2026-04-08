@@ -1,13 +1,9 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from grammatica.grammar.base import (
-    G2,
-    G,
-    Grammar,
-)
+from grammatica.grammar.base import G, Grammar
 from grammatica.grammar.group.base import GroupGrammar
 from grammatica.utils import value_to_string
 
@@ -20,6 +16,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
     from typing import Any
 
+    from grammatica.grammar.base import G2
     from grammatica.grammar.group.and_ import And
     from grammatica.grammar.group.or_ import Or
 
@@ -35,11 +32,14 @@ class NoOpGrammar(Grammar):
         return None
 
     def attrs_dict(self) -> dict[str, Any]:
-        return {}
 
-    def copy(self) -> Grammar:
-        cls: type[Grammar] = type(self)
-        return cls()
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            memo[self_id] = cls()
+        return cast("Self", memo[self_id])
 
     def __or__(self: Self, other: Grammar | Or[G2]) -> Or[Self | Grammar | G2]:
         raise NotImplementedError
@@ -71,11 +71,14 @@ class NoOpGrammarAlt(Grammar):
         return None
 
     def attrs_dict(self) -> dict[str, Any]:
-        return {}
 
-    def copy(self) -> NoOpGrammarAlt:
-        cls: type[NoOpGrammarAlt] = type(self)
-        return cls()
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            memo[self_id] = cls()
+        return cast("Self", memo[self_id])
 
     def __or__(
         self: Self,
@@ -128,10 +131,14 @@ class NoOpGroupGrammar(GroupGrammar[G]):
     def attrs_dict(self) -> dict[str, Any]:
         return super().attrs_dict()
 
-    def copy(self) -> Self:
-        cls: type[Self] = type(self)
-        subexprs: list[G] = [subexpr.copy() for subexpr in self.subexprs]
-        return cls(subexprs=subexprs, quantifier=self.quantifier)
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            subexprs: list[G] = [subexpr.copy(memo=memo) for subexpr in self.subexprs]
+            memo[self_id] = cls(subexprs=subexprs, quantifier=self.quantifier)
+        return cast("Self", memo[self_id])
 
     def __or__(
         self: Self,

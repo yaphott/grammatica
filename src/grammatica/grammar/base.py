@@ -106,8 +106,12 @@ class Grammar(Component, ABC):
         return super().attrs_dict()
 
     @abstractmethod
-    def copy(self) -> Self:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the grammar.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             Grammar: Copy of the grammar.

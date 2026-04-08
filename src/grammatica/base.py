@@ -53,13 +53,20 @@ class Component(ABC):
         return {}
 
     @abstractmethod
-    def copy(self) -> Self:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the component.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             Component: Copy of the component.
         """
         raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        return self.copy(memo=memo)
 
     def as_string(self, indent: int | None = None) -> str:
         """Return a string representation of the component.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from grammatica.constants import (
     ALWAYS_SAFE_CHARS,
@@ -332,11 +332,23 @@ class CharRange(Grammar):
             "negate": self.negate,
         } | super().attrs_dict()
 
-    def copy(self) -> Self:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the grammar.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             CharRange: Copy of the grammar.
         """
-        cls: type[Self] = type(self)
-        return cls(char_ranges=self.char_ranges, negate=self.negate)
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            memo[self_id] = cls(
+                char_ranges=self.char_ranges,
+                negate=self.negate,
+            )
+        return cast("Self", memo[self_id])
+
