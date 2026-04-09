@@ -625,8 +625,8 @@ class And(GroupGrammar[G]):
         return super().copy(memo=memo)
 
 
-def is_and_grammar(grammar: Grammar | And[G]) -> TypeGuard[And[G]]:
-    return isinstance(grammar, And)
+def is_and_grammar(value: Any | And[G]) -> TypeGuard[And[G]]:  # noqa: D103
+    return isinstance(value, And)
 
 
 def _iter_group_spans(n: int, size: int, offset: int) -> Iterator[tuple[int, int]]:

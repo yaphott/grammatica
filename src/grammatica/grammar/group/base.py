@@ -269,19 +269,19 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
         return cast("Self", memo[self_id])
 
 
-def is_group_grammar(
-    grammar: Grammar | GroupGrammar[G],
+def is_group_grammar(  # noqa: D103
+    grammar: Any | GroupGrammar[G],
 ) -> TypeGuard[GroupGrammar[G]]:
     return isinstance(grammar, GroupGrammar)
 
 
-def is_default_quantifier(
+def is_default_quantifier(  # noqa: D103
     quantifier: tuple[int, int | None],
 ) -> TypeGuard[tuple[Literal[1], Literal[1]]]:
     return quantifier == (1, 1)
 
 
-def is_optional_quantifier(
+def is_optional_quantifier(  # noqa: D103
     quantifier: tuple[int, int | None],
 ) -> TypeGuard[tuple[Literal[0], int | None]]:
     return quantifier[0] == 0

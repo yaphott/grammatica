@@ -494,7 +494,7 @@ class Or(GroupGrammar[G]):
         raise NotImplementedError
 
 
-def is_or_grammar(grammar: Grammar | Or[G]) -> TypeGuard[Or[G]]:
+def is_or_grammar(grammar: Any | Or[G]) -> TypeGuard[Or[G]]:  # noqa: D103
     return isinstance(grammar, Or)
 
 

@@ -241,5 +241,5 @@ def merge_adjacent_string_grammars(subexprs: list[Grammar], n: int) -> int:
     return n
 
 
-def is_string_grammar(grammar: Grammar) -> TypeGuard[String]:
-    return isinstance(grammar, String)
+def is_string_grammar(value: Any) -> TypeGuard[String]:  # noqa: D103
+    return isinstance(value, String)

@@ -119,5 +119,5 @@ class Grammar(Component, ABC):
         raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
 
 
-def is_grammar(obj: Any) -> TypeGuard[Grammar]:
-    return isinstance(obj, Grammar)
+def is_grammar(value: Any) -> TypeGuard[Grammar]:  # noqa: D103
+    return isinstance(value, Grammar)
