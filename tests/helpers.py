@@ -32,6 +32,8 @@ class NoOpGrammar(Grammar):
         return None
 
     def attrs_dict(self) -> dict[str, Any]:
+        attrs: dict[str, Any] = super().attrs_dict()
+        return attrs
 
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         memo = memo or {}
@@ -53,6 +55,8 @@ class NoOpGrammarAlt(Grammar):
         return None
 
     def attrs_dict(self) -> dict[str, Any]:
+        attrs: dict[str, Any] = super().attrs_dict()
+        return attrs
 
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         memo = memo or {}
@@ -87,7 +91,8 @@ class NoOpGroupGrammar(GroupGrammar[G]):
         return False
 
     def attrs_dict(self) -> dict[str, Any]:
-        return super().attrs_dict()
+        attrs: dict[str, Any] = super().attrs_dict()
+        return attrs
 
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         memo = memo or {}
@@ -100,7 +105,9 @@ class NoOpGroupGrammar(GroupGrammar[G]):
 
 
 def fmt_result(result: Any, indent: int = 2) -> str:
+    formatted: str
     try:
-        return value_to_string(result, indent=indent)
+        formatted = value_to_string(result, indent=indent)
     except ValueError:
-        return repr(result)
+        formatted = repr(result)
+    return formatted
