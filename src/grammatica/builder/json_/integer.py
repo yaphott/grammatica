@@ -264,13 +264,22 @@ class JSONInteger(JSONComposition):
         #   [minval, maxval] where 0 <= minval <= maxval
         return NumberUtil.nonnegative_range_expr(self.minval, self.maxval)
 
-    def copy(self) -> JSONInteger:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             JSONInteger: Copy of the composition.
         """
-        return JSONInteger(minval=self.minval, maxval=self.maxval)
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            memo[self_id] = cls(minval=self.minval, maxval=self.maxval)
+        return cast("Self", memo[self_id])
 
 
 class JSONIntegerLiteral(JSONComposition):
@@ -314,10 +323,19 @@ class JSONIntegerLiteral(JSONComposition):
         """
         return String(str(self.value))
 
-    def copy(self) -> JSONIntegerLiteral:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             JSONIntegerLiteral: Copy of the composition.
         """
-        return JSONIntegerLiteral(value=self.value)
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            memo[self_id] = cls(value=self.value)
+        return cast("Self", memo[self_id])

@@ -50,8 +50,12 @@ class Composition(Component, ABC):
         return super().attrs_dict()
 
     @abstractmethod
-    def copy(self) -> Composition:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             Composition: Copy of the composition.
@@ -116,10 +120,15 @@ class RuleBuilder(Component, ABC):
         """
         return {}
 
-    def copy(self) -> RuleBuilder:
-        """Create a copy of the grammar builder.
+    @abstractmethod
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+        """Create a copy of the builder.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
-            RuleBuilder: Copy of the grammar builder.
+            RuleBuilder: Copy of the builder.
         """
         raise NotImplementedError(f"copy not implemented for {type(self).__name__}")

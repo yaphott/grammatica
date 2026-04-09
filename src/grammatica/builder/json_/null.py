@@ -50,10 +50,19 @@ class JSONNullLiteral(JSONComposition):
         """
         return String("null")
 
-    def copy(self) -> JSONNullLiteral:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             JSONNullLiteral: Copy of the composition.
         """
-        return JSONNullLiteral()
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            memo[self_id] = cls()
+        return cast("Self", memo[self_id])

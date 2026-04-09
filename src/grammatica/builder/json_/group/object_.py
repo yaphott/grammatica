@@ -151,14 +151,30 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
         grammars.append(String("}"))
         return And(grammars)
 
-    def copy(self) -> JSONObject:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             JSONObject: Copy of the composition.
         """
-        return JSONObject(
-            value=self.value,
-            item_ws=self.item_ws,
-            key_ws=self.key_ws,
-        )
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            value: list[tuple[K, V]] = [
+                (
+                    copy.deepcopy(k, memo=memo),
+                    copy.deepcopy(v, memo=memo),
+                )
+                for k, v in self.value
+            ]
+            memo[self_id] = cls(
+                value=value,
+                item_ws=self.item_ws.copy(memo=memo) if self.item_ws is not None else None,
+                key_ws=self.key_ws.copy(memo=memo) if self.key_ws is not None else None,
+            )
+        return cast("Self", memo[self_id])

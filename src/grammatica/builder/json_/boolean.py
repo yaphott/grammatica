@@ -57,13 +57,22 @@ class JSONBoolean(JSONComposition):
         """
         return Or([String("true"), String("false")])
 
-    def copy(self) -> JSONBoolean:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             JSONBoolean: Copy of the composition.
         """
-        return JSONBoolean()
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            memo[self_id] = cls()
+        return cast("Self", memo[self_id])
 
 
 class JSONBooleanLiteral(JSONComposition):
@@ -123,10 +132,19 @@ class JSONBooleanLiteral(JSONComposition):
         """
         return String("true" if self.value else "false")
 
-    def copy(self) -> JSONBooleanLiteral:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             JSONBooleanLiteral: Copy of the composition.
         """
-        return JSONBooleanLiteral(value=self.value)
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            memo[self_id] = cls(value=self.value)
+        return cast("Self", memo[self_id])

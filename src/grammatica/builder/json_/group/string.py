@@ -186,13 +186,22 @@ class JSONString(GroupJSONComposition):
             ],
         )
 
-    def copy(self) -> JSONString:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             JSONString: Copy of the composition.
         """
-        return JSONString(quantifier=self.quantifier)
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            memo[self_id] = cls(quantifier=self.quantifier)
+        return cast("Self", memo[self_id])
 
 
 class JSONStringLiteral(JSONComposition):
@@ -297,13 +306,22 @@ class JSONStringLiteral(JSONComposition):
             encoded = "".join(map(self._encode, self.value))
         return String('"' + encoded + '"')
 
-    def copy(self) -> JSONStringLiteral:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             JSONStringLiteral: Copy of the composition.
         """
-        return JSONStringLiteral(
-            value=self.value,
-            ensure_ascii=self.ensure_ascii,
-        )
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            memo[self_id] = cls(
+                value=self.value,
+                ensure_ascii=self.ensure_ascii,
+            )
+        return cast("Self", memo[self_id])

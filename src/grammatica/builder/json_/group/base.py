@@ -95,8 +95,12 @@ class GroupJSONComposition(JSONComposition, ABC):
         raise NotImplementedError(f"grammar not implemented for {type(self).__name__}")
 
     @abstractmethod
-    def copy(self) -> GroupJSONComposition:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             GroupJSONComposition: Copy of the composition.

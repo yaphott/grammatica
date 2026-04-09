@@ -189,18 +189,28 @@ class JSONArray(GroupJSONComposition, Generic[V]):
             return And([String("["), And(grammars, quantifier=(0, 1)), String("]")])
         return And([String("["), *grammars, String("]")])
 
-    def copy(self) -> JSONArray:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             JSONArray: Copy of the composition.
         """
-        return JSONArray(
-            value=self.value,
-            item_ws=self.item_ws,
-            key_ws=self.key_ws,
-            quantifier=self.quantifier,
-        )
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            value: V = copy.deepcopy(self.value)
+            memo[self_id] = cls(
+                value=value,
+                item_ws=self.item_ws.copy() if self.item_ws is not None else None,
+                key_ws=self.key_ws.copy() if self.key_ws is not None else None,
+                quantifier=self.quantifier,
+            )
+        return cast("Self", memo[self_id])
 
 
 class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
@@ -302,14 +312,24 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
         grammars.append(String("]"))
         return And(grammars)
 
-    def copy(self) -> JSONArrayLiteral:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             JSONArrayLiteral: Copy of the composition.
         """
-        return JSONArrayLiteral(
-            values=self.values,
-            item_ws=self.item_ws,
-            key_ws=self.key_ws,
-        )
+        memo = memo or {}
+        self_id = id(self)
+        if self_id not in memo:
+            cls: type[Self] = type(self)
+            values: list[V] = [copy.deepcopy(v) for v in self.values]
+            memo[self_id] = cls(
+                values=values,
+                item_ws=self.item_ws.copy() if self.item_ws is not None else None,
+                key_ws=self.key_ws.copy() if self.key_ws is not None else None,
+            )
+        return cast("Self", memo[self_id])
