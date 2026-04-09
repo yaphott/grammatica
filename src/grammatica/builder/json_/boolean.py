@@ -1,14 +1,18 @@
-"""
-Classes and utilities for compositions that construct a grammar to match a JSON boolean.
-"""
+"""Classes and utilities for compositions that construct a grammar to match a JSON boolean."""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import sys
+from typing import TYPE_CHECKING, cast
 
 from grammatica.builder.json_.base import JSONComposition
 from grammatica.grammar.group.or_ import Or
 from grammatica.grammar.string import String
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
 
 if TYPE_CHECKING:
     from typing import Any
@@ -18,15 +22,21 @@ class JSONBoolean(JSONComposition):
     """Composition that constructs a grammar to match a JSON boolean value (``true`` or ``false``).
 
     See Also:
-        :class:`grammatica.builder.json_.JSONBooleanLiteral`: JSON boolean composition that constructs a grammar to match a specific boolean value.
+        :class:`grammatica.builder.json_.JSONBooleanLiteral`: JSON boolean composition
+        that constructs a grammar to match a specific boolean value.
     """
 
     __slots__: tuple[str, ...] = ()
 
-    def __init__(self) -> None:  # pylint: disable=W0246
+    def __init__(self) -> None:
         super().__init__()
 
-    def attrs_dict(self) -> dict[str, Any]:  # pylint: disable=W0246
+    def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return super().attrs_dict()
 
     def grammar(self) -> Or[String]:
@@ -36,7 +46,8 @@ class JSONBoolean(JSONComposition):
             Or[String]: Grammar for the composition.
 
         Examples:
-            Create a composition and construct a grammar that matches a JSON boolean value (``true`` or ``false``)
+            Create a composition and construct a grammar that matches a JSON boolean
+            value (``true`` or ``false``)
 
             >>> from grammatica.builder.json_ import JSONBoolean
             >>> comp = JSONBoolean()
@@ -58,24 +69,31 @@ class JSONBoolean(JSONComposition):
 class JSONBooleanLiteral(JSONComposition):
     """Composition that constructs a grammar to match a JSON boolean literal.
 
-    The resulting grammar will match either the JSON boolean value ``true`` or ``false``, depending on the specified value.
+    The resulting grammar will match either the JSON boolean value ``true`` or ``false``,
+    depending on the specified value.
 
     Args:
         value (bool): Boolean value to match.
 
     See Also:
-        :class:`grammatica.builder.json_.JSONBoolean`: JSON boolean composition that constructs a grammar to match any boolean value.
+        :class:`grammatica.builder.json_.JSONBoolean`: JSON boolean composition
+        that constructs a grammar to match any boolean value.
     """
 
     __slots__: tuple[str, ...] = ("value",)
 
-    def __init__(self, value: bool) -> None:  # pylint: disable=W0246
+    def __init__(self, value: bool) -> None:  # noqa: FBT001
         super().__init__()
 
         self.value: bool = value
         """Boolean value to match."""
 
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {"value": self.value} | super().attrs_dict()
 
     def grammar(self) -> String:
@@ -85,7 +103,8 @@ class JSONBooleanLiteral(JSONComposition):
             String: Grammar for the composition.
 
         Examples:
-            Create a composition and construct a grammar that matches the JSON boolean value ``false``
+            Create a composition and construct a grammar that matches the JSON
+            boolean value ``false``
 
             >>> from grammatica.builder.json_ import JSONBooleanLiteral
             >>> comp = JSONBooleanLiteral(False)
@@ -93,7 +112,8 @@ class JSONBooleanLiteral(JSONComposition):
             >>> g
             String(value='false')
 
-            Create a composition and construct a grammar that matches the JSON boolean value ``true``
+            Create a composition and construct a grammar that matches the JSON
+            boolean value ``true``
 
             >>> from grammatica.builder.json_ import JSONBooleanLiteral
             >>> comp = JSONBooleanLiteral(True)

@@ -1,33 +1,47 @@
-"""
-Classes and utilities for grouped compositions that construct a grammar to match a JSON object.
-"""
+"""Classes and utilities for grouped compositions that construct a grammar to match a JSON object."""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import copy
+import sys
+from typing import (
+    TYPE_CHECKING,
+    Generic,
+    TypeVar,
+    cast,
+)
 
 from grammatica.builder.json_.group.base import GroupJSONComposition
+from grammatica.builder.json_.type_aliases import JSONItemLike
 from grammatica.builder.json_.utils import build_json_grammar
 from grammatica.grammar.group.and_ import And
 from grammatica.grammar.string import String
 
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
+
 if TYPE_CHECKING:
-    from collections.abc import Mapping
     from typing import Any
 
-    from grammatica.builder.base import Composition
-    from grammatica.builder.json_.type_aliases import JSONValue
     from grammatica.grammar.base import Grammar
 
 
-class JSONObject(GroupJSONComposition):
+K = TypeVar("K", bound=JSONItemLike)
+V = TypeVar("V", bound=JSONItemLike)
+
+
+class JSONObject(GroupJSONComposition, Generic[K, V]):
     """Composition that constructs a grammar to match a JSON object with specified key-value pairs.
 
     Note:
-        Each key and value to match is coerced to a JSON composition if it is not already an instance of ``Grammar`` or ``Composition``.
+        Each key and value to match is coerced to a JSON composition if it is not
+        already an instance of ``Grammar`` or ``Composition``.
 
     Args:
-        value (Mapping[JSONValue | Grammar | Composition, JSONValue | Grammar | Composition]): Key-value pairs to match in the JSON object.
+        value (list[tuple[JSONItemLike, JSONItemLike]]): Key-value pairs to match
+            in the JSON object.
         item_ws (Grammar | None): Whitespace grammar between items.
         key_ws (Grammar | None): Whitespace grammar between keys and values.
 
@@ -37,14 +51,11 @@ class JSONObject(GroupJSONComposition):
         ValueError: Range lower bound is greater than range upper bound.
     """
 
-    __slots__: tuple[str, ...] = ("value", "quantifier", "item_ws", "key_ws")
+    __slots__: tuple[str, ...] = ("value",)
 
     def __init__(
         self,
-        value: Mapping[
-            JSONValue | Grammar | Composition,
-            JSONValue | Grammar | Composition,
-        ],
+        value: list[tuple[K, V]],
         *,
         item_ws: Grammar | None = None,
         key_ws: Grammar | None = None,
@@ -55,30 +66,35 @@ class JSONObject(GroupJSONComposition):
             key_ws=key_ws,
         )
 
-        self.value: dict[
-            JSONValue | Grammar | Composition,
-            JSONValue | Grammar | Composition,
-        ] = dict(value)
+        self.value: list[tuple[K, V]] = value
         """Key-value pairs to match in the JSON object."""
 
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {"value": self.value} | super().attrs_dict()
 
-    def grammar(self) -> Grammar:
+    def grammar(self) -> String | And[Grammar]:
         """Construct a grammar for the composition.
 
         Returns:
-            Grammar: Grammar for the composition.
+            String | And[Grammar]: Grammar for the composition.
 
         Examples:
-            Create a composition and construct a grammar that matches a JSON object with specified key-value pairs
+            Create a composition and construct a grammar that matches a JSON object
+            with specified key-value pairs
 
             >>> from grammatica.builder.json_ import JSONObject
-            >>> comp = JSONObject({
-            ...     "name": "Samwise Gamgee",
-            ...     "age": 38,
-            ...     "is_hobbit": True,
-            ... })
+            >>> comp = JSONObject(
+            ...     {
+            ...         "name": "Samwise Gamgee",
+            ...         "age": 38,
+            ...         "is_hobbit": True,
+            ...     }
+            ... )
             >>> comp
             JSONObject(value={'name': 'Samwise Gamgee', 'age': 38, 'is_hobbit': True}, n=(1, 1), item_ws=None, key_ws=None)
             >>> g = comp.grammar()
@@ -110,7 +126,7 @@ class JSONObject(GroupJSONComposition):
 
         grammars: list[Grammar] = []
         grammars.append(String("{"))
-        for i, (key, value) in enumerate(self.value.items()):
+        for i, (key, value) in enumerate(self.value):
             if i > 0:
                 grammars.append(String(","))
             if self.item_ws is not None:

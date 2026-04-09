@@ -1,10 +1,9 @@
-"""
-Classes and utilities for compositions that construct a grammar to match a JSON string.
-"""
+"""Classes and utilities for compositions that construct a grammar to match a JSON string."""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import sys
+from typing import TYPE_CHECKING, cast
 
 from grammatica.builder.json_.base import JSONComposition
 from grammatica.builder.json_.constants import CHAR_ENCODE_MAP, PRINTABLE_CHARS
@@ -14,23 +13,29 @@ from grammatica.grammar.group.and_ import And
 from grammatica.grammar.group.or_ import Or
 from grammatica.grammar.string import String
 
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
+
 if TYPE_CHECKING:
     from collections.abc import Iterable
     from typing import Any
 
 
 _HEX_CHAR_RANGE: CharRange = CharRange([("0", "9"), ("A", "F"), ("a", "f")])
-_ESCAPED_CHAR: Or[
-    CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]
-] = Or(
+_ESCAPED_CHAR: Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]] = Or(
     [
         # Safe characters (excludes quote, backslash, and control characters)
         CharRange.from_ords(
-            (
-                [ord('"'), ord("\\")]  # Quote and backslash
-                + list(range(0, 32))  # Control characters
-                + [127]  # Control characters
-            ),
+            [
+                # Quote and backslash
+                ord('"'),
+                ord("\\"),
+                # Control characters
+                *list(range(32)),
+                127,
+            ],
             negate=True,
         ),
         # Escaped characters
@@ -43,11 +48,11 @@ _ESCAPED_CHAR: Or[
                             # Backslash
                             "\\"
                             # Forwardslash
-                            + "/"
+                            "/"
                             # Quote
-                            + '"'
+                            '"'
                             # Whitespace
-                            + "bfnrt"
+                            "bfnrt"
                         ),
                         # Unicode
                         And(
@@ -81,16 +86,20 @@ class JSONString(GroupJSONComposition):
             key_ws=None,
         )
 
-    def attrs_dict(self) -> dict[str, Any]:  # pylint: disable=W0246
+    def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return super().attrs_dict()
 
     def grammar(
         self,
     ) -> And[
-        String
-        | Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]]
+        String | Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]]
     ]:
-        """Construct a grammar for the composition.
+        r"""Construct a grammar for the composition.
 
         Returns:
             And[String | Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]]]: Grammar for the composition.
@@ -109,10 +118,10 @@ class JSONString(GroupJSONComposition):
                         subexprs=[
                             CharRange(
                                 char_ranges=[
-                                    ('\\x00', '\\x1f'),
+                                    ('\x00', '\x1f'),
                                     ('"', '"'),
-                                    ('\\\\', '\\\\'),
-                                    ('\\x7f', '\\x7f')
+                                    ('\\', '\\'),
+                                    ('\x7f', '\x7f')
                                 ],
                                 negate=True
                             ),
@@ -125,7 +134,7 @@ class JSONString(GroupJSONComposition):
                                                 char_ranges=[
                                                     ('"', '"'),
                                                     ('/', '/'),
-                                                    ('\\\\', '\\\\'),
+                                                    ('\\', '\\'),
                                                     ('b', 'b'),
                                                     ('f', 'f'),
                                                     ('n', 'n'),
@@ -191,7 +200,9 @@ class JSONStringLiteral(JSONComposition):
 
     Args:
         value (Iterable[str]): String value to match.
-        ensure_ascii (bool, optional): Whether non-ASCII (non-printable) characters must match their Unicode-escaped representation in the constructed grammar, otherwise they must match their literal representation. Defaults to True.
+        ensure_ascii (bool, optional): If True, non-ASCII (non-printable) characters
+            must match their Unicode-escaped representation in the constructed grammar.
+            If False, they must match their literal representation. Defaults to True.
 
     Raises:
         ValueError: Range lower bound is negative.
@@ -202,7 +213,7 @@ class JSONStringLiteral(JSONComposition):
         :class:`grammatica.builder.json_.JSONString`: JSON string composition with flexible content.
     """
 
-    __slots__: tuple[str, ...] = ("value", "ensure_ascii")
+    __slots__: tuple[str, ...] = ("ensure_ascii", "value")
 
     def __init__(self, value: Iterable[str], *, ensure_ascii: bool = True) -> None:
         super().__init__()
@@ -210,9 +221,16 @@ class JSONStringLiteral(JSONComposition):
         self.value: str = "".join(value)
         """String value to match."""
         self.ensure_ascii: bool = ensure_ascii
-        """Whether non-ASCII (non-printable) characters must match their Unicode-escaped representation in the constructed grammar, otherwise they must match their literal representation."""
+        """If True, non-ASCII (non-printable) characters must match their Unicode-escaped
+        representation in the constructed grammar. If False, they must match their
+        literal representation."""
 
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {
             "value": self.value,
             "ensure_ascii": self.ensure_ascii,
@@ -223,7 +241,7 @@ class JSONStringLiteral(JSONComposition):
         """Encode an ASCII-only JSON representation of a character.
 
         Args:
-            text (str): Character to encode.
+            char (str): Character to encode.
 
         Returns:
             str: Encoded character.

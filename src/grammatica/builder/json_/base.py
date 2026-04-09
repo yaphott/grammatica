@@ -1,24 +1,28 @@
-"""
-Base composition and rule builder classes that build grammars to match JSON values.
-"""
+"""Base composition and rule builder classes that build grammars to match JSON values."""
 
 from __future__ import annotations
 
 import logging
+import sys
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 from grammatica.builder.base import Composition, RuleBuilder
-from grammatica.builder.json_.utils import build_json_grammar
-from grammatica.grammar.base import Grammar
 from grammatica.grammar.derivation_rule import DerivationRule
 from grammatica.grammar.group.and_ import And
 from grammatica.grammar.group.or_ import Or
 from grammatica.grammar.string import String
 
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
+
 if TYPE_CHECKING:
     from collections.abc import Iterable
     from typing import Any
+
+    from grammatica.grammar.base import Grammar
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -28,19 +32,34 @@ class JSONComposition(Composition, ABC):
 
     __slots__: tuple[str, ...] = ()
 
-    def __init__(self) -> None:  # pylint: disable=W0246
+    def __init__(self) -> None:
         super().__init__()
 
     @abstractmethod
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return super().attrs_dict()
 
     @abstractmethod
-    def grammar(self) -> Grammar: ...
+    def grammar(self) -> Grammar:
+        """Construct a grammar for the composition.
+
+        Returns:
+            Grammar: Grammar for the composition.
+        """
+        raise NotImplementedError(f"grammar not implemented for {type(self).__name__}")
 
     @abstractmethod
-    def copy(self) -> JSONComposition:
+    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
+
+        Args:
+            memo (dict[int, Any] | None, optional): Identity map to handle
+                shared and circular references. Defaults to None.
 
         Returns:
             JSONComposition: Copy of the composition.
@@ -55,6 +74,7 @@ DEFAULT_NEWLINE_GRAMMAR: Or[String] = Or([String("\n"), String("\r\n")])
 
 # TODO: Add support for multiple different indent levels.
 def item_ws_grammar(
+    *,
     indent: int,
     allow_multiline: bool,
     space: Grammar,
@@ -71,10 +91,12 @@ def item_ws_grammar(
 
     Args:
         indent (int): Allowed count of space characters to use for each indentation level.
-        allow_multiline (bool): Whether to allow multiline whitespace.
+        allow_multiline (bool): If True, allow multiline whitespace. If False, only allow
+            singleline whitespace.
         space (Grammar): Grammar matching space characters.
         newline (Grammar): Grammar matching newline characters.
-        allow_compact (bool): Whether to allow compact (no whitespace) formatting. Defaults to True.
+        allow_compact (bool): If True, allow compact (no whitespace) formatting. If False,
+            only allow non-compact formatting. Defaults to True.
         max_level (int): Maximum indentation level to support, or -1 if unlimited. Defaults to -1.
 
     Returns:
@@ -205,6 +227,11 @@ class JSONRuleBuilder(RuleBuilder):
             self.newline = Or(subexprs)
 
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the builder.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {
             "indent": self.indent,
             "max_level": self.max_level,
@@ -230,6 +257,8 @@ class JSONRuleBuilder(RuleBuilder):
         ),
         **kwargs: Any,
     ) -> list[DerivationRule[Grammar]]:
+        from grammatica.builder.json_.utils import build_json_grammar
+
         rules: list[DerivationRule[Grammar]] = []
         item_ws_rule = None
         key_ws_rule = None

@@ -5,13 +5,19 @@ Provides abstractions for building grammars.
 
 from __future__ import annotations
 
+import sys
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from grammatica.base import Component
 
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
+
 if TYPE_CHECKING:
-    from typing import Any
+    from typing import Any, TypeGuard
 
     from grammatica.grammar.base import Grammar
     from grammatica.grammar.derivation_rule import DerivationRule
@@ -22,7 +28,7 @@ class Composition(Component, ABC):
 
     __slots__: tuple[str, ...] = ()
 
-    def __init__(self) -> None:  # pylint: disable=W0246
+    def __init__(self) -> None:
         super().__init__()
 
     @abstractmethod
@@ -36,6 +42,11 @@ class Composition(Component, ABC):
 
     @abstractmethod
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return super().attrs_dict()
 
     @abstractmethod
@@ -48,12 +59,16 @@ class Composition(Component, ABC):
         raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
 
 
+def is_composition(value: Any) -> TypeGuard[Composition]:  # noqa: D103
+    return isinstance(value, Composition)
+
+
 class RuleBuilder(Component, ABC):
     """Base class for rule builders."""
 
     __slots__: tuple[str, ...] = ()
 
-    def __init__(self) -> None:  # pylint: disable=W0246
+    def __init__(self) -> None:
         super().__init__()
 
     @abstractmethod
@@ -94,10 +109,10 @@ class RuleBuilder(Component, ABC):
 
     @abstractmethod
     def attrs_dict(self) -> dict[str, Any]:
-        """Return instance attributes of the grammar builder.
+        """Return instance attributes of the builder.
 
         Returns:
-            dict[str, Any]: Dictionary of instance attributes.
+            dict[str, Any]: Dictionary of attribute names and values.
         """
         return {}
 

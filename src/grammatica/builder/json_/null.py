@@ -1,13 +1,17 @@
-"""
-Classes and utilities for compositions that construct a grammar to match a JSON null.
-"""
+"""Classes and utilities for compositions that construct a grammar to match a JSON null."""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import sys
+from typing import TYPE_CHECKING, cast
 
 from grammatica.builder.json_.base import JSONComposition
 from grammatica.grammar.string import String
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
 
 if TYPE_CHECKING:
     from typing import Any
@@ -18,10 +22,15 @@ class JSONNullLiteral(JSONComposition):
 
     __slots__: tuple[str, ...] = ()
 
-    def __init__(self) -> None:  # pylint: disable=W0246
+    def __init__(self) -> None:
         super().__init__()
 
-    def attrs_dict(self) -> dict[str, Any]:  # pylint: disable=W0246
+    def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return super().attrs_dict()
 
     def grammar(self) -> String:

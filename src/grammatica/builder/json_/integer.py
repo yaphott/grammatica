@@ -1,20 +1,34 @@
-"""
-Classes and utilities for compositions that construct a grammar to match a JSON integer.
-"""
+"""Classes and utilities for compositions that construct a grammar to match a JSON integer."""
 
 from __future__ import annotations
 
+import sys
 from typing import TYPE_CHECKING, cast
 
 from grammatica.builder.json_.base import JSONComposition
 from grammatica.builder.utils import NumberUtil
-from grammatica.grammar.base import Grammar
-from grammatica.grammar.group.and_ import And, is_default_and_grammar
-from grammatica.grammar.group.or_ import Or, is_default_or_grammar
+from grammatica.grammar.char_range import CharRange
+from grammatica.grammar.group.and_ import And, is_and_grammar
+from grammatica.grammar.group.base import is_default_quantifier
+from grammatica.grammar.group.or_ import Or, is_or_grammar
 from grammatica.grammar.string import String
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
 
 if TYPE_CHECKING:
     from typing import Any
+
+    from grammatica.builder.utils import (
+        MultipleDigitsGrammar,
+        MultipleDigitsSubexpressions,
+        NumberPartGrammar,
+        OneDigitGrammar,
+        TwoDigitGrammar,
+    )
+    from grammatica.grammar.base import Grammar
 
 
 class JSONInteger(JSONComposition):
@@ -28,7 +42,7 @@ class JSONInteger(JSONComposition):
         ValueError: Minimum value is greater than maximum value.
     """
 
-    __slots__: tuple[str, ...] = ("minval", "maxval")
+    __slots__: tuple[str, ...] = ("maxval", "minval")
 
     def __init__(
         self,
@@ -45,6 +59,11 @@ class JSONInteger(JSONComposition):
         """Maximum value to match (inclusive), or None if unbounded."""
 
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {
             "minval": self.minval,
             "maxval": self.maxval,
@@ -57,7 +76,8 @@ class JSONInteger(JSONComposition):
             Grammar: Grammar for the composition.
 
         Examples:
-            Create a composition and construct a grammar that matches a JSON integer value ``-5 <= x <= 5``
+            Create a composition and construct a grammar that matches a JSON integer
+                value ``-5 <= x <= 5``
 
             >>> from grammatica.builder.json_ import JSONInteger
             >>> comp = JSONInteger(minval=-5, maxval=5)
@@ -269,6 +289,11 @@ class JSONIntegerLiteral(JSONComposition):
         """Integer value to match."""
 
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {"value": self.value} | super().attrs_dict()
 
     def grammar(self) -> String:
@@ -278,7 +303,8 @@ class JSONIntegerLiteral(JSONComposition):
             Grammar: Grammar for the composition.
 
         Examples:
-            Create a composition and construct a grammar that matches the JSON integer value ``42``
+            Create a composition and construct a grammar that matches the JSON integer
+                value ``42``
 
             >>> from grammatica.builder.json_ import JSONIntegerLiteral
             >>> comp = JSONIntegerLiteral(value=42)

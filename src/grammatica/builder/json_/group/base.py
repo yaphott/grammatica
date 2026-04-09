@@ -1,14 +1,20 @@
-"""
-Base grouped composition and rule builder classes that construct a grammar
-    to match JSON object types.
+"""Base grouped composition and rule builder classes that construct a grammar to match JSON values.
+
+Provides abstractions for components and rule builders that construct grammars.
 """
 
 from __future__ import annotations
 
+import sys
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 from grammatica.builder.json_.base import JSONComposition
+
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
 
 if TYPE_CHECKING:
     from typing import Any
@@ -30,7 +36,7 @@ class GroupJSONComposition(JSONComposition, ABC):
         ValueError: Range lower bound is greater than range upper bound.
     """
 
-    __slots__: tuple[str, ...] = ("quantifier", "item_ws", "key_ws")
+    __slots__: tuple[str, ...] = ("item_ws", "key_ws", "quantifier")
 
     def __init__(
         self,
@@ -39,6 +45,8 @@ class GroupJSONComposition(JSONComposition, ABC):
         item_ws: Grammar | None,
         key_ws: Grammar | None,
     ) -> None:
+        super().__init__()
+
         lower: int
         upper: int | None
         if isinstance(quantifier, int):
@@ -46,9 +54,7 @@ class GroupJSONComposition(JSONComposition, ABC):
         else:  # tuple
             lower, upper = quantifier
         if lower < 0:
-            raise ValueError(
-                f"quantifier lower bound must be non-negative: {quantifier}"
-            )
+            raise ValueError(f"quantifier lower bound must be non-negative: {quantifier}")
         if upper is not None:
             if upper < 0:
                 raise ValueError(
@@ -68,6 +74,11 @@ class GroupJSONComposition(JSONComposition, ABC):
 
     @abstractmethod
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {
             "quantifier": self.quantifier,
             "item_ws": self.item_ws,
@@ -75,7 +86,13 @@ class GroupJSONComposition(JSONComposition, ABC):
         } | super().attrs_dict()
 
     @abstractmethod
-    def grammar(self) -> Grammar: ...
+    def grammar(self) -> Grammar:
+        """Construct a grammar for the composition.
+
+        Returns:
+            Grammar: Grammar for the composition.
+        """
+        raise NotImplementedError(f"grammar not implemented for {type(self).__name__}")
 
     @abstractmethod
     def copy(self) -> GroupJSONComposition:

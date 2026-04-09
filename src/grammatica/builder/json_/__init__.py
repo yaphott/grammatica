@@ -13,18 +13,18 @@ from grammatica.builder.json_.integer import JSONInteger, JSONIntegerLiteral
 from grammatica.builder.json_.null import JSONNullLiteral
 
 __all__ = [
-    "JSONComposition",
-    "JSONRuleBuilder",
+    "JSONArray",
+    "JSONArrayLiteral",
     "JSONBoolean",
     "JSONBooleanLiteral",
-    "JSONNullLiteral",
+    "JSONComposition",
     # "JSONFloat",
     # "JSONFloatLiteral",
     "JSONInteger",
     "JSONIntegerLiteral",
+    "JSONNullLiteral",
+    "JSONObject",
+    "JSONRuleBuilder",
     "JSONString",
     "JSONStringLiteral",
-    "JSONObject",
-    "JSONArray",
-    "JSONArrayLiteral",
 ]

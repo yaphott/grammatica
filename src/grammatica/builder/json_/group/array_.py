@@ -1,36 +1,52 @@
-"""
-Classes and utilities for grouped compositions that construct a grammar to match a JSON array.
-"""
+"""Classes and utilities for grouped compositions that construct a grammar to match a JSON array."""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import copy
+import sys
+from typing import (
+    TYPE_CHECKING,
+    Generic,
+    TypeVar,
+    cast,
+)
 
-from grammatica.builder.base import Composition
 from grammatica.builder.json_.group.base import GroupJSONComposition
+from grammatica.builder.json_.type_aliases import JSONItemLike
 from grammatica.builder.json_.utils import build_json_grammar
 from grammatica.grammar.group.and_ import And
 from grammatica.grammar.string import String
 
+if sys.version_info >= (3, 11):
+    from typing import Self
+else:
+    from typing_extensions import Self
+
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Sequence
     from typing import Any
 
-    from grammatica.builder.json_.type_aliases import JSONValue
     from grammatica.grammar.base import Grammar
 
 
-class JSONArray(GroupJSONComposition):
-    """Composition that constructs a grammar to match a JSON array with values conforming to the provided grammar.
+V = TypeVar("V", bound=JSONItemLike)
+
+
+class JSONArray(GroupJSONComposition, Generic[V]):
+    """Composition that constructs a grammar to match a JSON array.
+
+    Values in the JSON array will conform to the grammar provided.
 
     Note:
-        The value to match is coerced to a JSON composition if it is not already an instance of ``Grammar`` or ``Composition``.
+        The value to match is coerced to a JSON composition if it is not already
+        an instance of ``Grammar`` or ``Composition``.
 
     Args:
-        value (JSONValue | Grammar | Composition): Grammar or value to match for each item in the JSON array.
+        value (JSONItemLike): Grammar or value to match for each item in the JSON array.
         item_ws (Grammar | None): Whitespace grammar between items.
         key_ws (Grammar | None): Whitespace grammar between keys and values.
-        quantifier (int | tuple[int, int | None]): Minimum and maximum number of items in the array.
+        quantifier (int | tuple[int, int | None]): Minimum and maximum number of
+            items in the array.
 
     Raises:
         ValueError: Range lower bound is negative.
@@ -38,14 +54,15 @@ class JSONArray(GroupJSONComposition):
         ValueError: Range lower bound is greater than range upper bound.
 
     See Also:
-        :class:`grammatica.builder.json_.JSONArrayLiteral`: JSON array composition that constructs a grammar to match a JSON array with a fixed length.
+        :class:`grammatica.builder.json_.JSONArrayLiteral`: JSON array composition
+        that constructs a grammar to match a JSON array with a fixed length.
     """
 
-    __slots__: tuple[str, ...] = ("value", "quantifier", "item_ws", "key_ws")
+    __slots__: tuple[str, ...] = ("value",)
 
     def __init__(
         self,
-        value: JSONValue | Grammar | Composition,
+        value: V,
         *,
         item_ws: Grammar | None = None,
         key_ws: Grammar | None = None,
@@ -57,17 +74,22 @@ class JSONArray(GroupJSONComposition):
             key_ws=key_ws,
         )
 
-        self.value: JSONValue | Grammar | Composition = value
+        self.value: V = value
         """Grammar or value to match for each item in the JSON array."""
 
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {"value": self.value} | super().attrs_dict()
 
-    def grammar(self) -> Grammar:
+    def grammar(self) -> String | And[Grammar]:
         """Construct a grammar for the composition.
 
         Returns:
-            Grammar: Grammar for the composition.
+            String | And[Grammar]: Grammar for the composition.
 
         Examples:
             Create a composition and construct a grammar that matches a JSON array
@@ -77,8 +99,20 @@ class JSONArray(GroupJSONComposition):
             >>> from grammatica.grammar import CharRange
             >>> alphanum = CharRange([("0", "9"), ("A", "Z"), ("a", "z")])
             >>> comp = JSONArray(alphanum, quantifier=(2, 5))
-            >>> comp
-            JSONArray(value=CharRange(char_ranges=[('0', '9'), ('A', 'Z'), ('a', 'z')], negate=False), quantifier=(2, 5), item_ws=None, key_ws=None)
+            >>> print(comp.as_string(indent=4))
+            JSONArray(
+                value=CharRange(
+                    char_ranges=[
+                        ('0', '9'),
+                        ('A', 'Z'),
+                        ('a', 'z')
+                    ],
+                    negate=False
+                ),
+                quantifier=(2, 5),
+                item_ws=None,
+                key_ws=None
+            )
             >>> g = comp.grammar()
             >>> print(g.as_string(indent=4))
             And(
@@ -169,15 +203,17 @@ class JSONArray(GroupJSONComposition):
         )
 
 
-class JSONArrayLiteral(GroupJSONComposition):
-    """Composition that constructs a grammar to match a JSON array with each
-        value conforming to the corresponding grammar provided.
+class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
+    """Composition that constructs a grammar to match a JSON array.
+
+    Each value in the JSON array will conform to the corresponding grammar provided.
 
     Note:
-        Each value to match is coerced to JSON composition if it is not already an instance of ``Grammar`` or ``Composition``.
+        Each value to match is coerced to JSON composition if it is not already
+        an instance of ``Grammar`` or ``Composition``.
 
     Args:
-        values (Iterable[JSONValue | Grammar | Composition]): Value to match for each item in the JSON array.
+        values (Sequence[JSONItemLike]): Value to match for each item in the JSON array.
         item_ws (Grammar | None): Whitespace grammar between items.
         key_ws (Grammar | None): Whitespace grammar between keys and values.
 
@@ -187,14 +223,15 @@ class JSONArrayLiteral(GroupJSONComposition):
         ValueError: Range lower bound is greater than range upper bound.
 
     See Also:
-        :class:`grammatica.builder.json_.JSONArray`: JSON array composition that constructs a grammar to match a JSON array with a variable length.
+        :class:`grammatica.builder.json_.JSONArray`: JSON array composition that
+        constructs a grammar to match a JSON array with a variable length.
     """
 
-    __slots__: tuple[str, ...] = ("values", "quantifier", "item_ws", "key_ws")
+    __slots__: tuple[str, ...] = ("values",)
 
     def __init__(
         self,
-        values: Iterable[JSONValue | Grammar | Composition],
+        values: Sequence[V],
         *,
         item_ws: Grammar | None = None,
         key_ws: Grammar | None = None,
@@ -205,20 +242,26 @@ class JSONArrayLiteral(GroupJSONComposition):
             key_ws=key_ws,
         )
 
-        self.values: list[JSONValue | Grammar | Composition] = list(values)
+        self.values: list[V] = list(values)
         """Value to match for each item in the JSON array."""
 
     def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
         return {"values": self.values} | super().attrs_dict()
 
-    def grammar(self) -> Grammar:
+    def grammar(self) -> String | And[Grammar]:
         """Construct a grammar for the composition.
 
         Returns:
-            Grammar: Grammar for the composition.
+            String | And[Grammar]: Grammar for the composition.
 
         Examples:
-            Create a composition and construct a grammar that matches a JSON array containing three string literals
+            Create a composition and construct a grammar that matches a JSON array
+            containing three string literals
 
             >>> from grammatica.builder.json_ import JSONArrayLiteral
             >>> comp = JSONArrayLiteral(["apple", "banana", "cherry"])
