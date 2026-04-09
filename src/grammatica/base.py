@@ -14,7 +14,7 @@ else:
     from typing_extensions import Self, Unpack
 
 if TYPE_CHECKING:
-    from typing import Any, TypeGuard
+    from typing import Any, NoReturn
 
 
 class EqualsCheckQuantifierKwargs(TypedDict, total=False):
@@ -131,6 +131,9 @@ class Component(ABC):
 
     def __eq__(self, other: object) -> bool:
         return self.equals(other)
+
+    def __hash__(self) -> NoReturn:
+        raise TypeError(f"unhashable type: {type(self).__name__!r}")
 
 
 def is_component(value: Any) -> TypeGuard[Component]:
