@@ -443,56 +443,6 @@ class Or(GroupGrammar[G]):
         """
         return super().copy(memo=memo)
 
-    def __or__(
-        self: Self,
-        other: Grammar | Or[G2],
-    ) -> Or[G | Self | Grammar | G2 | Or[G2]]:
-        subexprs: list[G | Self | Grammar | G2 | Or[G2]] = []
-        if is_default_quantifier(self.quantifier):
-            for s in self.subexprs:
-                if s in subexprs:
-                    continue
-                subexprs.append(s)
-        else:
-            subexprs.append(self)
-        if is_or_grammar(other) and is_default_quantifier(other.quantifier):
-            for s in other.subexprs:
-                if s in subexprs:
-                    continue
-                subexprs.append(s)
-        elif other not in subexprs:
-            subexprs.append(other)
-        return Or(subexprs)
-
-    def __and__(
-        self: Self,
-        other: Grammar | And[G2],
-    ) -> And[Self | Grammar | G2 | And[G2]]:
-        from grammatica.grammar.group.and_ import And, is_and_grammar
-
-        subexprs: list[Self | Grammar | G2 | And[G2]] = [self]
-        if is_and_grammar(other) and is_default_quantifier(other.quantifier):
-            s: G2
-            for s in other.subexprs:
-                if s in subexprs:
-                    continue
-                subexprs.append(s)
-        elif other not in subexprs:
-            subexprs.append(other)
-        return And(subexprs)
-
-    def __add__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __iadd__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __sub__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __isub__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
 
 def is_or_grammar(grammar: Any | Or[G]) -> TypeGuard[Or[G]]:  # noqa: D103
     return isinstance(grammar, Or)

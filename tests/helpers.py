@@ -41,24 +41,6 @@ class NoOpGrammar(Grammar):
             memo[self_id] = cls()
         return cast("Self", memo[self_id])
 
-    def __or__(self: Self, other: Grammar | Or[G2]) -> Or[Self | Grammar | G2]:
-        raise NotImplementedError
-
-    def __and__(self: Self, other: Grammar | And[G2]) -> And[Self | Grammar | G2]:
-        raise NotImplementedError
-
-    def __add__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __iadd__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __sub__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __isub__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
 
 class NoOpGrammarAlt(Grammar):
     def __init__(self) -> None:
@@ -79,30 +61,6 @@ class NoOpGrammarAlt(Grammar):
             cls: type[Self] = type(self)
             memo[self_id] = cls()
         return cast("Self", memo[self_id])
-
-    def __or__(
-        self: Self,
-        other: Grammar | Or[G2],
-    ) -> Or[Self | Grammar | G2]:
-        raise NotImplementedError
-
-    def __and__(
-        self: Self,
-        other: Grammar | And[G2],
-    ) -> And[Self | Grammar | G2]:
-        raise NotImplementedError
-
-    def __add__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __iadd__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __sub__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __isub__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
 
 
 class NoOpGroupGrammar(GroupGrammar[G]):
@@ -139,30 +97,6 @@ class NoOpGroupGrammar(GroupGrammar[G]):
             subexprs: list[G] = [subexpr.copy(memo=memo) for subexpr in self.subexprs]
             memo[self_id] = cls(subexprs=subexprs, quantifier=self.quantifier)
         return cast("Self", memo[self_id])
-
-    def __or__(
-        self: Self,
-        other: Grammar | Or[G2],
-    ) -> Or[Self | Grammar | G2]:
-        raise NotImplementedError
-
-    def __and__(
-        self: Self,
-        other: Grammar | And[G2],
-    ) -> And[Self | Grammar | G2]:
-        raise NotImplementedError
-
-    def __add__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __iadd__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __sub__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
-
-    def __isub__(self: Self, other: Grammar) -> Self:
-        raise NotImplementedError
 
 
 def fmt_result(result: Any, indent: int = 2) -> str:
