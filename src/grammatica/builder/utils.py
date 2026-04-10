@@ -1,53 +1,42 @@
-"""
-Utility functions for building grammars.
-"""
+"""Utility functions for building grammars."""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import sys
 
 from grammatica.grammar.char_range import CharRange
-from grammatica.grammar.group.and_ import And, is_default_and_grammar
-from grammatica.grammar.group.or_ import Or, is_default_or_grammar
-from grammatica.grammar.string import String
+from grammatica.grammar.group.and_ import And, is_and_grammar
+from grammatica.grammar.group.base import is_default_quantifier
+from grammatica.grammar.group.or_ import Or, is_or_grammar
+from grammatica.grammar.string import String, is_string_grammar
 
-if TYPE_CHECKING:
-    from grammatica.grammar.base import Grammar
+if sys.version_info >= (3, 12):
+    from typing import TypeAliasType
+else:
+    from typing_extensions import TypeAliasType
+
+
+OneDigitGrammar = TypeAliasType("OneDigitGrammar", CharRange)
+TwoDigitGrammar = TypeAliasType("TwoDigitGrammar", And[CharRange])
+MultipleDigitsSubexpressions = TypeAliasType(
+    "MultipleDigitsSubexpressions",
+    CharRange | And[CharRange],
+)
+MultipleDigitsGrammar = TypeAliasType(
+    "MultipleDigitsGrammar",
+    And[MultipleDigitsSubexpressions],
+)
+NumberPartGrammar = TypeAliasType(
+    "NumberPartGrammar",
+    "String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar]",
+)
 
 
 class NumberUtil:
     """Utility for constructing grammars to match numbers."""
 
     @staticmethod
-    def digits_expr(k: int) -> CharRange | And[CharRange | And[CharRange]]:
-        """Construct a grammar that matches exactly k digits (for k > 0).
-
-        Note:
-            The resulting grammar will not match leading zeros, but it will match "0" when k=1.
-
-        Args:
-            k (int): Number of digits to match.
-
-        Returns:
-            CharRange | And[CharRange | And[CharRange]]: Grammar that matches exactly k digits.
-        """
-        assert k > 0
-        if k == 1:
-            # [0-9]
-            return CharRange([("0", "9")])
-        if k == 2:
-            # 10..99
-            return And([CharRange([("1", "9")]), CharRange([("0", "9")])])
-        # 100..999, 1000..9999, etc.
-        return And(
-            [
-                CharRange([("1", "9")]),
-                And([CharRange([("0", "9")])], quantifier=(k - 1, k - 1)),
-            ],
-        )
-
-    @staticmethod
-    def unbounded_positive_expr() -> And[CharRange | And[CharRange]]:
+    def unbounded_positive_digits() -> And[CharRange | And[CharRange]]:
         """Construct a grammar that matches all positive integers [1, infinity).
 
         Returns:
@@ -57,56 +46,90 @@ class NumberUtil:
             [
                 CharRange([("1", "9")]),
                 And([CharRange([("0", "9")])], quantifier=(0, None)),
-            ],
+            ]
         )
 
-    @classmethod
+    @staticmethod
+    def unbounded_negative_digits() -> And[String | CharRange | And[CharRange]]:
+        """Construct a grammar that matches all negative integers (-infinity, -1].
+
+        Returns:
+            And[String | CharRange | And[CharRange]]: Grammar that matches all negative integers.
+        """
+        return And(
+            [
+                String("-"),
+                CharRange([("1", "9")]),
+                And([CharRange([("0", "9")])], quantifier=(0, None)),
+            ]
+        )
+
+    @staticmethod
     def unbounded_above_expr(
-        cls,
         minval: int,
+        *,
         reverse: bool = False,
-    ) -> Grammar:
+    ) -> Or[
+        String
+        | CharRange
+        | And[NumberPartGrammar]
+        | Or[NumberPartGrammar]
+        | MultipleDigitsGrammar
+    ]:
         """Construct a grammar that matches positive integers [minval, infinity).
 
         Note:
             The resulting grammar will not match leading zeros.
 
         Args:
-            minval (int): Lower bound of the range (must be > 0).
-            reverse (bool, optional): Whether to reverse the order of subexpressions. Defaults to False.
+            minval (int): Lower bound of the range (must be > 1).
+            reverse (bool, optional): Reverse the order of subexpressions. Defaults to False.
 
         Returns:
-            Grammar: Grammar that matches all non-negative integers >= minval.
+            Or[String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar] | MultipleDigitGrammar]:
+                Grammar that matches all non-negative integers >= minval.
         """
-        assert minval > 0
-        if minval == 1:
-            return cls.unbounded_positive_expr()
-        subexprs: list[Grammar] = []
-        # 1. Match numbers from minval to 10^len_min - 1 (same digit length as minval)
-        smin = str(minval)
-        len_min = len(smin)
-        block_hi = (10**len_min) - 1
-        block_subexpr = cls.same_quantifier_expr(smin, str(block_hi))
-        if is_default_or_grammar(block_subexpr):
+        assert minval > 1
+
+        subexprs: list[
+            String
+            | CharRange
+            | And[NumberPartGrammar]
+            | Or[NumberPartGrammar]
+            | MultipleDigitsGrammar
+        ] = []
+
+        # 1. Match numbers from minval to 10^minval_str_n - 1 (same digit length as minval)
+        minval_str = str(minval)
+        minval_str_n = len(minval_str)
+        block_hi = (10**minval_str_n) - 1
+        block_subexpr: String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar] = (
+            NumberUtil.same_quantifier_expr(
+                minval_str,
+                str(block_hi),
+            )
+        )
+        if is_or_grammar(block_subexpr) and is_default_quantifier(block_subexpr.quantifier):
             subexprs.extend(block_subexpr.subexprs)
         else:
             subexprs.append(block_subexpr)
-        # 2. Match all numbers with len_min + 1 or more digits: [10^len_min, infinity)
-        unbounded_subexpr = And(
+
+        # 2. Match all numbers with minval_str_n + 1 or more digits: [10^minval_str_n, infinity)
+        unbounded_subexpr: MultipleDigitsGrammar = And(
             [
                 CharRange([("1", "9")]),
-                And([CharRange([("0", "9")])], quantifier=(len_min, None)),
+                And([CharRange([("0", "9")])], quantifier=(minval_str_n, None)),
             ],
         )
         subexprs.append(unbounded_subexpr)
+
         return Or(subexprs[::-1]) if reverse else Or(subexprs)
 
-    @classmethod
+    @staticmethod
     def same_quantifier_expr(
-        cls,
         lo_str: str,
         hi_str: str,
-    ) -> Grammar:
+    ) -> String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar]:
         """Construct a grammar that matches all integers (no leading zeros) between lo_str and hi_str (inclusive).
 
         Args:
@@ -114,17 +137,18 @@ class NumberUtil:
             hi_str (str): Upper bound (inclusive) as a decimal string.
 
         Returns:
-            Grammar: Grammar that matches all integers between lo_str and hi_str.
+            String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar]: Grammar that matches all integers
+                between lo_str and hi_str.
 
         Raises:
             ValueError: lo_str and hi_str have different lengths.
             ValueError: lo_str is greater than hi_str.
         """
-        len_lo_str = len(lo_str)
-        len_hi_str = len(hi_str)
-        if len_lo_str != len_hi_str:
+        lo_str_n = len(lo_str)
+        hi_str_n = len(hi_str)
+        if lo_str_n != hi_str_n:
             raise ValueError(
-                f"lo_str and hi_str must have the same length: {len_lo_str} != {len_hi_str}"
+                f"lo_str and hi_str must have the same length: {lo_str_n} != {hi_str_n}"
             )
         if lo_str > hi_str:
             raise ValueError(
@@ -136,37 +160,53 @@ class NumberUtil:
             return String(lo_str)
 
         # Single-digit
-        if len_lo_str == 1:
+        if lo_str_n == 1:
             return CharRange([(lo_str, hi_str)])
 
-        subexprs: list[Grammar] = []
-
         # Compare first digits
-        first_lo, first_hi = lo_str[0], hi_str[0]
-        rest_lo, rest_hi = lo_str[1:], hi_str[1:]
-        if first_lo == first_hi:
-            subexprs.append(String(first_lo))
-            rest_subexpr = cls.same_quantifier_expr(rest_lo, rest_hi)
-            if is_default_and_grammar(rest_subexpr):
-                subexprs.extend(rest_subexpr.subexprs)
-            else:
-                subexprs.append(rest_subexpr)
-            return And(subexprs)
+        first_lo_str, first_hi_str = lo_str[0], hi_str[0]
+        rest_lo_str, rest_hi_str = lo_str[1:], hi_str[1:]
+        if first_lo_str == first_hi_str:
+            rest_subexpr: (
+                String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar]
+            ) = NumberUtil.same_quantifier_expr(
+                rest_lo_str,
+                rest_hi_str,
+            )
+            if is_string_grammar(rest_subexpr):
+                return String(first_lo_str + rest_subexpr.value)
+            if is_and_grammar(rest_subexpr) and is_default_quantifier(rest_subexpr.quantifier):
+                return And([String(first_lo_str), *rest_subexpr.subexprs])
+            return And([String(first_lo_str), rest_subexpr])
+
+        or_subexprs: list[
+            String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar]
+        ] = []
 
         # 1. From first_lo + [rest_lo.."9"*length]
-        len_rest_lo = len(rest_lo)
-        rest_lo_subexpr: Grammar = cls.same_quantifier_expr(rest_lo, "9" * len_rest_lo)
-        if is_default_and_grammar(rest_lo_subexpr):
-            subexprs.append(And([String(first_lo)] + rest_lo_subexpr.subexprs))
+        rest_lo_n = len(rest_lo_str)
+        rest_lo_subexpr: (
+            String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar]
+        ) = NumberUtil.same_quantifier_expr(
+            rest_lo_str,
+            "9" * rest_lo_n,
+        )
+        if is_string_grammar(rest_lo_subexpr):
+            rest_lo_subexpr.value = first_lo_str + rest_lo_subexpr.value
+            or_subexprs.append(rest_lo_subexpr)
+        elif is_and_grammar(rest_lo_subexpr) and is_default_quantifier(
+            rest_lo_subexpr.quantifier
+        ):
+            or_subexprs.append(And([String(first_lo_str), *rest_lo_subexpr.subexprs]))
         else:
-            subexprs.append(And([String(first_lo), rest_lo_subexpr]))
+            or_subexprs.append(And([String(first_lo_str), rest_lo_subexpr]))
 
         # 2. Middle digits if there's a gap of >= 2
-        lo_digit = int(first_lo)
-        hi_digit = int(first_hi)
+        lo_digit = int(first_lo_str)
+        hi_digit = int(first_hi_str)
         if hi_digit >= lo_digit + 2:
-            if len_rest_lo == 1:
-                subexprs.append(
+            if rest_lo_n == 1:
+                or_subexprs.append(
                     And(
                         [
                             CharRange([(str(lo_digit + 1), str(hi_digit - 1))]),
@@ -182,34 +222,47 @@ class NumberUtil:
                     digit_subexpr = String(str(lo_digit))
                 else:
                     digit_subexpr = CharRange([(str(lo_digit), str(hi_digit))])
-                subexprs.append(
-                    And(
+                or_subexprs.append(
+                    And[NumberPartGrammar](
                         [
                             digit_subexpr,
                             And(
                                 [CharRange([("0", "9")])],
-                                quantifier=(len_rest_lo, len_rest_lo),
+                                quantifier=(rest_lo_n, rest_lo_n),
                             ),
                         ],
                     )
                 )
 
         # 3. From first_hi + ["0"*length..rest_hi]
-        rest_hi_subexpr = cls.same_quantifier_expr("0" * len_rest_lo, rest_hi)
-        if is_default_and_grammar(rest_hi_subexpr):
-            subexprs.append(And([String(first_hi)] + rest_hi_subexpr.subexprs))
+        rest_hi_subexpr: (
+            String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar]
+        ) = NumberUtil.same_quantifier_expr("0" * rest_lo_n, rest_hi_str)
+        if is_string_grammar(rest_hi_subexpr):
+            or_subexprs.append(String(first_hi_str + rest_hi_subexpr.value))
+        elif is_and_grammar(rest_hi_subexpr) and is_default_quantifier(
+            rest_hi_subexpr.quantifier
+        ):
+            or_subexprs.append(And([String(first_hi_str), *rest_hi_subexpr.subexprs]))
         else:
-            subexprs.append(And([String(first_hi), rest_hi_subexpr]))
+            or_subexprs.append(And([String(first_hi_str), rest_hi_subexpr]))
 
-        return Or(subexprs)
+        return Or(or_subexprs)
 
-    @classmethod
+    @staticmethod
     def nonnegative_range_expr(
-        cls,
         minval: int,
         maxval: int,
+        *,
         reverse: bool = False,
-    ) -> Grammar:
+    ) -> (
+        String
+        | OneDigitGrammar
+        | TwoDigitGrammar
+        | MultipleDigitsGrammar
+        | NumberPartGrammar
+        | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
+    ):
         """Construct a grammar that matches all integers [minval, maxval] with no leading zeros (for 0 <= minval <= maxval).
 
         Notes:
@@ -219,21 +272,24 @@ class NumberUtil:
         Args:
             minval (int): Lower bound of the range (inclusive).
             maxval (int): Upper bound of the range (inclusive).
-            reverse (bool, optional): Whether to reverse the order of subexpressions. Defaults to False.
+            reverse (bool, optional): Reverse the order of subexpressions. Defaults to False.
 
         Returns:
-            Grammar: Expression that matches all integers in the range.
+            String | OneDigitGrammar | TwoDigitGrammar | MultipleDigitGrammar | NumberPartGrammar | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitGrammar | NumberPartGrammar]:
+                Expression that matches all integers in the range.
         """
         assert 0 <= minval <= maxval
 
         if minval == maxval:
             return String(str(minval))
 
-        subexprs: list[Grammar] = []
+        subexprs: list[
+            OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar
+        ] = []
         n = 0
-        smin, smax = str(minval), str(maxval)
-        len_min, len_max = len(smin), len(smax)
-        for length in range(len_min, len_max + 1):
+        minval_str, maxval_str = str(minval), str(maxval)
+        minval_str_n, maxval_str_n = len(minval_str), len(maxval_str)
+        for length in range(minval_str_n, maxval_str_n + 1):
             block_lo = (10 ** (length - 1)) if length > 1 else 0
             block_hi = ((10**length) - 1) if length > 1 else 9
             this_lo = max(block_lo, minval)
@@ -241,12 +297,44 @@ class NumberUtil:
             assert this_lo <= this_hi
             if (this_lo == block_lo) and (this_hi == block_hi):
                 # Covers entire block of length
-                subexprs.append(cls.digits_expr(length))
+                if length == 1:
+                    # [0-9]
+                    one_digit_subexpr: OneDigitGrammar = CharRange([("0", "9")])
+                    subexprs.append(one_digit_subexpr)
+                elif length == 2:
+                    # 10..99
+                    two_digit_subexpr: TwoDigitGrammar = And(
+                        [
+                            CharRange([("1", "9")]),
+                            CharRange([("0", "9")]),
+                        ]
+                    )
+                    subexprs.append(two_digit_subexpr)
+                else:  # >= 3
+                    # 100..999, 1000..9999, etc.
+                    fixed_q = length - 1
+                    multiple_digit_subexpr: MultipleDigitsGrammar = And(
+                        [
+                            CharRange([("1", "9")]),
+                            And(
+                                [
+                                    CharRange([("0", "9")]),
+                                ],
+                                quantifier=(fixed_q, fixed_q),
+                            ),
+                        ],
+                    )
+                    subexprs.append(multiple_digit_subexpr)
                 n += 1
             else:
                 # Covers partial block of length
-                part_subexpr = cls.same_quantifier_expr(str(this_lo), str(this_hi))
-                if is_default_or_grammar(part_subexpr):
+                part_subexpr = NumberUtil.same_quantifier_expr(
+                    str(this_lo),
+                    str(this_hi),
+                )
+                if is_or_grammar(part_subexpr) and is_default_quantifier(
+                    part_subexpr.quantifier
+                ):
                     subexprs.extend(part_subexpr.subexprs)
                     n += len(part_subexpr.subexprs)
                 else:
