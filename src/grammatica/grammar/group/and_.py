@@ -569,15 +569,12 @@ class And(GroupGrammar[G]):
                     group_subexprs[0].subexprs,
                     (0, upper_bound),
                 )
-            elif isinstance(subexprs[0], Or):
+            if isinstance(subexprs[0], Or):
                 return Or.simplify_subexprs(
                     group_subexprs[0].subexprs,
                     (0, upper_bound),
                 )
-            else:
-                raise TypeError(
-                    f"Unexpected grouped grammar type: {type(subexprs[0]).__name__}"
-                )
+            raise TypeError(f"Unexpected grouped grammar type: {type(subexprs[0]).__name__!r}")
 
         if n == 1:
             # Unwrap a single default (1, 1) subexpression
