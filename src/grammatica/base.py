@@ -134,7 +134,3 @@ class Component(ABC):
 
     def __hash__(self) -> NoReturn:
         raise TypeError(f"unhashable type: {type(self).__name__!r}")
-
-
-def is_component(value: Any) -> TypeGuard[Component]:
-    return isinstance(value, Component)
