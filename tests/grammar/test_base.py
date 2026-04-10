@@ -141,7 +141,7 @@ def test_grammar_equals_same_instance() -> None:
 
 # TODO: More direct way to test would be to have a child of Grammar that defines some attrs
 @pytest.mark.parametrize(
-    "grammar, indent, expected",
+    ("grammar", "indent", "expected"),
     [
         (
             NoOpGroupGrammar([String("a")]),

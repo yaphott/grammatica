@@ -9,7 +9,7 @@ from grammatica.constants import (
 
 
 @pytest.mark.parametrize(
-    "char, expected",
+    ("char", "expected"),
     [
         # Digits
         ("0", True),
@@ -67,12 +67,12 @@ from grammatica.constants import (
         ("😀", False),
     ],
 )
-def test_always_safe_chars(char: str, expected: bool) -> None:
+def test_always_safe_chars(char: str, expected: bool) -> None:  # noqa: FBT001
     assert (char in ALWAYS_SAFE_CHARS) == expected
 
 
 @pytest.mark.parametrize(
-    "char, expected",
+    ("char", "expected"),
     [
         ("\n", "\\n"),
         ("\r", "\\r"),
@@ -103,7 +103,7 @@ def test_char_escape_map_no_escape(char: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "char, expected",
+    ("char", "expected"),
     [
         ('"', True),
         ("\\", True),
@@ -115,12 +115,12 @@ def test_char_escape_map_no_escape(char: str) -> None:
         (" ", False),
     ],
 )
-def test_string_literal_escape_chars(char: str, expected: bool) -> None:
+def test_string_literal_escape_chars(char: str, expected: bool) -> None:  # noqa: FBT001
     assert (char in STRING_LITERAL_ESCAPE_CHARS) == expected
 
 
 @pytest.mark.parametrize(
-    "char, expected",
+    ("char", "expected"),
     [
         ("^", True),
         ("-", True),
@@ -132,5 +132,5 @@ def test_string_literal_escape_chars(char: str, expected: bool) -> None:
         (" ", False),
     ],
 )
-def test_range_escape_chars(char: str, expected: bool) -> None:
+def test_range_escape_chars(char: str, expected: bool) -> None:  # noqa: FBT001
     assert (char in RANGE_ESCAPE_CHARS) == expected
