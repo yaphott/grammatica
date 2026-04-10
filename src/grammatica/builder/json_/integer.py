@@ -69,6 +69,459 @@ class JSONInteger(JSONComposition):
             "maxval": self.maxval,
         } | super().attrs_dict()
 
+    @staticmethod
+    def _boundless_expr() -> Or[And[And[String] | CharRange | And[CharRange]] | String]:
+        # Boundless:
+        #   (-infinity, infinity)
+        return Or(
+            [
+                # Non-zero: (-infinity, -1] U [1, infinity)
+                And(
+                    [
+                        And([String("-")], quantifier=(0, 1)),
+                        CharRange([("1", "9")]),
+                        And([CharRange([("0", "9")])], quantifier=(0, None)),
+                    ],
+                ),
+                # Zero: [0, 0]
+                String("0"),
+            ]
+        )
+
+    @staticmethod
+    def _no_lower_bound_expr(
+        maxval: int,
+    ) -> (
+        And[
+            String
+            | Or[
+                String
+                | CharRange
+                | And[NumberPartGrammar]
+                | Or[NumberPartGrammar]
+                | MultipleDigitsGrammar
+            ]
+        ]
+        | And[String | CharRange | And[CharRange]]
+        | Or[And[String | CharRange | And[CharRange]] | String]
+        | Or[
+            And[String | CharRange | And[CharRange]]
+            | String
+            | OneDigitGrammar
+            | TwoDigitGrammar
+            | MultipleDigitsGrammar
+            | NumberPartGrammar
+            | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
+        ]
+    ):
+        if maxval < -1:
+            # No lower bound and upper bound is negative:
+            #   (-infinity, maxval] where maxval < 1
+            abs_hi = abs(maxval)
+            neg_inf_to_neg_two_subexpr: And[
+                String
+                | Or[
+                    String
+                    | CharRange
+                    | And[NumberPartGrammar]
+                    | Or[NumberPartGrammar]
+                    | MultipleDigitsGrammar
+                ]
+            ] = And(
+                [
+                    String("-"),
+                    NumberUtil.unbounded_above_expr(abs_hi, reverse=True),
+                ],
+            )
+            return neg_inf_to_neg_two_subexpr
+
+        if maxval == -1:
+            # No lower bound and upper bound is negative one:
+            #   (-infinity, -1]
+            neg_inf_to_neg_one_subexpr: And[String | CharRange | And[CharRange]] = (
+                NumberUtil.unbounded_negative_digits()
+            )
+            return neg_inf_to_neg_one_subexpr
+
+        if maxval == 0:
+            # No lower bound and upper bound is zero:
+            #   (-infinity, 0]
+            neg_inf_to_zero_subexpr: Or[And[String | CharRange | And[CharRange]] | String] = (
+                Or(
+                    [
+                        NumberUtil.unbounded_negative_digits(),
+                        String("0"),
+                    ],
+                )
+            )
+            return neg_inf_to_zero_subexpr
+
+        # No lower bound and upper bound is positive:
+        #   (-infinity, maxval] where maxval > 0
+        one_to_inf_subexprs: list[
+            And[String | CharRange | And[CharRange]]
+            | String
+            | OneDigitGrammar
+            | TwoDigitGrammar
+            | MultipleDigitsGrammar
+            | NumberPartGrammar
+            | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
+        ] = [
+            NumberUtil.unbounded_negative_digits(),
+        ]
+        nonneg_subexpr: (
+            String
+            | OneDigitGrammar
+            | TwoDigitGrammar
+            | MultipleDigitsGrammar
+            | NumberPartGrammar
+            | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
+        ) = NumberUtil.nonnegative_range_expr(0, maxval)
+        if is_or_grammar(nonneg_subexpr) and is_default_quantifier(nonneg_subexpr.quantifier):
+            one_to_inf_subexprs.extend(nonneg_subexpr.subexprs)
+        else:
+            one_to_inf_subexprs.append(nonneg_subexpr)
+        return Or(one_to_inf_subexprs)
+
+    @staticmethod
+    def _no_upper_bound_expr(
+        minval: int,
+    ) -> (
+        Or[
+            And[
+                String
+                | Or[
+                    String
+                    | CharRange
+                    | And[NumberPartGrammar]
+                    | Or[NumberPartGrammar]
+                    | MultipleDigitsGrammar
+                ]
+            ]
+            | String
+            | And[CharRange | And[CharRange]]
+        ]
+        | Or[String | And[CharRange | And[CharRange]]]
+        | And[CharRange | And[CharRange]]
+        | Or[
+            String
+            | CharRange
+            | And[NumberPartGrammar]
+            | Or[NumberPartGrammar]
+            | MultipleDigitsGrammar
+        ]
+    ):
+        if minval < -1:
+            # Lower bound is negative and no upper bound:
+            #   [minval, infinity) where minval < -1
+            abs_lo = abs(minval)
+            lt_two_to_inf_subexpr: Or[
+                And[
+                    String
+                    | Or[
+                        String
+                        | CharRange
+                        | And[NumberPartGrammar]
+                        | Or[NumberPartGrammar]
+                        | MultipleDigitsGrammar
+                    ]
+                ]
+                | String
+                | And[CharRange | And[CharRange]]
+            ] = Or(
+                [
+                    # Negative: (-infinity, minval] where minval < -1
+                    And(
+                        [
+                            String("-"),
+                            NumberUtil.unbounded_above_expr(abs_lo, reverse=True),
+                        ]
+                    ),
+                    # Zero: [0, 0]
+                    String("0"),
+                    # Positive: [1, infinity)
+                    NumberUtil.unbounded_positive_digits(),
+                ]
+            )
+            return lt_two_to_inf_subexpr
+
+        if minval == -1:
+            # Lower bound is negative one and no upper bound:
+            #   [minval, infinity) where minval < -1
+            neg_one_to_inf_subexpr: Or[String | And[CharRange | And[CharRange]]] = Or(
+                [
+                    # Negative one: [-1, -1]
+                    String("-1"),
+                    # Zero: [0, 0]
+                    String("0"),
+                    # Positive: [1, infinity)
+                    NumberUtil.unbounded_positive_digits(),
+                ]
+            )
+            return neg_one_to_inf_subexpr
+
+        if minval == 0:
+            # Lower bound is zero and no upper bound:
+            #   [0, infinity)
+            zero_to_inf_subexpr: Or[String | And[CharRange | And[CharRange]]] = Or(
+                [
+                    # Zero: [0, 0]
+                    String("0"),
+                    # Positive: [1, infinity)
+                    NumberUtil.unbounded_positive_digits(),
+                ],
+            )
+            return zero_to_inf_subexpr
+
+        if minval == 1:
+            # Lower bound is one and no upper bound:
+            #   [1, infinity)
+            one_to_inf_subexpr: And[CharRange | And[CharRange]] = (
+                NumberUtil.unbounded_positive_digits()
+            )
+            return one_to_inf_subexpr
+
+        # Lower bound is greater than one and no upper bound:
+        #   [minval, infinity) where minval > 1
+        gt_one_to_inf_subexpr: Or[
+            String
+            | CharRange
+            | And[NumberPartGrammar]
+            | Or[NumberPartGrammar]
+            | MultipleDigitsGrammar
+        ] = NumberUtil.unbounded_above_expr(minval)
+        return gt_one_to_inf_subexpr
+
+    @staticmethod
+    def _bounded_expr(
+        minval: int, maxval: int
+    ) -> (
+        Or[And[And[String] | String] | String]
+        | And[
+            String
+            | MultipleDigitsSubexpressions
+            | OneDigitGrammar
+            | TwoDigitGrammar
+            | MultipleDigitsGrammar
+            | NumberPartGrammar
+            | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
+        ]
+        | Or[
+            And[
+                String
+                | MultipleDigitsSubexpressions
+                | OneDigitGrammar
+                | TwoDigitGrammar
+                | MultipleDigitsGrammar
+                | NumberPartGrammar
+                | Or[
+                    OneDigitGrammar
+                    | TwoDigitGrammar
+                    | MultipleDigitsGrammar
+                    | NumberPartGrammar
+                ]
+            ]
+            | String
+            | MultipleDigitsSubexpressions
+            | OneDigitGrammar
+            | TwoDigitGrammar
+            | MultipleDigitsGrammar
+            | NumberPartGrammar
+            | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
+        ]
+        | String
+        | OneDigitGrammar
+        | TwoDigitGrammar
+        | MultipleDigitsGrammar
+        | NumberPartGrammar
+        | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
+    ):
+        if (minval == -1) and (maxval == 1):
+            # Negative one to one
+            #   [-1, 1]
+            neg_one_to_one_subexpr: Or[And[And[String] | String] | String] = Or(
+                [
+                    # [-1, -1] U [1, 1]
+                    And(
+                        [
+                            And([String("-")], quantifier=(0, 1)),
+                            String("1"),
+                        ]
+                    ),
+                    # Zero: [0, 0]
+                    String("0"),
+                ]
+            )
+            return neg_one_to_one_subexpr
+
+        if maxval < 0:
+            # Lower and upper bounds are negative:
+            #   [minval, maxval] where minval < 0 and maxval < 0
+            neg_to_neg_subexprs: list[
+                String
+                | MultipleDigitsSubexpressions
+                | OneDigitGrammar
+                | TwoDigitGrammar
+                | MultipleDigitsGrammar
+                | NumberPartGrammar
+                | Or[
+                    OneDigitGrammar
+                    | TwoDigitGrammar
+                    | MultipleDigitsGrammar
+                    | NumberPartGrammar
+                ]
+            ] = [String("-")]
+            abs_lo = abs(maxval)
+            abs_hi = abs(minval)
+            neg_range_subexpr: (
+                String
+                | OneDigitGrammar
+                | TwoDigitGrammar
+                | MultipleDigitsGrammar
+                | NumberPartGrammar
+                | Or[
+                    OneDigitGrammar
+                    | TwoDigitGrammar
+                    | MultipleDigitsGrammar
+                    | NumberPartGrammar
+                ]
+            ) = NumberUtil.nonnegative_range_expr(
+                abs_lo,
+                abs_hi,
+                reverse=True,
+            )
+            if is_and_grammar(neg_range_subexpr) and is_default_quantifier(
+                neg_range_subexpr.quantifier
+            ):
+                neg_to_neg_subexprs.extend(neg_range_subexpr.subexprs)
+            else:
+                neg_to_neg_subexprs.append(neg_range_subexpr)
+            return And(neg_to_neg_subexprs)
+
+        if minval < 0 <= maxval:
+            # Lower bound is negative and upper bound is non-negative:
+            #   [minval, maxval] where minval < 0 <= maxval
+            neg_to_zero_or_pos_subexprs: list[
+                And[
+                    String
+                    | MultipleDigitsSubexpressions
+                    | OneDigitGrammar
+                    | TwoDigitGrammar
+                    | MultipleDigitsGrammar
+                    | NumberPartGrammar
+                    | Or[
+                        OneDigitGrammar
+                        | TwoDigitGrammar
+                        | MultipleDigitsGrammar
+                        | NumberPartGrammar
+                    ]
+                ]
+                | String
+                | MultipleDigitsSubexpressions
+                | OneDigitGrammar
+                | TwoDigitGrammar
+                | MultipleDigitsGrammar
+                | NumberPartGrammar
+                | Or[
+                    OneDigitGrammar
+                    | TwoDigitGrammar
+                    | MultipleDigitsGrammar
+                    | NumberPartGrammar
+                ]
+            ] = []
+            subexprs_n = 0
+
+            abs_neg_lo = 1
+            abs_neg_hi = abs(minval)
+            if abs_neg_hi >= abs_neg_lo:
+                neg_range_subexpr: (
+                    String
+                    | OneDigitGrammar
+                    | TwoDigitGrammar
+                    | MultipleDigitsGrammar
+                    | NumberPartGrammar
+                    | Or[
+                        OneDigitGrammar
+                        | TwoDigitGrammar
+                        | MultipleDigitsGrammar
+                        | NumberPartGrammar
+                    ]
+                ) = NumberUtil.nonnegative_range_expr(
+                    abs_neg_lo,
+                    abs_neg_hi,
+                    reverse=True,
+                )
+                neg_subexpr: And[
+                    String
+                    | MultipleDigitsSubexpressions
+                    | OneDigitGrammar
+                    | TwoDigitGrammar
+                    | MultipleDigitsGrammar
+                    | NumberPartGrammar
+                    | Or[
+                        OneDigitGrammar
+                        | TwoDigitGrammar
+                        | MultipleDigitsGrammar
+                        | NumberPartGrammar
+                    ]
+                ]
+                if is_and_grammar(neg_range_subexpr) and is_default_quantifier(
+                    neg_range_subexpr.quantifier
+                ):
+                    neg_subexpr = And([String("-"), *neg_range_subexpr.subexprs])
+                else:
+                    neg_subexpr = And([String("-"), neg_range_subexpr])
+                neg_to_zero_or_pos_subexprs.append(neg_subexpr)
+                subexprs_n += 1
+
+            incl_zero = minval <= 0 <= maxval
+            if maxval > 0:
+                nonneg_range_subexpr: (
+                    String
+                    | OneDigitGrammar
+                    | TwoDigitGrammar
+                    | MultipleDigitsGrammar
+                    | NumberPartGrammar
+                    | Or[
+                        OneDigitGrammar
+                        | TwoDigitGrammar
+                        | MultipleDigitsGrammar
+                        | NumberPartGrammar
+                    ]
+                ) = NumberUtil.nonnegative_range_expr(
+                    0 if incl_zero else 1,
+                    maxval,
+                )
+                if is_or_grammar(nonneg_range_subexpr) and is_default_quantifier(
+                    nonneg_range_subexpr.quantifier
+                ):
+                    neg_to_zero_or_pos_subexprs.extend(nonneg_range_subexpr.subexprs)
+                    subexprs_n += len(nonneg_range_subexpr.subexprs)
+                else:
+                    neg_to_zero_or_pos_subexprs.append(nonneg_range_subexpr)
+                    subexprs_n += 1
+            elif incl_zero:
+                neg_to_zero_or_pos_subexprs.append(String("0"))
+                subexprs_n += 1
+
+            return (
+                Or(neg_to_zero_or_pos_subexprs)
+                if subexprs_n > 1
+                else neg_to_zero_or_pos_subexprs[0]
+            )
+
+        # Lower amd upper bounds are non-negative:
+        #   [minval, maxval] where 0 <= minval <= maxval
+        pos_to_pos_subexpr: (
+            String
+            | OneDigitGrammar
+            | TwoDigitGrammar
+            | MultipleDigitsGrammar
+            | NumberPartGrammar
+            | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
+        ) = NumberUtil.nonnegative_range_expr(minval, maxval)
+        return pos_to_pos_subexpr
+
     def grammar(self) -> Grammar:
         """Construct a grammar for the composition.
 
@@ -107,162 +560,14 @@ class JSONInteger(JSONComposition):
                 quantifier=(1, 1)
             )
         """
-        if (self.minval is None) and (self.maxval is None):
-            # Boundless:
-            #   (-infinity, infinity)
-            digits_subexpr = NumberUtil.unbounded_above_expr(1)
-            nonzero_subexpr: And[Grammar]
-            if is_default_and_grammar(digits_subexpr):
-                nonzero_subexpr = And(
-                    [
-                        And([String("-")], quantifier=(0, 1)),
-                    ]
-                    + digits_subexpr.subexprs,
-                )
-            else:
-                nonzero_subexpr = And(
-                    [
-                        And([String("-")], quantifier=(0, 1)),
-                        digits_subexpr,
-                    ]
-                )
-            return Or(
-                [
-                    # Non-zero: (-infinity, -1] U [1, infinity)
-                    nonzero_subexpr,
-                    # Zero: [0, 0]
-                    String("0"),
-                ]
-            )
-        elif self.maxval is None:
-            self.minval = cast(int, self.minval)
-            if self.minval < 0:
-                # Lower bound is negative and no upper bound:
-                #   [minval, infinity) where minval < 0
-                abs_lo = abs(self.minval)
-                return Or(
-                    [
-                        # Negative: (-infinity, minval] where minval < 0
-                        And(
-                            [
-                                String("-"),
-                                NumberUtil.unbounded_above_expr(abs_lo, reverse=True),
-                            ]
-                        ),
-                        # Zero: [0, 0]
-                        String("0"),
-                        # Positive: [1, infinity)
-                        NumberUtil.unbounded_above_expr(1),
-                    ]
-                )
-            if self.minval == 0:
-                # Lower bound is zero and no upper bound:
-                #   [0, infinity)
-                return Or([String("0"), NumberUtil.unbounded_above_expr(1)])
-            if self.minval == 1:
-                # Lower bound is one and no upper bound:
-                #   [1, infinity)
-                return NumberUtil.unbounded_above_expr(1)
-            # Lower bound is greater than one and no upper bound:
-            #   [minval, infinity) where minval > 1
-            return NumberUtil.unbounded_above_expr(self.minval)
-        elif self.minval is None:
-            if self.maxval < 0:
-                # No lower bound and upper bound is negative:
-                #   (-infinity, maxval] where maxval < 0
-                abs_hi = abs(self.maxval)
-                return And(
-                    [
-                        String("-"),
-                        NumberUtil.unbounded_above_expr(abs_hi, reverse=True),
-                    ],
-                )
-                # return NumberUtil.unbounded_below_expr(-abs_hi, reverse=True)
-            if self.maxval == 0:
-                # No lower bound and upper bound is zero:
-                #   (-infinity, 0]
-                neg_digits_subexpr = NumberUtil.unbounded_above_expr(1)
-                neg_subexpr: And[Grammar]
-                if is_default_and_grammar(neg_digits_subexpr):
-                    neg_subexpr = And([String("-")] + neg_digits_subexpr.subexprs)
-                else:
-                    neg_subexpr = And([String("-"), neg_digits_subexpr])
-                return Or([neg_subexpr, String("0")])
-            # No lower bound and upper bound is positive:
-            #   (-infinity, maxval] where maxval > 0
-            subexprs: list[Grammar] = []
-            neg_digits_subexpr = NumberUtil.unbounded_above_expr(1)
-            neg_subexpr: And[Grammar]
-            if is_default_and_grammar(neg_digits_subexpr):
-                neg_subexpr = And([String("-")] + neg_digits_subexpr.subexprs)
-            else:
-                neg_subexpr = And([String("-"), neg_digits_subexpr])
-            subexprs.append(neg_subexpr)
-            nonneg_subexpr = NumberUtil.nonnegative_range_expr(0, self.maxval)
-            if is_default_or_grammar(nonneg_subexpr):
-                subexprs.extend(nonneg_subexpr.subexprs)
-            else:
-                subexprs.append(nonneg_subexpr)
-            return Or(subexprs)
-
-        if self.maxval < 0:
-            # Lower and upper bounds are negative:
-            #   [minval, maxval] where minval < 0 and maxval < 0
-            subexprs: list[Grammar] = [String("-")]
-            abs_lo = abs(self.maxval)
-            abs_hi = abs(self.minval)
-            range_subexpr = NumberUtil.nonnegative_range_expr(
-                abs_lo,
-                abs_hi,
-                reverse=True,
-            )
-            if is_default_and_grammar(range_subexpr):
-                subexprs.extend(range_subexpr.subexprs)
-            else:
-                subexprs.append(range_subexpr)
-            return And(subexprs)
-
-        if self.minval < 0 <= self.maxval:
-            # Lower bound is negative and upper bound is non-negative:
-            #   [minval, maxval] where minval < 0 <= maxval
-            subexprs: list[Grammar] = []
-            subexprs_n = 0
-            abs_neg_lo = 1
-            abs_neg_hi = abs(self.minval)
-            if abs_neg_hi >= abs_neg_lo:
-                range_subexpr = NumberUtil.nonnegative_range_expr(
-                    abs_neg_lo,
-                    abs_neg_hi,
-                    reverse=True,
-                )
-                # NOTE: Never needs to unnest `And` grammars here in the official implementation.
-                neg_subexpr: Grammar
-                if is_default_and_grammar(range_subexpr):
-                    neg_subexpr = And([String("-")] + range_subexpr.subexprs)
-                else:
-                    neg_subexpr = And([String("-"), range_subexpr])
-                subexprs.append(neg_subexpr)
-                subexprs_n += 1
-            incl_zero = self.minval <= 0 <= self.maxval
-            if self.maxval > 0:
-                nonneg_subexpr = NumberUtil.nonnegative_range_expr(
-                    0 if incl_zero else 1,
-                    self.maxval,
-                )
-                if is_default_or_grammar(nonneg_subexpr):
-                    subexprs.extend(nonneg_subexpr.subexprs)
-                    subexprs_n += len(nonneg_subexpr.subexprs)
-                else:
-                    subexprs.append(nonneg_subexpr)
-                    subexprs_n += 1
-            elif incl_zero:
-                subexprs.append(String("0"))
-                subexprs_n += 1
-            return Or(subexprs) if subexprs_n > 1 else subexprs[0]
-
-        # Lower amd upper bounds are non-negative:
-        #   [minval, maxval] where 0 <= minval <= maxval
-        return NumberUtil.nonnegative_range_expr(self.minval, self.maxval)
+        if self.minval is self.maxval is None:
+            return self._boundless_expr()
+        if self.minval is None:
+            self.maxval = cast("int", self.maxval)
+            return self._no_lower_bound_expr(self.maxval)
+        if self.maxval is None:
+            return self._no_upper_bound_expr(self.minval)
+        return self._bounded_expr(self.minval, self.maxval)
 
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
