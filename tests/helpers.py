@@ -48,7 +48,7 @@ class NoOpGrammarAlt(Grammar):
     def __init__(self) -> None:
         pass
 
-    def render(self, **_kwargs: dict[str, Any]) -> str:
+    def render(self, **_kwargs: Any) -> str:
         return ""
 
     def simplify(self) -> Grammar | None:
