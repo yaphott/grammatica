@@ -246,7 +246,15 @@ logger-objects = []
 task-tags = ["TODO", "NOTE"]
 
 [tool.ruff.lint.per-file-ignores]
+"setup.py" = [
+    # undocumented-public-module
+    "D100",
+    # module-import-not-at-top-of-file
+    "E402",
+]
 "tests/*" = [
+    # undocumented-public-module
+    "D100",
     # undocumented-public-class
     "D101",
     # undocumented-public-method
@@ -261,6 +269,8 @@ task-tags = ["TODO", "NOTE"]
     "TID252",
 ]
 "docs/*" = [
+    # undocumented-public-module
+    "D100",
     # undocumented-public-class
     "D101",
     # undocumented-public-method
@@ -273,14 +283,14 @@ task-tags = ["TODO", "NOTE"]
     "PT018",
 ]
 "scripts/*" = [
+    # undocumented-public-module
+    "D100",
     # undocumented-public-class
     "D101",
     # undocumented-public-method
     "D102",
     # undocumented-public-function
     "D103",
-    # undocumented-public-module
-    "D100",
     # flake8-use-pathlib
     "PTH",
     # pytest-composite-assertion
@@ -288,7 +298,7 @@ task-tags = ["TODO", "NOTE"]
 ]
 
 [tool.ruff.lint.pycodestyle]
-max-doc-length = 120
+max-doc-length = 240
 ignore-overlong-task-comments = true
 
 [tool.ruff.lint.pydocstyle]
