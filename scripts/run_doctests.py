@@ -83,8 +83,9 @@ def validate_all(
     Args:
         prefix (str | None): Prefix of object names to validate. If None, validate all objects.
         api_ref_dir (Path): Path to the reference API documentation.
-        raise_on_error (bool, optional): Whether to raise an exception on the first error encountered.
-        verbose (bool, optional): Whether to enable verbose output.
+        raise_on_error (bool): If True, raise an exception on the first error encountered.
+            If False, ignore any errors that are encountered.
+        verbose (bool): If True, enable verbose output. If False, disable verbose output.
 
     Returns:
         dict[str, Any]: Validation results for each module.
