@@ -141,9 +141,24 @@ def test_json_integer_literal_as_string(test_case: dict[str, Any]) -> None:
             "expected": String("0"),
         },
         {
-            "description": "Single positive integer: [1, 1)]",
+            "description": "Single positive integer: [1, 1]",
             "component": JSONInteger(minval=1, maxval=1),
             "expected": String("1"),
+        },
+        {
+            "description": "Negative one to one: [-1, 1]",
+            "component": JSONInteger(minval=-1, maxval=1),
+            "expected": Or(
+                [
+                    And(
+                        [
+                            And([String("-")], quantifier=(0, 1)),
+                            String("1"),
+                        ]
+                    ),
+                    String("0"),
+                ]
+            ),
         },
         {
             "description": "Boundless: (-infinity, infinity)",
@@ -228,6 +243,22 @@ def test_json_integer_literal_as_string(test_case: dict[str, Any]) -> None:
                         ]
                     ),
                 ]
+            ),
+        },
+        {
+            "description": "Unbounded max from negative one: [-1, infinity)",
+            "component": JSONInteger(minval=-1, maxval=None),
+            "expected": Or(
+                [
+                    String(value="-1"),
+                    String(value="0"),
+                    And(
+                        [
+                            CharRange([("1", "9")]),
+                            And([CharRange([("0", "9")])], quantifier=(0, None)),
+                        ],
+                    ),
+                ],
             ),
         },
         {
