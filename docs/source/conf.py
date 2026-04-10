@@ -17,14 +17,14 @@ if TYPE_CHECKING:
     from sphinx.application import Sphinx
 
 
-if sys.version_info >= (3, 12):  # pragma: no cover
+if sys.version_info >= (3, 12):
     from typing import override
-else:  # pragma: no cover
+else:
     from typing_extensions import override
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
 
-import grammatica  # pylint: disable=C0413
+import grammatica
 
 RUNNING_CI: bool = os.environ.get("RUNNING_CI", "0") == "1"
 URL_PATH_PREFIX: str = os.environ.get("URL_PATH_PREFIX", "")
@@ -38,13 +38,16 @@ class CustomHTMLBuilder(StandaloneHTMLBuilder):
 
     @override
     def get_target_uri(self, docname: str, typ: str | None = None) -> str:
+        baseurl: str
         if docname == "index":
-            return self.config["html_baseurl"] + URI_SUFFIX
+            baseurl = self.config["html_baseurl"]
+            return baseurl + URI_SUFFIX
         if docname.endswith("/index"):
             docname = docname.removesuffix("/index")
         if docname:
             docname = quote(docname)
-        return self.config["html_baseurl"] + docname + "/" + URI_SUFFIX
+        baseurl: str = self.config["html_baseurl"]
+        return baseurl + docname + "/" + URI_SUFFIX
 
     @override
     def get_output_path(self, page_name: str, /) -> Path:
@@ -65,7 +68,7 @@ def setup(app: Sphinx) -> dict[str, Any]:
     }
 
 
-def linkcode_resolve(domain, info):
+def linkcode_resolve(domain: str, info: dict[str, str]) -> str | None:
     if domain != "py":
         return None
 
@@ -77,19 +80,20 @@ def linkcode_resolve(domain, info):
     for part in info["fullname"].split("."):
         try:
             obj = getattr(obj, part)
-        except AttributeError:
+        except AttributeError:  # noqa: PERF203
             return None
 
     try:
-        func_path = inspect.getsourcefile(obj)
+        func_path_str = inspect.getsourcefile(obj)
     except TypeError:
         return None
-    if func_path is None:
+    if func_path_str is None:
         return None
-    func_path = Path(func_path).relative_to(Path(grammatica.__file__).parent)
+    func_path = Path(func_path_str).relative_to(Path(grammatica.__file__).parent)
 
     # Strip decorators
-    obj = inspect.unwrap(obj)
+    if callable(obj):
+        obj = inspect.unwrap(obj)
 
     # Ignore re-exports
     module = inspect.getmodule(obj)
@@ -132,7 +136,7 @@ end_year = datetime.now(tz=timezone.utc).year
 
 project = "Grammatica"
 author = "Nicholas Londowski"
-copyright = f"{start_year}-{end_year}, {author}" if end_year > start_year else f"{start_year}, {author}"
+copyright = f"{start_year}-{end_year}, {author}" if end_year > start_year else f"{start_year}, {author}"  # noqa: A001
 version = re.sub(r"(\d+\.\d+)\.\d+(?:(\.dev\d+).*)?", r"\1\2", grammatica.__version__)
 release = grammatica.__version__
 
