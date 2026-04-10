@@ -176,5 +176,5 @@ def value_to_string(value: Any, indent: int | None) -> str:
     elif isinstance(value, Component):
         result = value.as_string(indent=indent)
     else:
-        raise TypeError(f"Unsupported value type: {type(value).__name__}")
+        raise TypeError(f"Unsupported value type: {type(value).__name__!r}")
     return result
