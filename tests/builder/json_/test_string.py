@@ -77,6 +77,19 @@ def test_json_string_literal_attrs_dict() -> None:
     )
 
 
+def test_json_string_literal_as_string() -> None:
+    component = JSONStringLiteral("gandalf😀", ensure_ascii=False)
+    expected = "JSONStringLiteral(value='gandalf😀', ensure_ascii=False)"
+    actual = component.as_string(indent=None)
+    assert actual == expected, "\n".join(
+        (
+            f"Component: {fmt_result(component)!s}",
+            f"Expected: {fmt_result(expected)!s}",
+            f"Actual: {fmt_result(actual)!s}",
+        )
+    )
+
+
 @pytest.mark.parametrize(
     "test_case",
     [
@@ -104,6 +117,36 @@ def test_json_string_literal_as_string(test_case: dict[str, Any]) -> None:
             f"Description: {test_case['description']!r}",
             f"Component: {fmt_result(test_case['component'])!s}",
             f"Expected: {fmt_result(test_case['expected'])!s}",
+            f"Actual: {fmt_result(actual)!s}",
+        )
+    )
+
+
+def test_json_string_attrs_dict() -> None:
+    component = JSONString(quantifier=(1, None))
+    expected = {
+        "quantifier": (1, None),
+        "item_ws": None,
+        "key_ws": None,
+    }
+    actual = component.attrs_dict()
+    assert actual == expected, "\n".join(
+        (
+            f"Component: {fmt_result(component)!s}",
+            f"Expected: {fmt_result(expected)!s}",
+            f"Actual: {fmt_result(actual)!s}",
+        )
+    )
+
+
+def test_json_string_as_string() -> None:
+    component = JSONString(quantifier=(0, None))
+    expected = "JSONString(quantifier=(0, None), item_ws=None, key_ws=None)"
+    actual = component.as_string(indent=None)
+    assert actual == expected, "\n".join(
+        (
+            f"Component: {fmt_result(component)!s}",
+            f"Expected: {fmt_result(expected)!s}",
             f"Actual: {fmt_result(actual)!s}",
         )
     )
