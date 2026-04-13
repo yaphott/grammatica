@@ -26,38 +26,31 @@ if TYPE_CHECKING:
     [
         {
             "description": "Empty",
-            "value": "",
-            "ensure_ascii": False,
+            "component": JSONStringLiteral(""),
             "expected": String('""'),
         },
         {
             "description": "ASCII characters",
-            "value": "gandalf",
-            "ensure_ascii": False,
+            "component": JSONStringLiteral("gandalf"),
             "expected": String('"gandalf"'),
         },
         {
             "description": "Non-ASCII characters with ensure_ascii=True",
-            "value": "gandalf😀",
-            "ensure_ascii": True,
+            "component": JSONStringLiteral("gandalf😀"),
             "expected": String('"gandalf\\ud83d\\ude00"'),
         },
         {
             "description": "Non-ASCII characters with ensure_ascii=False",
-            "value": "gandalf😀",
-            "ensure_ascii": False,
+            "component": JSONStringLiteral("gandalf😀", ensure_ascii=False),
             "expected": String('"gandalf😀"'),
         },
     ],
 )
 def test_json_string_literal_grammar(test_case: dict[str, Any]) -> None:
-    component = JSONStringLiteral(test_case["value"], ensure_ascii=test_case["ensure_ascii"])
-    actual = component.grammar()
+    actual = test_case["component"].grammar()
     assert actual == test_case["expected"], "\n".join(
         (
-            f"Description: {test_case['description']!r}",
-            f"Value: {fmt_result(test_case['value'])!s}",
-            f"Ensure ASCII: {fmt_result(test_case['ensure_ascii'])!s}",
+            f"Component: {fmt_result(test_case['component'])!s}",
             f"Expected: {fmt_result(test_case['expected'])!s}",
             f"Actual: {fmt_result(actual)!s}",
         )

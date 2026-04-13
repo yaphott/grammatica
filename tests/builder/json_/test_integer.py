@@ -67,17 +67,17 @@ def test_json_integer_literal_grammar(test_case: dict[str, Any]) -> None:
     "test_case",
     [
         {
-            "description": "Negative integer literal",
+            "description": "Negative",
             "component": JSONIntegerLiteral(-42),
             "expected": {"value": -42},
         },
         {
-            "description": "Zero literal",
+            "description": "Zero",
             "component": JSONIntegerLiteral(0),
             "expected": {"value": 0},
         },
         {
-            "description": "Positive integer literal",
+            "description": "Positive",
             "component": JSONIntegerLiteral(42),
             "expected": {"value": 42},
         },
@@ -99,17 +99,17 @@ def test_json_integer_literal_attrs_dict(test_case: dict[str, Any]) -> None:
     "test_case",
     [
         {
-            "description": "Negative integer literal",
+            "description": "Negative",
             "component": JSONIntegerLiteral(-42),
             "expected": "JSONIntegerLiteral(value=-42)",
         },
         {
-            "description": "Zero literal",
+            "description": "Zero",
             "component": JSONIntegerLiteral(0),
             "expected": "JSONIntegerLiteral(value=0)",
         },
         {
-            "description": "Positive integer literal",
+            "description": "Positive",
             "component": JSONIntegerLiteral(42),
             "expected": "JSONIntegerLiteral(value=42)",
         },

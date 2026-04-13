@@ -52,7 +52,7 @@ def test_json_null_literal_as_string() -> None:
     assert actual == expected, "\n".join(
         (
             f"Component: {fmt_result(component)!s}",
-            f"Expected: {expected!s}",
-            f"Actual: {actual!s}",
+            f"Expected: {fmt_result(expected)!s}",
+            f"Actual: {fmt_result(actual)!s}",
         )
     )
