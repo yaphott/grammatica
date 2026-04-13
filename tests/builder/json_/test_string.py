@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 from grammatica.builder.json_ import JSONString, JSONStringLiteral
-from grammatica.grammar import String
-from grammatica.grammar.group import Or
+from grammatica.grammar import CharRange, String
+from grammatica.grammar.group import And, Or
 
 try:
     from ...helpers import fmt_result
@@ -95,26 +95,76 @@ def test_json_string_literal_as_string() -> None:
     [
         {
             "description": "Empty",
-            "component": JSONStringLiteral(""),
-            "expected": "JSONStringLiteral(value='', ensure_ascii=True)",
+            "component": JSONString(quantifier=(0, 0)),
+            "expected": String('""'),
         },
         {
-            "description": "ASCII characters",
-            "component": JSONStringLiteral("gandalf"),
-            "expected": "JSONStringLiteral(value='gandalf', ensure_ascii=True)",
-        },
-        {
-            "description": "Non-ASCII characters",
-            "component": JSONStringLiteral("gandalf😀", ensure_ascii=False),
-            "expected": "JSONStringLiteral(value='gandalf😀', ensure_ascii=False)",
+            "description": "Non-empty",
+            "component": JSONString(quantifier=(1, None)),
+            "expected": And(
+                subexprs=[
+                    String(value='"'),
+                    Or(
+                        subexprs=[
+                            CharRange(
+                                char_ranges=[
+                                    ("\x00", "\x1f"),
+                                    ('"', '"'),
+                                    ("\\", "\\"),
+                                    ("\x7f", "\x7f"),
+                                ],
+                                negate=True,
+                            ),
+                            And(
+                                subexprs=[
+                                    String(value="\\"),
+                                    Or(
+                                        subexprs=[
+                                            CharRange(
+                                                char_ranges=[
+                                                    ('"', '"'),
+                                                    ("/", "/"),
+                                                    ("\\", "\\"),
+                                                    ("b", "b"),
+                                                    ("f", "f"),
+                                                    ("n", "n"),
+                                                    ("r", "r"),
+                                                    ("t", "t"),
+                                                ],
+                                                negate=False,
+                                            ),
+                                            And(
+                                                subexprs=[
+                                                    String(value="u"),
+                                                    And(
+                                                        subexprs=[
+                                                            CharRange(char_ranges=[("0", "9"), ("A", "F"), ("a", "f")], negate=False)
+                                                        ],
+                                                        quantifier=(4, 4),
+                                                    ),
+                                                ],
+                                                quantifier=(1, 1),
+                                            ),
+                                        ],
+                                        quantifier=(1, 1),
+                                    ),
+                                ],
+                                quantifier=(1, 1),
+                            ),
+                        ],
+                        quantifier=(1, None),
+                    ),
+                    String(value='"'),
+                ],
+                quantifier=(1, 1),
+            ),
         },
     ],
 )
-def test_json_string_literal_as_string(test_case: dict[str, Any]) -> None:
-    actual = test_case["component"].as_string(indent=None)
+def test_json_string_grammar(test_case: dict[str, Any]) -> None:
+    actual = test_case["component"].grammar()
     assert actual == test_case["expected"], "\n".join(
         (
-            f"Description: {test_case['description']!r}",
             f"Component: {fmt_result(test_case['component'])!s}",
             f"Expected: {fmt_result(test_case['expected'])!s}",
             f"Actual: {fmt_result(actual)!s}",
