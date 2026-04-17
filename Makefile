@@ -19,7 +19,7 @@ test:
 	@echo 'Done'
 
 coverage:
-	@$(MAKE) test PYTEST_ARGS="--cov-config=pyproject.toml --cov=${APP_NAME} --cov-report=xml"
+	@$(MAKE) test PYTEST_ARGS="--cov-config=pyproject.toml --cov=${APP_NAME} --cov-report=xml --cov-config=pyproject.toml"
 	@echo 'Generating coverage report'
 	${PYTHON} -m coverage report -m
 	${PYTHON} -m coverage html

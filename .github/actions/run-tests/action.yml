@@ -16,13 +16,6 @@ runs:
       run: ci/run_tests.sh
       shell: bash -el {0}
 
-    - name: Upload test results
-      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-      with:
-        name: ${{ inputs.suffix != '' && format('test-results-{0}', inputs.suffix) || 'test-results' }}
-        path: test-data.xml
-        overwrite: true
-
     - name: Collect coverage
       run: coverage report -m
       shell: bash -el {0}

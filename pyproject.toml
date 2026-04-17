@@ -360,7 +360,7 @@ sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
 
 [tool.pytest.ini_options]
 minversion = "9.0.1"
-addopts = "--strict-config --strict-markers --capture=no --junitxml=test-data.xml"
+addopts = "--strict-config --strict-markers --capture=no --durations=30"
 empty_parameter_set_mark = "fail_at_collect"
 # Must fail if any test is marked as xfail but passes
 xfail_strict = true
