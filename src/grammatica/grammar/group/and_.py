@@ -9,7 +9,11 @@ from typing import (
     cast,
 )
 
-from grammatica.grammar.base import G, RenderFullKwargs
+from grammatica.grammar.base import (
+    G,
+    G_co,
+    RenderFullKwargs,
+)
 from grammatica.grammar.group.base import (
     GroupGrammar,
     is_default_quantifier,
@@ -37,7 +41,6 @@ if TYPE_CHECKING:
     )
 
     from grammatica.grammar.base import G2, Grammar
-    from grammatica.grammar.group.or_ import Or
 
 
 class _UnusedAndRenderKwargs(RenderFullKwargs, total=False):
@@ -58,7 +61,7 @@ class GroupWeight(NamedTuple):
     repetition_count: int
 
 
-class And(GroupGrammar[G]):
+class And(GroupGrammar[G_co]):
     """Grouped grammar that represents a logical AND operation between grammars.
 
     Args:
@@ -103,7 +106,7 @@ class And(GroupGrammar[G]):
 
     def __init__(
         self,
-        subexprs: Sequence[G],
+        subexprs: Sequence[G_co],
         quantifier: int | tuple[int, int | None] = (1, 1),
     ) -> None:
         super().__init__(

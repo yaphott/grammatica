@@ -28,6 +28,7 @@ if TYPE_CHECKING:
 
 
 G = TypeVar("G", bound="Grammar")
+G_co = TypeVar("G_co", bound="Grammar", covariant=True)
 G2 = TypeVar("G2", bound="Grammar")
 
 

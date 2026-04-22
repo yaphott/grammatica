@@ -5,7 +5,11 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING, cast
 
-from grammatica.grammar.base import G, RenderFullKwargs
+from grammatica.grammar.base import (
+    G,
+    G_co,
+    RenderFullKwargs,
+)
 from grammatica.grammar.group.base import (
     GroupGrammar,
     is_default_quantifier,
@@ -32,14 +36,13 @@ if TYPE_CHECKING:
     )
 
     from grammatica.grammar.base import G2, Grammar
-    from grammatica.grammar.group.and_ import And
 
 
 class _UnusedOrRenderKwargs(RenderFullKwargs, total=False):
     pass
 
 
-class Or(GroupGrammar[G]):
+class Or(GroupGrammar[G_co]):
     """Grouped grammar that represents a logical OR operation between grammars.
 
     Args:
@@ -65,7 +68,7 @@ class Or(GroupGrammar[G]):
 
     def __init__(
         self,
-        subexprs: Sequence[G],
+        subexprs: Sequence[G_co],
         quantifier: int | tuple[int, int | None] = (1, 1),
     ) -> None:
         super().__init__(

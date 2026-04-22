@@ -15,7 +15,7 @@ from typing import (
 )
 
 from grammatica.grammar.base import (
-    G,
+    G_co,
     Grammar,
     RenderFullKwargs,
 )
@@ -39,6 +39,8 @@ if TYPE_CHECKING:
         TypeGuard,
     )
 
+    from grammatica.grammar.base import G
+
 
 class _UnusedGroupGrammarRenderKwargs(RenderFullKwargs, total=False):
     pass
@@ -48,7 +50,7 @@ class _UnusedGroupGrammarEqualsKwargs(TypedDict, total=True):
     pass
 
 
-class GroupGrammar(Grammar, ABC, Generic[G]):
+class GroupGrammar(Grammar, ABC, Generic[G_co]):
     """Base class for grouped grammar expressions.
 
     Args:
@@ -70,12 +72,12 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
     def __init__(
         self,
         *,
-        subexprs: Sequence[G],
+        subexprs: Sequence[G_co],
         quantifier: int | tuple[int, int | None],
     ) -> None:
         super().__init__()
 
-        self.subexprs: list[G] = list(subexprs)
+        self.subexprs: list[G_co] = list(subexprs)
         """Group of grammars."""
 
         lower: int
@@ -264,7 +266,7 @@ class GroupGrammar(Grammar, ABC, Generic[G]):
         self_id = id(self)
         if self_id not in memo:
             cls: type[Self] = type(self)
-            subexprs: list[G] = [subexpr.copy(memo=memo) for subexpr in self.subexprs]
+            subexprs: list[G_co] = [subexpr.copy(memo=memo) for subexpr in self.subexprs]
             memo[self_id] = cls(subexprs=subexprs, quantifier=self.quantifier)
         return cast("Self", memo[self_id])
 
