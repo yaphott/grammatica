@@ -78,7 +78,7 @@ class Component(ABC):
             str: String representation of the component.
 
         Raises:
-            ValueError: Attribute type is not supported.
+            ValueError: If the attribute type is not supported.
         """
         attrs = self.attrs_dict()
         n = len(attrs)

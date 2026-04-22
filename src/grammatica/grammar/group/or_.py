@@ -85,8 +85,8 @@ class Or(GroupGrammar[G_co]):
         """Render the grammar as a regular expression.
 
         Args:
-            wrap (bool, optional): Wrap the expression in parentheses.
-                Defaults to True.
+            wrap (bool, optional): If True, wrap the expression in parentheses.
+                If False, do not wrap the expression in parentheses Defaults to True.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -257,7 +257,7 @@ class Or(GroupGrammar[G_co]):
             All child subexpressions are simplified
 
             >>> from grammatica.grammar import String
-            >>> from grammatica.grammar.group import Or
+            >>> from grammatica.grammar.group import And, Or
             >>> g = Or(
             ...     [
             ...         And([String("a"), String("b")]),
@@ -329,9 +329,9 @@ class Or(GroupGrammar[G_co]):
             >>> g.simplify()
             Or(subexprs=[String(value='frodo'), String(value='sam')], quantifier=(1, 1))
 
-            When an ``Or`` grouped grammar that is optional (``(0, n)``) containing
-            subexpressions that are all optional (``(0, n)``) does not need to
-            then be optional itself
+            An ``Or`` grouped grammar that is optional (``(0, n)``) and has
+            subexpressions that are all optional (``(0, n)``) does not then need
+            to be optional itself
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import And, Or

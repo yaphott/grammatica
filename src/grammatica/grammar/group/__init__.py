@@ -1,3 +1,5 @@
+"""Grammar classes and utility functions for handling grouped grammar expressions."""
+
 from grammatica.grammar.group.and_ import (
     And,
     group_repeating_subexprs,

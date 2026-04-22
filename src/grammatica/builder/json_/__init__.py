@@ -1,3 +1,5 @@
+"""Composition and rule builder classes and utility functions for building grammars that match a JSON value."""
+
 from grammatica.builder.json_.base import JSONComposition, JSONRuleBuilder
 from grammatica.builder.json_.boolean import JSONBoolean, JSONBooleanLiteral
 

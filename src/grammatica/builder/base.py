@@ -1,4 +1,4 @@
-"""Base composition and rule builder classes.
+"""Base composition and rule builder classes for building grammars.
 
 Provides abstractions for building grammars.
 """

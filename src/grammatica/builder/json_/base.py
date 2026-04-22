@@ -1,4 +1,7 @@
-"""Base composition and rule builder classes that build grammars to match JSON values."""
+"""Base composition and rule builder classes for building grammars that match a JSON value.
+
+Provides abstractions for building grammars that match a JSON value.
+"""
 
 from __future__ import annotations
 

@@ -245,6 +245,13 @@ class CharRange(Grammar):
             ValueError: No characters provided.
 
         Examples:
+            Create a character range grammar that matches a digit ``0-9``
+
+            >>> from grammatica.grammar import CharRange
+            >>> digit = CharRange.from_chars("0123456789")
+            >>> digit
+            CharRange(char_ranges=[('0', '9')], negate=False)
+
             Create a character range grammar that matches a lowercase letter ``a-z``
 
             >>> from grammatica.grammar import CharRange
@@ -289,10 +296,23 @@ class CharRange(Grammar):
             ValueError: No ordinals provided.
 
         Examples:
+            Create a character range grammar that matches a digit ``0-9``
+
+            >>> from grammatica.grammar import CharRange
+            >>> ordinals = list(range(ord("0"), ord("9") + 1))
+            >>> ordinals
+            [48, 49, 50, 51, 52, 53, 54, 55, 56, 57]
+            >>> digit = CharRange.from_ords(ordinals)
+            >>> digit
+            CharRange(char_ranges=[('0', '9')], negate=False)
+
             Create a character range grammar that matches a lowercase letter ``a-z``
 
             >>> from grammatica.grammar import CharRange
-            >>> lowercase_ascii = CharRange.from_ords(range(ord("a"), ord("z") + 1))
+            >>> ordinals = list(range(ord("a"), ord("z") + 1))
+            >>> ordinals
+            [97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122]
+            >>> lowercase_ascii = CharRange.from_ords(ordinals)
             >>> lowercase_ascii
             CharRange(char_ranges=[('a', 'z')], negate=False)
         """

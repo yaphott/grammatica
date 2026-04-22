@@ -1,3 +1,5 @@
+"""Constant values."""
+
 __all__ = [
     "CHAR_ENCODE_MAP",
     "PRINTABLE_CHARS",

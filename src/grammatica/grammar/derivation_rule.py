@@ -117,8 +117,10 @@ class DerivationRule(Grammar, Generic[G]):
         """Render the grammar as a regular expression.
 
         Args:
-            full (bool, optional): Render the full variation of the grammar. Defaults to True.
-            wrap (bool, optional): Wrap the expression in parentheses. Defaults to True.
+            full (bool, optional): Render the full variation of the grammar.
+                Defaults to True.
+            wrap (bool, optional): If True, wrap the expression in parentheses.
+                If False, do not wrap the expression in parentheses Defaults to True.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.

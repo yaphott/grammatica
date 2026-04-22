@@ -123,7 +123,8 @@ class And(GroupGrammar[G_co]):
         """Render the grammar as a regular expression.
 
         Args:
-            wrap (bool, optional): Wrap the expression in parentheses. Defaults to True.
+            wrap (bool, optional): If True, wrap the expression in parentheses.
+                If False, do not wrap the expression in parentheses Defaults to True.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -472,9 +473,9 @@ class And(GroupGrammar[G_co]):
                 quantifier=(3, 3)
             )
 
-            When an ``And`` grouped grammar has a ``(0, n)`` (n>=1) quantifier,
+            An ``And`` grouped grammar that has a ``(0, n)`` (n>=1) quantifier
             and has subexpressions that are all grouped grammars with ``(0, m)``
-            (m>=1) quantifiers, the parent can be instead use a ``(1, n)`` quantifier
+            (m>=1) quantifiers can be instead use a ``(1, n)`` quantifier
 
             >>> from grammatica.grammar import String
             >>> from grammatica.grammar.group import And
