@@ -2,16 +2,34 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import sys
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any
+
+if sys.version_info >= (3, 12):
+    from typing import TypeAliasType
+else:
+    from typing_extensions import TypeAliasType
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
-    from typing import Any, TypeGuard
+    from grammatica.base import Component
+
 
 __all__ = [
     "escape_char",
     "value_to_string",
 ]
+
+PyValue = TypeAliasType("PyValue", "PyPrimitive | PyCollection | PyMapping")
+PyPrimitive = TypeAliasType(
+    "PyPrimitive",
+    None | bool | int | float | bytes | bytearray | str,
+)
+PyCollection = TypeAliasType(
+    "PyCollection",
+    tuple[PyValue, ...] | list[PyValue] | set[PyValue] | frozenset[PyValue],
+)
+PyMapping = TypeAliasType("PyMapping", Mapping[PyValue, PyValue])
 
 
 def escape_char(char: str) -> str:
@@ -35,16 +53,6 @@ def escape_char(char: str) -> str:
     return f"\\x{ord(char):02X}"
 
 
-def _is_collection(
-    value: Any,
-) -> TypeGuard[tuple[Any, ...] | list[Any] | set[Any] | frozenset[Any]]:
-    return isinstance(value, (tuple, list, set, frozenset))
-
-
-def _is_mapping(value: Any) -> TypeGuard[Mapping[Any, Any]]:
-    return isinstance(value, dict)
-
-
 def _value_is_simple(value: Any) -> bool:
     """Determine if a value is simple (None, bool, int, float, or str).
 
@@ -56,15 +64,13 @@ def _value_is_simple(value: Any) -> bool:
     """
     if value is None:
         return True
-    if isinstance(value, (int, float)):
-        return True
-    if isinstance(value, str):
+    if isinstance(value, (int, float, str)):
         return True
     return False
 
 
 def _collection_to_string(
-    value: tuple[Any, ...] | list[Any] | set[Any] | frozenset[Any],
+    value: PyCollection,
     indent: int | None,
 ) -> str:
     value_n = len(value)
@@ -72,26 +78,29 @@ def _collection_to_string(
     prefix: str
     suffix: str
     allow_trailing_comma: bool
-    if isinstance(value, tuple):
-        if value_n < 1:
-            return "()"
-        prefix, suffix = "(", ")"
-        allow_trailing_comma = len(value) == 1
-    elif isinstance(value, list):
-        if value_n < 1:
-            return "[]"
-        prefix, suffix = "[", "]"
-        allow_trailing_comma = False
-    elif isinstance(value, set):
-        if value_n < 1:
-            return "set()"
-        prefix, suffix = "{", "}"
-        allow_trailing_comma = False
-    else:  # frozenset
-        if value_n < 1:
-            return "frozenset()"
-        prefix, suffix = "frozenset({", "})"
-        allow_trailing_comma = False
+    match value:
+        case tuple():
+            if value_n < 1:
+                return "()"
+            prefix, suffix = "(", ")"
+            allow_trailing_comma = len(value) == 1
+        case list():
+            if value_n < 1:
+                return "[]"
+            prefix, suffix = "[", "]"
+            allow_trailing_comma = False
+        case set():
+            if value_n < 1:
+                return "set()"
+            prefix, suffix = "{", "}"
+            allow_trailing_comma = False
+        case frozenset():
+            if value_n < 1:
+                return "frozenset()"
+            prefix, suffix = "frozenset({", "})"
+            allow_trailing_comma = False
+        case _:
+            raise TypeError(f"Unsupported value type: {type(value).__name__!r}")
 
     msg = prefix
     if (indent is None) or all(map(_value_is_simple, value)):
@@ -120,7 +129,7 @@ def _collection_to_string(
     return msg
 
 
-def _mapping_to_string(value: Mapping[Any, Any], indent: int | None) -> str:
+def _mapping_to_string(value: PyMapping, indent: int | None) -> str:
     msg = "{"
     for j, k in enumerate(tuple(value)):
         subkey, subvalue = k, value[k]
@@ -145,36 +154,37 @@ def _mapping_to_string(value: Mapping[Any, Any], indent: int | None) -> str:
     return msg
 
 
-def value_to_string(value: Any, indent: int | None) -> str:
+def value_to_string(value: PyValue | Component, indent: int | None) -> str:
     """Create a string representation of a value.
 
     Args:
-        value (Any): Value to represent as a string.
+        value (PyValue | Component): Value to represent as a string.
         indent (int | None): Indentation level, or None for no indentation.
 
     Returns:
         str: String representation of the value.
 
     Raises:
-        ValueError: Value type is unsupported.
+        ValueError: If the value type is unsupported.
     """
     from grammatica.base import Component
 
     result: str
-    if value is None:
-        result = "None"
-    elif isinstance(value, bool):
-        result = "True" if value else "False"
-    elif isinstance(value, (int, float)):
-        result = str(value)
-    elif isinstance(value, str):
-        result = repr(value)
-    elif _is_collection(value):
-        result = _collection_to_string(value, indent=indent)
-    elif _is_mapping(value):
-        result = _mapping_to_string(value, indent=indent)
-    elif isinstance(value, Component):
-        result = value.as_string(indent=indent)
-    else:
-        raise TypeError(f"Unsupported value type: {type(value).__name__!r}")
+    match value:
+        case None:
+            result = "None"
+        case bool():
+            result = "True" if value else "False"
+        case int() | float():
+            result = str(value)
+        case bytes() | bytearray() | str():
+            result = repr(value)
+        case tuple() | list() | set() | frozenset():
+            result = _collection_to_string(value, indent=indent)
+        case Mapping():
+            result = _mapping_to_string(value, indent=indent)
+        case Component():
+            result = value.as_string(indent=indent)
+        case _:
+            raise TypeError(f"Unsupported value type: {type(value).__name__!r}")
     return result

@@ -35,7 +35,10 @@ if TYPE_CHECKING:
         (3.14, None, "3.14"),
         # String
         ("", None, "''"),
-        ("test", None, "'test'"),
+        ("test😀", None, "'test😀'"),
+        # Bytes
+        ("test😀".encode(), None, "b'test\\xf0\\x9f\\x98\\x80'"),
+        (bytearray("test😀".encode()), None, "bytearray(b'test\\xf0\\x9f\\x98\\x80')"),
         # List
         ([], None, "[]"),
         ([], 2, "[]"),
@@ -45,26 +48,10 @@ if TYPE_CHECKING:
         ([1, 2], 2, "[1, 2]"),
         ([1, [2], 3], None, "[1, [2], 3]"),
         ([1, [2], 3], 2, "[\n  1,\n  [2],\n  3\n]"),
-        (
-            [0, [[1]], 2, 3],
-            None,
-            "[0, [[1]], 2, 3]",
-        ),
-        (
-            [0, [[1]], 2, 3],
-            2,
-            "[\n  0,\n  [\n    [1]\n  ],\n  2,\n  3\n]",
-        ),
-        (
-            [None, False, 42, 4.2, "test"],
-            None,
-            "[None, False, 42, 4.2, 'test']",
-        ),
-        (
-            [None, False, 42, 4.2, "test"],
-            2,
-            "[None, False, 42, 4.2, 'test']",
-        ),
+        ([0, [[1]], 2, 3], None, "[0, [[1]], 2, 3]"),
+        ([0, [[1]], 2, 3], 2, "[\n  0,\n  [\n    [1]\n  ],\n  2,\n  3\n]"),
+        ([None, False, 42, 4.2, "test"], None, "[None, False, 42, 4.2, 'test']"),
+        ([None, False, 42, 4.2, "test"], 2, "[None, False, 42, 4.2, 'test']"),
         # Tuple
         ((), None, "()"),
         ((), 2, "()"),
@@ -74,26 +61,10 @@ if TYPE_CHECKING:
         ((1, 2), 2, "(1, 2)"),
         ((1, (2,), 3), None, "(1, (2,), 3)"),
         ((1, (2,), 3), 2, "(\n  1,\n  (2,),\n  3\n)"),
-        (
-            (0, ((1,),), 2, 3),
-            None,
-            "(0, ((1,),), 2, 3)",
-        ),
-        (
-            (0, ((1,),), 2, 3),
-            2,
-            "(\n  0,\n  (\n    (1,),\n  ),\n  2,\n  3\n)",
-        ),
-        (
-            (None, False, 42, 4.2, "test"),
-            None,
-            "(None, False, 42, 4.2, 'test')",
-        ),
-        (
-            (None, False, 42, 4.2, "test"),
-            2,
-            "(None, False, 42, 4.2, 'test')",
-        ),
+        ((0, ((1,),), 2, 3), None, "(0, ((1,),), 2, 3)"),
+        ((0, ((1,),), 2, 3), 2, "(\n  0,\n  (\n    (1,),\n  ),\n  2,\n  3\n)"),
+        ((None, False, 42, 4.2, "test"), None, "(None, False, 42, 4.2, 'test')"),
+        ((None, False, 42, 4.2, "test"), 2, "(None, False, 42, 4.2, 'test')"),
         # Set
         (set[int](), None, "set()"),
         (set[int](), 2, "set()"),
@@ -157,4 +128,4 @@ def test_value_to_string_unsupported_type() -> None:
         pass
 
     with pytest.raises(TypeError, match=r"^Unsupported value type: 'CustomType'$"):
-        value_to_string(CustomType(), indent=None)
+        value_to_string(CustomType(), indent=None)  # pyright: ignore[reportArgumentType]
