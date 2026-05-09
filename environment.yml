@@ -20,10 +20,10 @@ dependencies:
   - pytest-xdist>=3.8.0
 
   # Documentation dependencies
-  - sphinx=8.2.3
-  - pydata-sphinx-theme=0.16.1
-  - sphinx-autodoc-typehints=3.5.2
-  - sphinx-design=0.6.1
+  - sphinx=9.1.0
+  - pydata-sphinx-theme=0.17.1
+  - sphinx-autodoc-typehints=3.10.2
+  - sphinx-design=0.7.0
   - sphinx-copybutton=0.5.2
 
   # Versioning, tagging, and changelogs
