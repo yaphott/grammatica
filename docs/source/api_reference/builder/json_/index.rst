@@ -31,3 +31,4 @@ The following subpackages are public.
    integer_literal
    array_
    array__literal
+   object_
