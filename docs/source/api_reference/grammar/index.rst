@@ -4,27 +4,29 @@
 Grammars
 ========
 
-This page gives an overview of all public grammatica objects, functions and
-methods. All classes and functions exposed in ``grammatica.*`` namespace are public.
+This page gives an overview of all public grammatica grammar objects, functions
+and methods. All classes and functions exposed in ``grammatica.grammar.*`` namespace
+are public.
 
 The following subpackages are public.
 
-- ``grammatica.builder.json_``: Classes and utilities for creating and manipulating grammars.
-- ``grammatica.builder``: Classes and utilities for building grammars.
-- ``grammatica.utils``: Utility functions used throughout the library.
-
-..
-    - ``grammatica.errors``: Custom exception and warnings classes that are raised by grammatica.
+- ``grammatica.grammar.char_range``: Classes and utilities for character range expressions.
+- ``grammatica.grammar.derivation_rule``: Classes and utilities for derivation rules.
+- ``grammatica.grammar.string``: Classes and utilities for string literal expressions.
+- ``grammatica.grammar.group``: Classes and utilities for grouped grammar expressions.
+- ``grammatica.grammar.group.and_``: Classes and utilities for logical AND operations.
+- ``grammatica.grammar.group.or_``: Classes and utilities for logical OR operations.
 
 .. warning::
 
-   The ``grammatica.base``, ``grammatica.grammar.base`` top-level modules are PRIVATE. Stable functionality in such modules is not guaranteed.
+   The ``grammatica.grammar.base`` and  ``grammatica.grammar.group.base`` top-level
+   modules are PRIVATE. Stable functionality in such modules is not guaranteed.
 
 .. toctree::
    :maxdepth: 3
 
-   string
    char_range
+   derivation_rule
+   string
    group/and_
    group/or_
-   derivation_rule

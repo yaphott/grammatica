@@ -18,6 +18,7 @@ Attributes
 .. autosummary::
    :toctree: ../../api/
 
+   JSONStringLiteral.ensure_ascii
    JSONStringLiteral.value
 
 Grammar

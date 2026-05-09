@@ -18,10 +18,15 @@ The following subpackages are public.
 
 .. warning::
 
-   The ``grammatica.base``, ``grammatica.grammar.base`` top-level modules are PRIVATE. Stable functionality in such modules is not guaranteed.
+   The ``grammatica.base`` top-level module is PRIVATE. Stable functionality in
+   such modules is not guaranteed.
+
+.. toctree::
+   :maxdepth: 2
+
+   grammar/index
 
 .. toctree::
    :maxdepth: 3
 
-   grammar/index
-   builder/json_/index
+   builder/index

@@ -1,23 +1,27 @@
 .. _api.builder.json_:
 
-===============
-JSON components
-===============
+=================
+JSON compositions
+=================
 
-This page gives an overview of all public grammatica objects, functions and
-methods. All classes and functions exposed in ``grammatica.*`` namespace are public.
+This page gives an overview of all public grammatica JSON component objects,
+functions and methods. All classes and functions exposed in the ``grammatica.builder.json_.*``
+and ``grammatica.builder.json_.group.*`` namespaces are public.
 
 The following subpackages are public.
 
-- ``grammatica.builder.json_``: Classes and utilities for creating and manipulating grammars.
-- ``grammatica.builder.json_.utils``: Utility functions used for building JSON grammar components.
-
-..
-    - ``grammatica.errors``: Custom exception and warnings classes that are raised by grammatica.
+- ``grammatica.builder.null``: Classes and utilities for compositions that construct a grammar to match a JSON null primitive.
+- ``grammatica.builder.boolean``: Classes and utilities for compositions that construct a grammar to match a JSON boolean primitive.
+- ``grammatica.builder.integer``: Classes and utilities for compositions that construct a grammar to match a JSON integer primitive.
+- ``grammatica.builder.group``: Grouped composition classes and utilities to construct a grammar to match a JSON value.
+- ``grammatica.builder.group.string``: Classes and utilities for compositions that construct a grammar to match a JSON string primitive.
+- ``grammatica.builder.group.object_.``: Classes and utilities for grouped compositions that construct a grammar to match a JSON object.
+- ``grammatica.builder.group.array_``: Classes and utilities for grouped compositions that construct a grammar to match a JSON array.
 
 .. warning::
 
-   The ``grammatica.base``, ``grammatica.grammar.base`` top-level modules are PRIVATE. Stable functionality in such modules is not guaranteed.
+   The ``grammatica.builder.json_.base`` and ``grammatica.builder.json_.group.base``
+   top-level modules are PRIVATE. Stable functionality in such modules is not guaranteed.
 
 .. toctree::
    :maxdepth: 3
