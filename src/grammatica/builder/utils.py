@@ -141,8 +141,8 @@ class NumberUtil:
                 between lo_str and hi_str.
 
         Raises:
-            ValueError: lo_str and hi_str have different lengths.
-            ValueError: lo_str is greater than hi_str.
+            ValueError: If lo_str and hi_str have different lengths.
+            ValueError: If lo_str is greater than hi_str.
         """
         lo_str_n = len(lo_str)
         hi_str_n = len(hi_str)

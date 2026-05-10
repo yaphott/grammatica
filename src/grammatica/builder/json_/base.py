@@ -106,7 +106,7 @@ def item_ws_grammar(
         Grammar: Whitespace grammar for separating JSON items.
 
     Raises:
-        ValueError: Indent is non-positive.
+        ValueError: If indent is non-positive.
     """
     # indents_list = sorted(set(indents))
     # if len(indents_list) < 1:

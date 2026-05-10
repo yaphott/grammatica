@@ -70,9 +70,9 @@ class And(GroupGrammar[G_co]):
             the expression must match. Defaults to (1, 1).
 
     Raises:
-        ValueError: Range lower bound is negative.
-        ValueError: Range upper bound is not positive or None (infinity).
-        ValueError: Range lower bound is greater than range upper bound.
+        ValueError: If the quantifier lower bound is negative.
+        ValueError: If the quantifier upper bound is not positive or None (infinity).
+        ValueError: If the quantifier lower bound is greater than quantifier upper bound.
 
     Examples:
         >>> from grammatica.grammar import String

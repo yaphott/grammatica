@@ -214,9 +214,9 @@ class JSONStringLiteral(JSONComposition):
             If False, they must match their literal representation. Defaults to True.
 
     Raises:
-        ValueError: Range lower bound is negative.
-        ValueError: Range upper bound is not positive or None (infinity).
-        ValueError: Range lower bound is greater than range upper bound.
+        ValueError: If the quantifier lower bound is negative.
+        ValueError: If the quantifier upper bound is not positive or None (infinity).
+        ValueError: If the quantifier lower bound is greater than quantifier upper bound.
 
     See Also:
         :class:`grammatica.builder.json_.JSONString`: JSON string composition with flexible content.

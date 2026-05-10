@@ -216,7 +216,7 @@ class DerivationRule(Grammar, Generic[G]):
             str: String representation of the grammar.
 
         Raises:
-            ValueError: Attribute type is not supported.
+            ValueError: If the attribute type is not supported.
         """
         attrs = self.attrs_dict()
         n = len(attrs)

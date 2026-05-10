@@ -39,7 +39,7 @@ class JSONInteger(JSONComposition):
         maxval (int | None): Maximum value to match (inclusive), or None if unbounded.
 
     Raises:
-        ValueError: Minimum value is greater than maximum value.
+        ValueError: If the minimum value is greater than maximum value.
     """
 
     __slots__: tuple[str, ...] = ("maxval", "minval")

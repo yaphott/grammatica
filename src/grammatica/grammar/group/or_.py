@@ -53,7 +53,7 @@ class Or(GroupGrammar[G_co]):
     Raises:
         ValueError: Range lower bound is negative.
         ValueError: Range upper bound is not positive or None (infinity).
-        ValueError: Range lower bound is greater than range upper bound.
+        ValueError: Range lower bound is greater than quantifier upper bound.
 
     Examples:
         >>> from grammatica.grammar import String

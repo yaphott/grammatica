@@ -59,9 +59,9 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
             the expression must match.
 
     Raises:
-        ValueError: Range lower bound is negative.
-        ValueError: Range upper bound is not positive or None (infinity).
-        ValueError: Range lower bound is greater than range upper bound.
+        ValueError: If the quantifier lower bound is negative.
+        ValueError: If the quantifier upper bound is not positive or None (infinity).
+        ValueError: If the quantifier lower bound is greater than quantifier upper bound.
     """
 
     __slots__: tuple[str, ...] = ("quantifier", "separator", "subexprs")

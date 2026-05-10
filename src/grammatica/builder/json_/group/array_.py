@@ -49,9 +49,9 @@ class JSONArray(GroupJSONComposition, Generic[V]):
             items in the array.
 
     Raises:
-        ValueError: Range lower bound is negative.
-        ValueError: Range upper bound is not positive or None (infinity).
-        ValueError: Range lower bound is greater than range upper bound.
+        ValueError: If the quantifier lower bound is negative.
+        ValueError: If the quantifier upper bound is not positive or None (infinity).
+        ValueError: If the quantifier lower bound is greater than quantifier upper bound.
 
     See Also:
         :class:`grammatica.builder.json_.JSONArrayLiteral`: JSON array composition
@@ -228,9 +228,9 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
         key_ws (Grammar | None): Whitespace grammar between keys and values.
 
     Raises:
-        ValueError: Range lower bound is negative.
-        ValueError: Range upper bound is not positive or None (infinity).
-        ValueError: Range lower bound is greater than range upper bound.
+        ValueError: If the quantifier lower bound is negative.
+        ValueError: If the quantifier upper bound is not positive or None (infinity).
+        ValueError: If the quantifier lower bound is greater than quantifier upper bound.
 
     See Also:
         :class:`grammatica.builder.json_.JSONArray`: JSON array composition that

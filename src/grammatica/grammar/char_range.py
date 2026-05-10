@@ -54,9 +54,9 @@ class CharRange(Grammar):
         negate (bool, optional): Negate the character range. Defaults to False.
 
     Raises:
-        ValueError: Empty character range provided.
-        ValueError: Start or end of a character range is not a single character.
-        ValueError: End character is less than start character in a character range.
+        ValueError: If an empty character range provided.
+        ValueError: If the start or end of a character range is not a single character.
+        ValueError: If the end character is less than start character in a character range.
 
     Examples:
         Create a character range grammar that matches a lowercase letter ``a-z``
@@ -242,7 +242,7 @@ class CharRange(Grammar):
             CharRange: Instance created from the provided characters.
 
         Raises:
-            ValueError: No characters provided.
+            ValueError: If no characters are provided.
 
         Examples:
             Create a character range grammar that matches a digit ``0-9``
@@ -274,7 +274,7 @@ class CharRange(Grammar):
             tuple[str, str]: Character range corresponding to the provided ordinal range.
 
         Raises:
-            ValueError: Invalid ordinal(s) in ordinal range.
+            ValueError: If invalid ordinal(s) are in the ordinal range.
         """
         return chr(ord_range[0]), chr(ord_range[1])
 
@@ -293,7 +293,7 @@ class CharRange(Grammar):
             CharRange: Instance created from the provided ordinals.
 
         Raises:
-            ValueError: No ordinals provided.
+            ValueError: If no ordinals are provided.
 
         Examples:
             Create a character range grammar that matches a digit ``0-9``
@@ -333,7 +333,7 @@ class CharRange(Grammar):
                 For example, (97, 122) includes all lowercase letters from 'a' to 'z'.
 
         Raises:
-            ValueError: No ordinals provided.
+            ValueError: If no ordinals are provided.
         """
         sorted_ords = sorted(set(ords))
         start = sorted_ords[0]
