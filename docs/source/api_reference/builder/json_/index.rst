@@ -10,13 +10,14 @@ and ``grammatica.builder.json_.group.*`` namespaces are public.
 
 The following subpackages are public.
 
-- ``grammatica.builder.null``: Classes and utilities for compositions that construct a grammar to match a JSON null primitive.
-- ``grammatica.builder.boolean``: Classes and utilities for compositions that construct a grammar to match a JSON boolean primitive.
-- ``grammatica.builder.integer``: Classes and utilities for compositions that construct a grammar to match a JSON integer primitive.
-- ``grammatica.builder.group``: Grouped composition classes and utilities to construct a grammar to match a JSON value.
-- ``grammatica.builder.group.string``: Classes and utilities for compositions that construct a grammar to match a JSON string primitive.
-- ``grammatica.builder.group.object_.``: Classes and utilities for grouped compositions that construct a grammar to match a JSON object.
-- ``grammatica.builder.group.array_``: Classes and utilities for grouped compositions that construct a grammar to match a JSON array.
+- ``grammatica.builder.json_.null``: Classes and utilities for compositions that construct a grammar to match a JSON null primitive.
+- ``grammatica.builder.json_.boolean``: Classes and utilities for compositions that construct a grammar to match a JSON boolean primitive.
+- ``grammatica.builder.json_.integer``: Classes and utilities for compositions that construct a grammar to match a JSON integer primitive.
+- ``grammatica.builder.json_.float_``: Classes and utilities for compositions that construct a grammar to match a JSON float primitive.
+- ``grammatica.builder.json_.group``: Grouped composition classes and utilities to construct a grammar to match a JSON value.
+- ``grammatica.builder.json_.group.string``: Classes and utilities for compositions that construct a grammar to match a JSON string primitive.
+- ``grammatica.builder.json_.group.object_.``: Classes and utilities for grouped compositions that construct a grammar to match a JSON object.
+- ``grammatica.builder.json_.group.array_``: Classes and utilities for grouped compositions that construct a grammar to match a JSON array.
 
 .. warning::
 
@@ -33,6 +34,7 @@ The following subpackages are public.
    string_literal
    integer
    integer_literal
+   float__literal
    array_
    array__literal
    object_
