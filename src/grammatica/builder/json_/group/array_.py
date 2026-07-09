@@ -43,10 +43,13 @@ class JSONArray(GroupJSONComposition, Generic[V]):
 
     Args:
         value (JSONItemLike): Grammar or value to match for each item in the JSON array.
-        item_ws (Grammar | None): Whitespace grammar between items.
-        key_ws (Grammar | None): Whitespace grammar between keys and values.
         quantifier (int | tuple[int, int | None]): Minimum and maximum number of
             items in the array.
+        item_ws (Grammar | None): Whitespace grammar between items. Defaults to None.
+        key_ws (Grammar | None): Whitespace grammar between keys and values. Defaults to None.
+        multiline_item_ws (bool, optional): If True, include leading and trailing item whitespace
+            grammars. If False, exclude leading and trailing item whitespace grammars.
+            Defaults to False.
 
     Raises:
         ValueError: If the quantifier lower bound is negative.
@@ -64,14 +67,16 @@ class JSONArray(GroupJSONComposition, Generic[V]):
         self,
         value: V,
         *,
+        quantifier: int | tuple[int, int | None] = (0, None),
         item_ws: Grammar | None = None,
         key_ws: Grammar | None = None,
-        quantifier: int | tuple[int, int | None] = (0, None),
+        multiline_item_ws: bool = False,
     ) -> None:
         super().__init__(
             quantifier=quantifier,
             item_ws=item_ws,
             key_ws=key_ws,
+            multiline_item_ws=multiline_item_ws,
         )
 
         self.value: V = value
@@ -163,7 +168,7 @@ class JSONArray(GroupJSONComposition, Generic[V]):
         grammars: list[Grammar] = []
 
         initial_subexprs: list[Grammar] = []
-        if self.item_ws is not None:
+        if self.multiline_item_ws and (self.item_ws is not None):
             initial_subexprs.append(self.item_ws)
         initial_subexprs.append(value_grammar)
         initial_grammar = And(initial_subexprs)
@@ -181,7 +186,7 @@ class JSONArray(GroupJSONComposition, Generic[V]):
             )
             repeat_grammar = And(repeat_subexprs, quantifier=repeat_quantifier)
             grammars.append(repeat_grammar)
-        if self.item_ws is not None:
+        if self.multiline_item_ws and (self.item_ws is not None):
             grammars.append(self.item_ws)
 
         if self.quantifier[0] == 0:
@@ -206,9 +211,10 @@ class JSONArray(GroupJSONComposition, Generic[V]):
             value: V = copy.deepcopy(self.value)
             memo[self_id] = cls(
                 value=value,
+                quantifier=self.quantifier,
                 item_ws=self.item_ws.copy() if self.item_ws is not None else None,
                 key_ws=self.key_ws.copy() if self.key_ws is not None else None,
-                quantifier=self.quantifier,
+                multiline_item_ws=self.multiline_item_ws,
             )
         return cast("Self", memo[self_id])
 
@@ -224,8 +230,11 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
 
     Args:
         values (Sequence[JSONItemLike]): Value to match for each item in the JSON array.
-        item_ws (Grammar | None): Whitespace grammar between items.
-        key_ws (Grammar | None): Whitespace grammar between keys and values.
+        item_ws (Grammar | None): Whitespace grammar between items. Defaults to None.
+        key_ws (Grammar | None): Whitespace grammar between keys and values. Defaults to None.
+        multiline_item_ws (bool, optional): If True, include leading and trailing item whitespace
+            grammars. If False, exclude leading and trailing item whitespace grammars.
+            Defaults to False.
 
     Raises:
         ValueError: If the quantifier lower bound is negative.
@@ -245,11 +254,13 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
         *,
         item_ws: Grammar | None = None,
         key_ws: Grammar | None = None,
+        multiline_item_ws: bool = True,
     ) -> None:
         super().__init__(
             quantifier=(1, 1),
             item_ws=item_ws,
             key_ws=key_ws,
+            multiline_item_ws=multiline_item_ws,
         )
 
         self.values: list[V] = list(values)
@@ -331,5 +342,6 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
                 values=values,
                 item_ws=self.item_ws.copy() if self.item_ws is not None else None,
                 key_ws=self.key_ws.copy() if self.key_ws is not None else None,
+                multiline_item_ws=self.multiline_item_ws,
             )
         return cast("Self", memo[self_id])

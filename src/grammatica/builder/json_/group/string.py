@@ -84,6 +84,7 @@ class JSONString(GroupJSONComposition):
             quantifier=quantifier,
             item_ws=None,
             key_ws=None,
+            multiline_item_ws=False,
         )
 
     def attrs_dict(self) -> dict[str, Any]:

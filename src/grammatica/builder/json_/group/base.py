@@ -1,6 +1,6 @@
-"""Base grouped composition and rule builder classes that construct a grammar to match JSON values.
+"""Base grouped composition and rule builder classes that build grammars to match JSON values.
 
-Provides abstractions for components and rule builders that construct grammars.
+Provides abstractions for building grammars to match JSON values.
 """
 
 from __future__ import annotations
@@ -29,6 +29,8 @@ class GroupJSONComposition(JSONComposition, ABC):
         quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions the grammar must match.
         item_ws (Grammar | None): Whitespace grammar between items.
         key_ws (Grammar | None): Whitespace grammar between keys and values.
+        multiline_item_ws (bool): If True, include leading and trailing item whitespace
+            grammars. If False, exclude leading and trailing item whitespace grammars.
 
     Raises:
         ValueError: If the quantifier lower bound is negative.
@@ -36,7 +38,7 @@ class GroupJSONComposition(JSONComposition, ABC):
         ValueError: If the quantifier lower bound is greater than quantifier upper bound.
     """
 
-    __slots__: tuple[str, ...] = ("item_ws", "key_ws", "quantifier")
+    __slots__: tuple[str, ...] = ("item_ws", "key_ws", "multiline_item_ws", "quantifier")
 
     def __init__(
         self,
@@ -44,6 +46,7 @@ class GroupJSONComposition(JSONComposition, ABC):
         quantifier: int | tuple[int, int | None],
         item_ws: Grammar | None,
         key_ws: Grammar | None,
+        multiline_item_ws: bool,
     ) -> None:
         super().__init__()
 
@@ -71,6 +74,9 @@ class GroupJSONComposition(JSONComposition, ABC):
         """Whitespace grammar between items."""
         self.key_ws: Grammar | None = key_ws
         """Whitespace grammar between keys and values."""
+        self.multiline_item_ws: bool = multiline_item_ws
+        """If True, include leading and trailing item whitespace grammars. If False,
+        exclude leading and trailing item whitespace grammars."""
 
     @abstractmethod
     def attrs_dict(self) -> dict[str, Any]:
@@ -82,6 +88,7 @@ class GroupJSONComposition(JSONComposition, ABC):
         return {
             "quantifier": self.quantifier,
             "item_ws": self.item_ws,
+            "multiline_item_ws": self.multiline_item_ws,
             "key_ws": self.key_ws,
         } | super().attrs_dict()
 

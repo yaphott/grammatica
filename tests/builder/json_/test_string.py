@@ -166,30 +166,20 @@ def test_json_string_grammar(test_case: dict[str, Any]) -> None:
 
 
 def test_json_string_attrs_dict() -> None:
-    component = JSONString(quantifier=(1, None))
+    comp = JSONString(quantifier=(1, None))
     expected = {
         "quantifier": (1, None),
         "item_ws": None,
+        "multiline_item_ws": False,
         "key_ws": None,
     }
-    actual = component.attrs_dict()
-    assert actual == expected, "\n".join(
-        (
-            f"Component: {fmt_result(component)!s}",
-            f"Expected: {fmt_result(expected)!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+    actual = comp.attrs_dict()
+    assert actual == expected
+    assert (actual["item_ws"] is expected["item_ws"]) and (actual["key_ws"] is expected["key_ws"])
 
 
 def test_json_string_as_string() -> None:
-    component = JSONString(quantifier=(0, None))
-    expected = "JSONString(quantifier=(0, None), item_ws=None, key_ws=None)"
-    actual = component.as_string(indent=None)
-    assert actual == expected, "\n".join(
-        (
-            f"Component: {fmt_result(component)!s}",
-            f"Expected: {fmt_result(expected)!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+    comp = JSONString(quantifier=(0, None))
+    expected = "JSONString(quantifier=(0, None), item_ws=None, multiline_item_ws=False, key_ws=None)"
+    actual = comp.as_string(indent=None)
+    assert actual == expected

@@ -42,8 +42,11 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
     Args:
         value (list[tuple[JSONItemLike, JSONItemLike]]): Key-value pairs to match
             in the JSON object.
-        item_ws (Grammar | None): Whitespace grammar between items.
-        key_ws (Grammar | None): Whitespace grammar between keys and values.
+        item_ws (Grammar | None): Whitespace grammar between items. Defaults to None.
+        key_ws (Grammar | None): Whitespace grammar between keys and values. Defaults to None.
+        multiline_item_ws (bool, optional): If True, include leading and trailing item whitespace
+            grammars. If False, exclude leading and trailing item whitespace grammars.
+            Defaults to False.
 
     Raises:
         ValueError: If the quantifier lower bound is negative.
@@ -59,11 +62,13 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
         *,
         item_ws: Grammar | None = None,
         key_ws: Grammar | None = None,
+        multiline_item_ws: bool = False,
     ) -> None:
         super().__init__(
             quantifier=(1, 1),
             item_ws=item_ws,
             key_ws=key_ws,
+            multiline_item_ws=multiline_item_ws,
         )
 
         self.value: list[tuple[K, V]] = value
@@ -118,19 +123,18 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
                 quantifier=(1, 1)
             )
         """
-        if self.quantifier[1] == 0:
+        if len(self.value) < 1:
             return String("{}")
-
-        if self.quantifier[1] == 0:
-            return String("{}")
-
         grammars: list[Grammar] = []
         grammars.append(String("{"))
         for i, (key, value) in enumerate(self.value):
-            if i > 0:
+            if i < 1:
+                if self.multiline_item_ws and (self.item_ws is not None):
+                    grammars.append(self.item_ws)
+            else:
                 grammars.append(String(","))
-            if self.item_ws is not None:
-                grammars.append(self.item_ws)
+                if self.item_ws is not None:
+                    grammars.append(self.item_ws)
             key_grammar = build_json_grammar(
                 key,
                 item_ws=self.item_ws,
@@ -146,7 +150,7 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
                 key_ws=self.key_ws,
             )
             grammars.append(value_grammar)
-        if self.item_ws is not None:
+        if self.multiline_item_ws and (self.item_ws is not None):
             grammars.append(self.item_ws)
         grammars.append(String("}"))
         return And(grammars)
@@ -176,5 +180,6 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
                 value=value,
                 item_ws=self.item_ws.copy(memo=memo) if self.item_ws is not None else None,
                 key_ws=self.key_ws.copy(memo=memo) if self.key_ws is not None else None,
+                multiline_item_ws=self.multiline_item_ws,
             )
         return cast("Self", memo[self_id])
