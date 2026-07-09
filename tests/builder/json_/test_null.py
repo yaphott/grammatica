@@ -19,6 +19,10 @@ if TYPE_CHECKING:
     from typing import Any
 
 
+def test_json_null_literal_singleton() -> None:
+    assert JSONNullLiteral() is JSONNullLiteral()
+
+
 def test_json_null_literal_grammar() -> None:
     component = JSONNullLiteral()
     expected = String("null")

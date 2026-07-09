@@ -14,13 +14,32 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
-    from typing import Any
+    from typing import Any, ClassVar
 
 
 class JSONNullLiteral(JSONComposition):
-    """Composition that constructs a grammar to match a JSON null literal."""
+    """Composition that constructs a grammar to match a JSON null literal.
 
+    Note:
+        The constructor returns a singleton instance of ``JSONNullLiteral``.
+    """
+
+    _instance: ClassVar[Self | None] = None
     __slots__: tuple[str, ...] = ()
+
+    def __new__(cls: type[Self]) -> Self:  # noqa: D102
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+
+    @classmethod
+    def instance(cls) -> Self | None:
+        """Return the singleton instance.
+
+        Returns:
+            JSONNullLiteral | None: Singleton instance, or None if not instantiated.
+        """
+        return cls._instance
 
     def __init__(self) -> None:
         super().__init__()
