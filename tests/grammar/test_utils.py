@@ -127,5 +127,5 @@ def test_value_to_string_unsupported_type() -> None:
     class CustomType:
         pass
 
-    with pytest.raises(TypeError, match=r"^Unsupported value type: 'CustomType'$"):
-        value_to_string(CustomType(), indent=None)  # pyright: ignore[reportArgumentType]
+    with pytest.raises(TypeError, match=r"^Unsupported type: 'CustomType'$"):
+        value_to_string(CustomType(), indent=None)  # type: ignore[arg-type]

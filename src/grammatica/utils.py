@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -63,7 +64,10 @@ def _pycollection_to_string(
     allow_trailing_comma: bool
     match value:
         case tuple():
-            prefix = "("
+            if value_t is tuple:
+                prefix = "("
+            else:
+                prefix = value_t.__name__ + "("
             suffix = ")"
             allow_trailing_comma = value_n == 1
         case list():
@@ -154,6 +158,7 @@ def value_to_string(
     | bool
     | int
     | float
+    | Decimal
     | bytes
     | bytearray
     | str
@@ -168,7 +173,7 @@ def value_to_string(
     """Create a string representation of a value.
 
     Args:
-        value (bool | int | float | bytes | bytearray | str | set[Any] | frozenset[Any] | tuple[Any, ...] | list[Any] | dict[Any, Any] | Component | None):
+        value (bool | int | float | Decimal | bytes | bytearray | str | set[Any] | frozenset[Any] | tuple[Any, ...] | list[Any] | dict[Any, Any] | Component | None):
             Value to represent as a string.
         indent (int | None): Indentation level, or None for no indentation.
 
@@ -188,6 +193,8 @@ def value_to_string(
             result = "True" if value else "False"
         case int() | float():
             result = str(value)
+        case Decimal():
+            result = repr(value)
         case bytes() | bytearray() | str():
             result = repr(value)
         case tuple() | list() | set() | frozenset():
