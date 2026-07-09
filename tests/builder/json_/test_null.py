@@ -24,12 +24,12 @@ def test_json_null_literal_singleton() -> None:
 
 
 def test_json_null_literal_grammar() -> None:
-    component = JSONNullLiteral()
+    comp = JSONNullLiteral()
     expected = String("null")
-    actual = component.grammar()
+    actual = comp.grammar()
     assert actual == expected, "\n".join(
         (
-            f"Component: {fmt_result(component)!s}",
+            f"Component: {fmt_result(comp)!s}",
             f"Expected: {fmt_result(expected)!s}",
             f"Actual: {fmt_result(actual)!s}",
         )
@@ -37,26 +37,27 @@ def test_json_null_literal_grammar() -> None:
 
 
 def test_json_null_literal_attrs_dict() -> None:
-    component = JSONNullLiteral()
+    comp = JSONNullLiteral()
     expected: dict[str, Any] = {}
-    actual = component.attrs_dict()
-    assert actual == expected, "\n".join(
-        (
-            f"Component: {fmt_result(component)!s}",
-            f"Expected: {fmt_result(expected)!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+    actual = comp.attrs_dict()
+    assert actual == expected
 
 
 def test_json_null_literal_as_string() -> None:
-    component = JSONNullLiteral()
+    comp = JSONNullLiteral()
     expected = "JSONNullLiteral()"
-    actual = repr(component)
-    assert actual == expected, "\n".join(
-        (
-            f"Component: {fmt_result(component)!s}",
-            f"Expected: {fmt_result(expected)!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+    actual = comp.as_string()
+    assert actual == expected
+
+
+def test_json_null_literal_copy() -> None:
+    comp = JSONNullLiteral()
+    copy = comp.copy()
+    assert copy == comp
+    assert copy is comp
+
+
+def test_json_null_literal_copy_memoized() -> None:
+    comp = JSONNullLiteral()
+    copy = comp.copy(memo={id(comp): comp})
+    assert copy is comp
