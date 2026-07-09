@@ -32,7 +32,7 @@ def test_derivation_rule_case_insensitive_symbol() -> None:
 
 
 def test_derivation_rule_validation_empty_symbol() -> None:
-    with pytest.raises(ValueError, match="Derivation rule symbol cannot be empty"):
+    with pytest.raises(ValueError, match=r"^Derivation rule symbol cannot be empty$"):
         DerivationRule("", String("value"))
 
 
@@ -77,6 +77,16 @@ def test_derivation_rule_validation_invalid_symbol_characters(symbol: str) -> No
             "description": "Or grammar",
             "grammar": DerivationRule("choice", Or([String("a"), String("b")])),
             "expected": 'choice ::= ("a" | "b")',
+        },
+        {
+            "description": "Symbol with multiple hyphens",
+            "grammar": DerivationRule("symbol--", String("value")),
+            "expected": 'symbol-- ::= "value"',
+        },
+        {
+            "description": "Symbol with digits",
+            "grammar": DerivationRule("a123", String("value")),
+            "expected": 'a123 ::= "value"',
         },
         {
             "description": "value that renders as None returns None",
@@ -238,10 +248,7 @@ def test_derivation_rule_attrs_dict() -> None:
     ("grammar", "indent", "expected"),
     [
         (
-            DerivationRule(
-                "bool",
-                Or([String("true"), String("false")]),
-            ),
+            DerivationRule("bool", Or([String("true"), String("false")])),
             None,
             "DerivationRule(symbol='bool', value=Or(subexprs=[String(value='true'), String(value='false')], quantifier=(1, 1)))",
         ),
