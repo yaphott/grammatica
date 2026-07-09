@@ -15,7 +15,6 @@ from grammatica.grammar.base import (
     RenderFullKwargs,
     RenderWrapKwargs,
 )
-from grammatica.grammar.group.base import is_default_quantifier
 from grammatica.utils import escape_char
 
 if sys.version_info >= (3, 11):
@@ -32,16 +31,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
     from typing import Any, TypeGuard
 
-    from grammatica.grammar.base import G2
-    from grammatica.grammar.group.and_ import And
-    from grammatica.grammar.group.or_ import Or
 
-
-class _UnusedStringRenderKwargs(
-    RenderWrapKwargs,
-    RenderFullKwargs,
-    total=False,
-):
+class _UnusedStringRenderKwargs(RenderWrapKwargs, RenderFullKwargs, total=False):
     pass
 
 

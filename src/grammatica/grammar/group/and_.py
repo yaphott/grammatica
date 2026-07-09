@@ -9,11 +9,7 @@ from typing import (
     cast,
 )
 
-from grammatica.grammar.base import (
-    G,
-    G_co,
-    RenderFullKwargs,
-)
+from grammatica.grammar.base import G_co, RenderFullKwargs
 from grammatica.grammar.group.base import (
     GroupGrammar,
     is_default_quantifier,
@@ -40,7 +36,7 @@ if TYPE_CHECKING:
         TypeGuard,
     )
 
-    from grammatica.grammar.base import G2, Grammar
+    from grammatica.grammar.base import G, Grammar
 
 
 class _UnusedAndRenderKwargs(RenderFullKwargs, total=False):

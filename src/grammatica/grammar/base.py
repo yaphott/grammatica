@@ -52,11 +52,7 @@ class RenderFullKwargs(TypedDict, total=False):
     full: bool
 
 
-class GrammarRenderKwargs(
-    RenderFullKwargs,
-    RenderWrapKwargs,
-    total=False,
-):
+class GrammarRenderKwargs(RenderFullKwargs, RenderWrapKwargs, total=False):
     """Keyword arguments for rendering grammars.
 
     Args:

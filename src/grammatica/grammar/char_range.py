@@ -15,7 +15,6 @@ from grammatica.grammar.base import (
     RenderFullKwargs,
     RenderWrapKwargs,
 )
-from grammatica.grammar.group.base import is_default_quantifier
 from grammatica.grammar.string import String
 from grammatica.utils import escape_char
 
@@ -27,10 +26,6 @@ else:
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
     from typing import Any
-
-    from grammatica.grammar.base import G2
-    from grammatica.grammar.group.and_ import And
-    from grammatica.grammar.group.or_ import Or
 
 
 class _UnusedCharRangeRenderKwargs(
