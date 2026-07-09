@@ -104,6 +104,6 @@ def fmt_result(result: Any, indent: int = 2) -> str:
     formatted: str
     try:
         formatted = value_to_string(result, indent=indent)
-    except ValueError:
+    except TypeError:
         formatted = repr(result)
     return formatted
