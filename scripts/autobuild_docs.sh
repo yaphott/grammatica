@@ -141,7 +141,7 @@ echo "excluded_pattern=${excluded_pattern}"
 server_pid=''
 cd docs
 if make clean && make html; then
-    python3 ../scripts/serve_locally.py &
+    python3 ../scripts/serve_locally.py -v &
     server_pid="$!"
     echo "Server started (PID: ${server_pid})"
     trap 'kill_pid "$server_pid" || true' EXIT
