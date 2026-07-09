@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import sys
+import warnings
 from typing import (
     TYPE_CHECKING,
     Generic,
@@ -96,10 +97,10 @@ class DerivationRule(Grammar, Generic[G]):
             )
         self._symbol = value.casefold()
         if self._symbol != value:
-            logger.warning(
-                "Derivation rule symbols are case insensitive, used %r instead of %r",
-                self._symbol,
-                value,
+            warnings.warn(
+                f"Derivation rule symbols are case insensitive, used {self._symbol!r} instead of {value!r}",
+                UserWarning,
+                stacklevel=1,
             )
 
     def render(

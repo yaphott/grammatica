@@ -26,8 +26,9 @@ if TYPE_CHECKING:
 
 
 def test_derivation_rule_case_insensitive_symbol() -> None:
-    rule = DerivationRule("Test-Symbol", String("value"))
-    assert rule.symbol == "test-symbol"
+    with pytest.warns(UserWarning, match=r"^Derivation rule symbols are case insensitive, used '[^']+' instead of '[^']+'$"):
+        rule = DerivationRule("Symbol", String("value"))
+    assert rule.symbol == "symbol"
 
 
 def test_derivation_rule_validation_empty_symbol() -> None:
