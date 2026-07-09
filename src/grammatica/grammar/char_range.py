@@ -54,7 +54,6 @@ class CharRange(Grammar):
         negate (bool, optional): Negate the character range. Defaults to False.
 
     Raises:
-        ValueError: If an empty character range provided.
         ValueError: If the start or end of a character range is not a single character.
         ValueError: If the end character is less than start character in a character range.
 
@@ -98,8 +97,6 @@ class CharRange(Grammar):
         super().__init__()
 
         unsorted_char_ranges = list(char_ranges)
-        if len(unsorted_char_ranges) == 0:
-            raise ValueError("char_ranges must not be empty")
         for start, end in unsorted_char_ranges:
             if len(start) != 1:
                 raise ValueError("start must be a single character")
@@ -142,6 +139,13 @@ class CharRange(Grammar):
             >>> alphanum = CharRange([("0", "9"), ("A", "Z"), ("a", "z")], negate=True)
             >>> alphanum.render()
             '[^0-9A-Za-z]'
+
+            Empty character ranges are rendered as :py:obj:`None`
+
+            >>> from grammatica.grammar import CharRange
+            >>> g = CharRange([])
+            >>> rule.render() is None
+            True
         """
         if len(self.char_ranges) == 0:
             return None
@@ -241,9 +245,6 @@ class CharRange(Grammar):
         Returns:
             CharRange: Instance created from the provided characters.
 
-        Raises:
-            ValueError: If no characters are provided.
-
         Examples:
             Create a character range grammar that matches a digit ``0-9``
 
@@ -292,9 +293,6 @@ class CharRange(Grammar):
         Returns:
             CharRange: Instance created from the provided ordinals.
 
-        Raises:
-            ValueError: If no ordinals are provided.
-
         Examples:
             Create a character range grammar that matches a digit ``0-9``
 
@@ -331,9 +329,6 @@ class CharRange(Grammar):
             tuple[int, int]: Ordinal range in the form of (start, end). The range
                 is inclusive, meaning both start and end ordinals are included.
                 For example, (97, 122) includes all lowercase letters from 'a' to 'z'.
-
-        Raises:
-            ValueError: If no ordinals are provided.
         """
         sorted_ords = sorted(set(ords))
         start = sorted_ords[0]

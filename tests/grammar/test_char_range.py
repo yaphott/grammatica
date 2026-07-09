@@ -34,6 +34,10 @@ def test_char_range_from_chars() -> None:
     assert CharRange.from_chars("abcxyz") == CharRange([("a", "c"), ("x", "z")])
 
 
+def test_char_range_from_chars_empty() -> None:
+    assert CharRange.from_chars("") == CharRange([])
+
+
 def test_char_range_from_chars_negated() -> None:
     assert CharRange.from_chars("xyz", negate=True) == CharRange([("x", "z")], negate=True)
 
@@ -42,13 +46,12 @@ def test_char_range_from_ords() -> None:
     assert CharRange.from_ords([97, 98, 99, 120, 121, 122]) == CharRange([("a", "c"), ("x", "z")])
 
 
+def test_char_range_from_ords_empty() -> None:
+    assert CharRange.from_ords([]) == CharRange([])
+
+
 def test_char_range_from_ords_negated() -> None:
     assert CharRange.from_ords([97, 98, 99, 120, 121, 122], negate=True) == CharRange([("a", "c"), ("x", "z")], negate=True)
-
-
-def test_char_range_validation_empty() -> None:
-    with pytest.raises(ValueError, match="char_ranges must not be empty"):
-        CharRange([])
 
 
 def test_char_range_validation_start_length() -> None:
@@ -69,6 +72,11 @@ def test_char_range_validation_end_before_start() -> None:
 @pytest.mark.parametrize(
     "test_case",
     [
+        {
+            "description": "Empty",
+            "grammar": CharRange([]),
+            "expected": None,
+        },
         {
             "description": "Single character simplifies to String",
             "grammar": CharRange([("a", "a")]),
@@ -114,6 +122,11 @@ def test_char_range_simplify_empty() -> None:
 @pytest.mark.parametrize(
     "test_case",
     [
+        {
+            "description": "Empty",
+            "grammar": CharRange([]),
+            "expected": None,
+        },
         {
             "description": "Simple range",
             "grammar": CharRange([("a", "z")]),
