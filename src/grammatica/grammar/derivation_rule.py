@@ -89,11 +89,11 @@ class DerivationRule(Grammar, Generic[G]):
         prefix, trailing = value[0], value[1:]
         if not prefix.isalpha():
             raise ValueError(
-                "Derivation rule symbol must start with an alphabetic character (a-z, A-Z)"
+                "Derivation rule symbol must start with an alphabetic character (a-z)"
             )
         if trailing and not trailing.replace("-", "").isalnum():
             raise ValueError(
-                "Derivation rule symbol must contain only alphanumeric characters (a-z, A-Z, 0-9) and hyphens (-) after the first character"
+                "Derivation rule symbol must contain only alphanumeric characters (a-z, 0-9), and hyphens (-) after the first character"
             )
         self._symbol = value.casefold()
         if self._symbol != value:

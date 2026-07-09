@@ -36,20 +36,28 @@ def test_derivation_rule_validation_empty_symbol() -> None:
         DerivationRule("", String("value"))
 
 
-def test_derivation_rule_validation_invalid_symbol_prefix() -> None:
+@pytest.mark.parametrize(
+    "symbol",
+    ["1nvalid", "-invalid", "_invalid"],
+)
+def test_derivation_rule_validation_invalid_symbol_prefix(symbol: str) -> None:
     with pytest.raises(
         ValueError,
-        match="Derivation rule symbol must start with an alphabetic character \\(a-z, A-Z\\)",
+        match=r"^Derivation rule symbol must start with an alphabetic character \(a-z\)$",
     ):
-        DerivationRule("1invalid", String("value"))
+        DerivationRule(symbol, String("value"))
 
 
-def test_derivation_rule_validation_invalid_symbol_characters() -> None:
+@pytest.mark.parametrize(
+    "symbol",
+    ["invalid_symbol", "invalid!symbol"],
+)
+def test_derivation_rule_validation_invalid_symbol_characters(symbol: str) -> None:
     with pytest.raises(
         ValueError,
-        match="Derivation rule symbol must contain only alphanumeric characters \\(a-z, A-Z, 0-9\\) and hyphens \\(-\\) after the first character",
+        match=r"^Derivation rule symbol must contain only alphanumeric characters \(a-z, 0-9\), and hyphens \(-\) after the first character$",
     ):
-        DerivationRule("invalid_symbol", String("value"))
+        DerivationRule(symbol, String("value"))
 
 
 @pytest.mark.parametrize(
