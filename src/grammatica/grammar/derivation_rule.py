@@ -12,7 +12,6 @@ from typing import (
 )
 
 from grammatica.grammar.base import G, Grammar
-from grammatica.grammar.group.base import is_default_quantifier
 from grammatica.utils import value_to_string
 
 if sys.version_info >= (3, 11):
@@ -28,10 +27,6 @@ else:
 if TYPE_CHECKING:
     from typing import Any
 
-    from grammatica.grammar.base import G2
-    from grammatica.grammar.group.and_ import And
-    from grammatica.grammar.group.or_ import Or
-
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -43,11 +38,11 @@ class _UnusedDerivationRuleRenderKwargs(TypedDict, total=False):
 class DerivationRule(Grammar, Generic[G]):
     """Derivation rule that expands to an expression (grammar).
 
-    Non-terminal symbol and an expression separated by a metasymbol (e.g. 'symbol ::= expression').
+    Non-terminal symbol and an expression separated by a metasymbol (e.g. ``symbol ::= expression``).
 
     Args:
         symbol (str): Symbol (non-terminal) for the derivation rule.
-        value (Grammar): Grammar the symbol derives into.
+        value (Grammar | None): Grammar the symbol derives into. Defaults to None.
 
     Examples:
         >>> from grammatica.grammar import DerivationRule, CharRange
@@ -72,13 +67,13 @@ class DerivationRule(Grammar, Generic[G]):
     separator: str = " ::= "
     """Separator metasymbol to use for the derivation rule."""
 
-    def __init__(self, symbol: str, value: G) -> None:
+    def __init__(self, symbol: str, value: G | None = None) -> None:
         super().__init__()
 
         self._symbol: str
         self.symbol = symbol
 
-        self.value: G = value
+        self.value: G | None = value
         """Grammar the symbol derives into."""
 
     @property
@@ -149,14 +144,23 @@ class DerivationRule(Grammar, Generic[G]):
             ... )
             >>> print(rule.render())
             bool ::= ("true" | "false")
+
+            Derivation rules without a valid expression (``value`` is :py:obj:`None`)
+            are rendered as :py:obj:`None`
+
+            >>> from grammatica.grammar import DerivationRule
+            >>> rule = DerivationRule("noop", None)
+            >>> rule.render() is None
+            True
         """
+        if self.value is None:
+            return None
+        rendered = self.value.render(full=False, wrap=wrap, **kwargs)
+        if rendered is None:
+            return None
         if not full:
             return self._symbol
-        rendered = self.value.render(full=False, wrap=wrap, **kwargs)
-        if not rendered:
-            return None
-        expr = f"{self._symbol}{self.separator}{rendered}"
-        return expr
+        return self._symbol + self.separator + rendered
 
     def simplify(self) -> DerivationRule[Grammar] | None:
         """Simplify the grammar.
@@ -179,8 +183,8 @@ class DerivationRule(Grammar, Generic[G]):
             >>> simplified_rule
             DerivationRule(symbol='hero', value=String(value='Samwise Gamgee'))
 
-            Expressions that simplify to :py:class:`None` result in the entire derivation rule
-            simplifying to :py:class:`None`
+            Derivation rules having an expression that simplifies to :py:class:`None`
+            results in the derivation rule simplifying to :py:class:`None`
 
             >>> from grammatica.grammar import String
             >>> empty_string = String("")
@@ -188,7 +192,18 @@ class DerivationRule(Grammar, Generic[G]):
             >>> simplified_rule = rule.simplify()
             >>> simplified_rule is None
             True
+
+            Derivation rules without a valid expression (``value`` is :py:obj:`None`)
+            simplify to :py:obj:`None`
+
+            >>> from grammatica.grammar import DerivationRule
+            >>> rule = DerivationRule("noop", None)
+            >>> simplified_rule = rule.simplify()
+            >>> simplified_rule is None
+            True
         """
+        if self.value is None:
+            return None
         simplified = self.value.simplify()
         if simplified is None:
             return None
@@ -256,6 +271,6 @@ class DerivationRule(Grammar, Generic[G]):
         self_id = id(self)
         if self_id not in memo:
             cls: type[Self] = type(self)
-            value: G = self.value.copy(memo=memo)
+            value: G | None = None if self.value is None else self.value.copy(memo=memo)
             memo[self_id] = cls(symbol=self._symbol, value=value)
         return cast("Self", memo[self_id])

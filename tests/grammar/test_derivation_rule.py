@@ -60,19 +60,24 @@ def test_derivation_rule_validation_invalid_symbol_characters() -> None:
             "expected": 'symbol ::= "value"',
         },
         {
-            "description": "Empty value returns None",
-            "grammar": DerivationRule("symbol", String("")),
-            "expected": None,
-        },
-        {
-            "description": "With Grammar",
+            "description": "And grammar",
             "grammar": DerivationRule("expr", And([String("a"), String("b")])),
             "expected": 'expr ::= "a" "b"',
         },
         {
-            "description": "With Or",
+            "description": "Or grammar",
             "grammar": DerivationRule("choice", Or([String("a"), String("b")])),
             "expected": 'choice ::= ("a" | "b")',
+        },
+        {
+            "description": "value that renders as None returns None",
+            "grammar": DerivationRule("symbol", String("")),
+            "expected": None,
+        },
+        {
+            "description": "value is None",
+            "grammar": DerivationRule[Grammar]("choice", None),
+            "expected": None,
         },
     ],
 )
@@ -97,9 +102,14 @@ def test_derivation_rule_render_full(test_case: dict[str, Any]) -> None:
             "expected": "symbol",
         },
         {
-            "description": "Returns symbol even with empty value",
-            "grammar": DerivationRule("empty", String("")),
-            "expected": "empty",
+            "description": "value that renders as None returns None",
+            "grammar": DerivationRule("symbol", String("")),
+            "expected": None,
+        },
+        {
+            "description": "value is None",
+            "grammar": DerivationRule[Grammar]("empty", None),
+            "expected": None,
         },
     ],
 )
@@ -177,8 +187,13 @@ def test_derivation_rule_render_wrap(test_case: dict[str, Any]) -> None:
             "expected": DerivationRule("merged", String("ab")),
         },
         {
-            "description": "Grammar that simplifies to None returns None",
-            "grammar": DerivationRule("empty", And[Grammar]([])),
+            "description": "value that simplifies to None returns None",
+            "grammar": DerivationRule("empty", String("")),
+            "expected": None,
+        },
+        {
+            "description": "value is None",
+            "grammar": DerivationRule[Grammar]("empty", None),
             "expected": None,
         },
     ],
