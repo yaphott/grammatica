@@ -123,11 +123,7 @@ class Component(ABC):
             return True
         if not isinstance(other, type(self)):
             return False
-        attrs = self.attrs_dict()
-        other_attrs = other.attrs_dict()
-        return {k: attrs[k] for k in sorted(attrs)} == {
-            k: other_attrs[k] for k in sorted(other_attrs)
-        }
+        return self.attrs_dict() == other.attrs_dict()
 
     def __eq__(self, other: object) -> bool:
         return self.equals(other)
