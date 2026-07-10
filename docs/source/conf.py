@@ -97,7 +97,9 @@ def linkcode_resolve(domain: str, info: dict[str, str]) -> str | None:
 
     # Ignore re-exports
     module = inspect.getmodule(obj)
-    if (module is not None) and not module.__name__.startswith(f"{grammatica.__name__}."):
+    if module is None:
+        return None
+    if not module.__name__.startswith(f"{grammatica.__name__}."):
         return None
 
     if ".dev" in grammatica.__version__:
