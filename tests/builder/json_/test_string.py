@@ -30,6 +30,11 @@ if TYPE_CHECKING:
             "expected": String('""'),
         },
         {
+            "description": "Empty sequence",
+            "component": JSONStringLiteral([]),
+            "expected": String('""'),
+        },
+        {
             "description": "ASCII characters",
             "component": JSONStringLiteral("gandalf"),
             "expected": String('"gandalf"'),
@@ -43,6 +48,22 @@ if TYPE_CHECKING:
             "description": "Non-ASCII characters with ensure_ascii=False",
             "component": JSONStringLiteral("gandalf😀", ensure_ascii=False),
             "expected": String('"gandalf😀"'),
+        },
+        {
+            "description": "Single choice",
+            "component": JSONStringLiteral(["gandalf"]),
+            "expected": String('"gandalf"'),
+        },
+        {
+            "description": "Multiple choices",
+            "component": JSONStringLiteral(["frodo", "sam"]),
+            "expected": And(
+                [
+                    String('"'),
+                    Or([String("frodo"), String("sam")]),
+                    String('"'),
+                ]
+            ),
         },
     ],
 )
@@ -58,15 +79,16 @@ def test_json_string_literal_grammar(test_case: dict[str, Any]) -> None:
 
 
 def test_json_string_literal_attrs_dict() -> None:
-    comp = JSONStringLiteral("gandalf😀", ensure_ascii=False)
-    expected = {"value": "gandalf😀", "ensure_ascii": False}
+    comp = JSONStringLiteral("gandalf", ensure_ascii=False)
+    expected = {"value": ["gandalf"], "ensure_ascii": False}
     actual = comp.attrs_dict()
     assert actual == expected
+    assert actual["value"] is comp.value
 
 
 def test_json_string_literal_as_string() -> None:
     comp = JSONStringLiteral("gandalf😀", ensure_ascii=False)
-    expected = "JSONStringLiteral(value='gandalf😀', ensure_ascii=False)"
+    expected = "JSONStringLiteral(value=['gandalf😀'], ensure_ascii=False)"
     actual = comp.as_string(indent=None)
     assert actual == expected
 
@@ -76,6 +98,7 @@ def test_json_string_literal_copy() -> None:
     copy = comp.copy()
     assert copy == comp
     assert copy is not comp
+    assert copy.value is not comp.value
 
 
 def test_json_string_literal_copy_memoized() -> None:
