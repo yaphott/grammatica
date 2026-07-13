@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from itertools import chain
 from typing import TYPE_CHECKING, cast
 
 from grammatica.constants import (
@@ -99,9 +100,11 @@ class CharRange(Grammar):
                 raise ValueError("end must be a single character")
             if end < start:
                 raise ValueError("end must be greater than or equal to start")
-        ords: set[int] = set()
-        for cstart, cend in unsorted_char_ranges:
-            ords.update(range(ord(cstart), ord(cend) + 1))
+        ords: frozenset[int] = frozenset(
+            chain.from_iterable(
+                range(ord(cstart), ord(cend) + 1) for cstart, cend in unsorted_char_ranges
+            )
+        )
         ord_ranges = self._iter_ords_to_ord_ranges(ords)
         self.char_ranges: list[tuple[str, str]] = list(
             map(self._ord_range_to_char_range, ord_ranges)
@@ -144,18 +147,20 @@ class CharRange(Grammar):
         """
         if len(self.char_ranges) == 0:
             return None
-        ords: set[int] = set()
-        for cstart, cend in self.char_ranges:
-            ords.update(range(ord(cstart), ord(cend) + 1))
+        ords: frozenset[int] = frozenset(
+            chain.from_iterable(
+                range(ord(cstart), ord(cend) + 1) for cstart, cend in self.char_ranges
+            )
+        )
         expr = "["
         if self.negate:
             expr += "^"
         for start, end in self._iter_ords_to_ord_ranges(ords):
-            start_esc = self._escape(chr(start))
+            start_esc = self._escape_char(chr(start))
             if start == end:
                 expr += start_esc
                 continue
-            end_esc = self._escape(chr(end))
+            end_esc = self._escape_char(chr(end))
             if end == start + 1:
                 expr += f"{start_esc}{end_esc}"
             else:
@@ -209,7 +214,7 @@ class CharRange(Grammar):
         return CharRange(self.char_ranges.copy(), negate=self.negate)
 
     @staticmethod
-    def _escape(char: str) -> str:
+    def _escape_char(char: str) -> str:
         """Escape a character for use in a character range.
 
         Args:
@@ -325,11 +330,14 @@ class CharRange(Grammar):
                 is inclusive, meaning both start and end ordinals are included.
                 For example, (97, 122) includes all lowercase letters from 'a' to 'z'.
         """
-        sorted_ords = sorted(set(ords))
-        start = sorted_ords[0]
-        end = start
-        for i in range(1, len(sorted_ords)):
-            ord_ = sorted_ords[i]
+        iterator: Iterator[int] = iter(sorted(frozenset(ords)))
+        start: int
+        try:
+            start = next(iterator)
+        except StopIteration:
+            return
+        end: int = start
+        for ord_ in iterator:
             if ord_ != end + 1:
                 yield start, end
                 start = ord_
