@@ -38,14 +38,14 @@ def test_group_grammar_quantifier(quantifier: tuple[int, int] | int, expected: t
 
 
 def test_group_grammar_quantifier_validation_negative_lower_bound() -> None:
-    with pytest.raises(ValueError, match=r"Range lower bound must be non-negative: \(-1, 5\)"):
+    with pytest.raises(ValueError, match=r"quantifier lower bound must be non-negative: \(-1, 5\)"):
         NoOpGroupGrammar([String("a")], quantifier=(-1, 5))
 
 
 def test_group_grammar_quantifier_validation_zero_upper_bound() -> None:
     with pytest.raises(
         ValueError,
-        match=r"Range upper bound must be positive or None \(infinity\): \(0, 0\)",
+        match=r"quantifier upper bound must be positive or None \(infinity\): \(0, 0\)",
     ):
         NoOpGroupGrammar([String("a")], quantifier=(0, 0))
 
@@ -53,13 +53,13 @@ def test_group_grammar_quantifier_validation_zero_upper_bound() -> None:
 def test_group_grammar_quantifier_validation_negative_upper_bound() -> None:
     with pytest.raises(
         ValueError,
-        match=r"Range upper bound must be positive or None \(infinity\): \(0, -1\)",
+        match=r"quantifier upper bound must be positive or None \(infinity\): \(0, -1\)",
     ):
         NoOpGroupGrammar([String("a")], quantifier=(0, -1))
 
 
 def test_group_grammar_quantifier_validation_lower_bound_greater_than_upper_bound() -> None:
-    with pytest.raises(ValueError, match=r"Range lower bound must be <= range upper bound: \(5, 3\)"):
+    with pytest.raises(ValueError, match=r"quantifier lower bound must be <= quantifier upper bound: \(5, 3\)"):
         NoOpGroupGrammar([], quantifier=(5, 3))
 
 

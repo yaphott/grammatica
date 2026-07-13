@@ -86,15 +86,15 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
         else:  # tuple
             lower, upper = quantifier
         if lower < 0:
-            raise ValueError(f"Range lower bound must be non-negative: {quantifier}")
+            raise ValueError(f"quantifier lower bound must be non-negative: {quantifier}")
         if upper is not None:
             if upper < 1:
                 raise ValueError(
-                    f"Range upper bound must be positive or None (infinity): {quantifier}"
+                    f"quantifier upper bound must be positive or None (infinity): {quantifier}"
                 )
             if lower > upper:
                 raise ValueError(
-                    f"Range lower bound must be <= range upper bound: {quantifier}"
+                    f"quantifier lower bound must be <= quantifier upper bound: {quantifier}"
                 )
         self.quantifier: tuple[int, int | None] = (lower, upper)
         """Minimum and maximum repetitions the expression must match."""
