@@ -370,7 +370,7 @@ class CharRange(Grammar):
         if self_id not in memo:
             cls: type[Self] = type(self)
             memo[self_id] = cls(
-                char_ranges=self.char_ranges,
+                char_ranges=self.char_ranges.copy(),
                 negate=self.negate,
             )
         return cast("Self", memo[self_id])

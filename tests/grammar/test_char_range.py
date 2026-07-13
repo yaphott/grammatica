@@ -24,6 +24,12 @@ if TYPE_CHECKING:
     from typing import Any
 
 
+def test_char_range_copies_char_ranges() -> None:
+    char_ranges = [("a", "z")]
+    grammar = CharRange(char_ranges)
+    assert (grammar.char_ranges == char_ranges) and (grammar.char_ranges is not char_ranges)
+
+
 def test_char_range_render_empty() -> None:
     grammar = CharRange([("a", "z")])
     grammar.char_ranges = []
@@ -206,7 +212,10 @@ def test_char_range_as_string() -> None:
 
 def test_char_range_attrs_dict() -> None:
     grammar = CharRange([("a", "z")])
-    assert grammar.attrs_dict() == {
+    actual = grammar.attrs_dict()
+    expected = {
         "char_ranges": [("a", "z")],
         "negate": False,
     }
+    assert actual == expected
+    assert actual["char_ranges"] is grammar.char_ranges
