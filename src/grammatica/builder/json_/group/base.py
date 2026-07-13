@@ -88,8 +88,8 @@ class GroupJSONComposition(JSONComposition, ABC):
         return {
             "quantifier": self.quantifier,
             "item_ws": self.item_ws,
-            "multiline_item_ws": self.multiline_item_ws,
             "key_ws": self.key_ws,
+            "multiline_item_ws": self.multiline_item_ws,
         } | super().attrs_dict()
 
     @abstractmethod
