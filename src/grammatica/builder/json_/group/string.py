@@ -97,13 +97,16 @@ class JSONString(GroupJSONComposition):
 
     def grammar(
         self,
-    ) -> And[
-        String | Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]]
-    ]:
+    ) -> (
+        String
+        | And[
+            String | Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]]
+        ]
+    ):
         r"""Construct a grammar for the composition.
 
         Returns:
-            And[String | Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]]]: Grammar for the composition.
+            String | And[String | Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]]]: Grammar for the composition.
 
         Examples:
             Create a composition and construct a grammar that matches a JSON string containing **one or more** characters
@@ -177,6 +180,8 @@ class JSONString(GroupJSONComposition):
                 quantifier=(1, 1)
             )
         """
+        if self.quantifier == (0, 0):
+            return String('""')
         escaped_char_grammar = _ESCAPED_CHAR.copy()
         escaped_char_grammar.quantifier = (1, None)
         return And(
