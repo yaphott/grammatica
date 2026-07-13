@@ -58,29 +58,30 @@ def test_json_string_literal_grammar(test_case: dict[str, Any]) -> None:
 
 
 def test_json_string_literal_attrs_dict() -> None:
-    component = JSONStringLiteral("gandalf😀", ensure_ascii=False)
+    comp = JSONStringLiteral("gandalf😀", ensure_ascii=False)
     expected = {"value": "gandalf😀", "ensure_ascii": False}
-    actual = component.attrs_dict()
-    assert actual == expected, "\n".join(
-        (
-            f"Component: {fmt_result(component)!s}",
-            f"Expected: {fmt_result(expected)!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+    actual = comp.attrs_dict()
+    assert actual == expected
 
 
 def test_json_string_literal_as_string() -> None:
-    component = JSONStringLiteral("gandalf😀", ensure_ascii=False)
+    comp = JSONStringLiteral("gandalf😀", ensure_ascii=False)
     expected = "JSONStringLiteral(value='gandalf😀', ensure_ascii=False)"
-    actual = component.as_string(indent=None)
-    assert actual == expected, "\n".join(
-        (
-            f"Component: {fmt_result(component)!s}",
-            f"Expected: {fmt_result(expected)!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+    actual = comp.as_string(indent=None)
+    assert actual == expected
+
+
+def test_json_string_literal_copy() -> None:
+    comp = JSONStringLiteral("hello")
+    copy = comp.copy()
+    assert copy == comp
+    assert copy is not comp
+
+
+def test_json_string_literal_copy_memoized() -> None:
+    comp = JSONStringLiteral("gandalf😀", ensure_ascii=False)
+    copy = comp.copy(memo={id(comp): comp})
+    assert copy is comp
 
 
 @pytest.mark.parametrize(
@@ -100,12 +101,7 @@ def test_json_string_literal_as_string() -> None:
                     Or(
                         subexprs=[
                             CharRange(
-                                char_ranges=[
-                                    ("\x00", "\x1f"),
-                                    ('"', '"'),
-                                    ("\\", "\\"),
-                                    ("\x7f", "\x7f"),
-                                ],
+                                [("\x00", "\x1f"), ('"', '"'), ("\\", "\\"), ("\x7f", "\x7f")],
                                 negate=True,
                             ),
                             And(
@@ -114,7 +110,7 @@ def test_json_string_literal_as_string() -> None:
                                     Or(
                                         subexprs=[
                                             CharRange(
-                                                char_ranges=[
+                                                [
                                                     ('"', '"'),
                                                     ("/", "/"),
                                                     ("\\", "\\"),
@@ -124,32 +120,27 @@ def test_json_string_literal_as_string() -> None:
                                                     ("r", "r"),
                                                     ("t", "t"),
                                                 ],
-                                                negate=False,
                                             ),
                                             And(
                                                 subexprs=[
                                                     String(value="u"),
                                                     And(
                                                         subexprs=[
-                                                            CharRange(char_ranges=[("0", "9"), ("A", "F"), ("a", "f")], negate=False)
+                                                            CharRange([("0", "9"), ("A", "F"), ("a", "f")]),
                                                         ],
                                                         quantifier=(4, 4),
                                                     ),
                                                 ],
-                                                quantifier=(1, 1),
                                             ),
                                         ],
-                                        quantifier=(1, 1),
                                     ),
                                 ],
-                                quantifier=(1, 1),
                             ),
                         ],
                         quantifier=(1, None),
                     ),
                     String(value='"'),
                 ],
-                quantifier=(1, 1),
             ),
         },
     ],
@@ -183,3 +174,16 @@ def test_json_string_as_string() -> None:
     expected = "JSONString(quantifier=(0, None), item_ws=None, multiline_item_ws=False, key_ws=None)"
     actual = comp.as_string(indent=None)
     assert actual == expected
+
+
+def test_json_string_copy() -> None:
+    comp = JSONString(quantifier=(1, None))
+    copy = comp.copy()
+    assert copy == comp
+    assert copy is not comp
+
+
+def test_json_string_copy_memoized() -> None:
+    comp = JSONString(quantifier=(1, None))
+    copy = comp.copy(memo={id(comp): comp})
+    assert copy is comp

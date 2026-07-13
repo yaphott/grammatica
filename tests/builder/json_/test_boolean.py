@@ -103,39 +103,53 @@ def test_json_boolean_literal_as_string(test_case: dict[str, Any]) -> None:
 
 
 def test_json_boolean_grammar() -> None:
-    component = JSONBoolean()
-    actual = component.grammar()
+    comp = JSONBoolean()
+    actual = comp.grammar()
     expected = Or([String("true"), String("false")])
     assert actual == expected, "\n".join(
         (
-            f"Component: {fmt_result(component)!s}",
+            f"Component: {fmt_result(comp)!s}",
             f"Expected: {fmt_result(expected)!s}",
             f"Actual: {fmt_result(actual)!s}",
         )
     )
+
+
+def test_json_boolean_literal_copy() -> None:
+    comp = JSONBooleanLiteral(True)
+    copy = comp.copy()
+    assert copy == comp
+    assert copy is not comp
+
+
+def test_json_boolean_literal_copy_memoized() -> None:
+    comp = JSONBooleanLiteral(True)
+    copy = comp.copy(memo={id(comp): comp})
+    assert copy is comp
 
 
 def test_json_boolean_attrs_dict() -> None:
-    component = JSONBoolean()
-    actual = component.attrs_dict()
+    comp = JSONBoolean()
+    actual = comp.attrs_dict()
     expected: dict[str, Any] = {}
-    assert actual == expected, "\n".join(
-        (
-            f"Component: {fmt_result(component)!s}",
-            f"Expected: {fmt_result(expected)!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+    assert actual == expected
 
 
 def test_json_boolean_as_string() -> None:
-    component = JSONBoolean()
-    actual = component.as_string(indent=None)
+    comp = JSONBoolean()
+    actual = comp.as_string(indent=None)
     expected = "JSONBoolean()"
-    assert actual == expected, "\n".join(
-        (
-            f"Component: {fmt_result(component)!s}",
-            f"Expected: {fmt_result(expected)!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+    assert actual == expected
+
+
+def test_json_boolean_copy() -> None:
+    comp = JSONBoolean()
+    copy = comp.copy()
+    assert copy == comp
+    assert copy is not comp
+
+
+def test_json_boolean_copy_memoized() -> None:
+    comp = JSONBoolean()
+    copy = comp.copy(memo={id(comp): comp})
+    assert copy is comp

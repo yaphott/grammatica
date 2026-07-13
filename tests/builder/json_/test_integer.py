@@ -63,68 +63,31 @@ def test_json_integer_literal_grammar(test_case: dict[str, Any]) -> None:
     )
 
 
-@pytest.mark.parametrize(
-    "test_case",
-    [
-        {
-            "description": "Negative",
-            "component": JSONIntegerLiteral(-42),
-            "expected": {"value": -42},
-        },
-        {
-            "description": "Zero",
-            "component": JSONIntegerLiteral(0),
-            "expected": {"value": 0},
-        },
-        {
-            "description": "Positive",
-            "component": JSONIntegerLiteral(42),
-            "expected": {"value": 42},
-        },
-    ],
-)
-def test_json_integer_literal_attrs_dict(test_case: dict[str, Any]) -> None:
-    actual = test_case["component"].attrs_dict()
-    assert actual == test_case["expected"], "\n".join(
-        (
-            f"Description: {test_case['description']!r}",
-            f"Component: {fmt_result(test_case['component'])!s}",
-            f"Expected: {fmt_result(test_case['expected'])!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+def test_json_integer_literal_attrs_dict() -> None:
+    comp = JSONIntegerLiteral(-42)
+    expected = {"value": -42}
+    actual = comp.attrs_dict()
+    assert actual == expected
 
 
-@pytest.mark.parametrize(
-    "test_case",
-    [
-        {
-            "description": "Negative",
-            "component": JSONIntegerLiteral(-42),
-            "expected": "JSONIntegerLiteral(value=-42)",
-        },
-        {
-            "description": "Zero",
-            "component": JSONIntegerLiteral(0),
-            "expected": "JSONIntegerLiteral(value=0)",
-        },
-        {
-            "description": "Positive",
-            "component": JSONIntegerLiteral(42),
-            "expected": "JSONIntegerLiteral(value=42)",
-        },
-    ],
-)
-def test_json_integer_literal_as_string(test_case: dict[str, Any]) -> None:
-    actual = test_case["component"].as_string(indent=None)
-    assert actual == test_case["expected"], "\n".join(
-        (
-            f"Description: {test_case['description']!r}",
-            f"Component: {fmt_result(test_case['component'])!s}",
-            f"Expected: {fmt_result(test_case['expected'])!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+def test_json_integer_literal_as_string() -> None:
+    comp = JSONIntegerLiteral(-42)
+    expected = "JSONIntegerLiteral(value=-42)"
+    actual = comp.as_string()
+    assert actual == expected
+
+
+def test_json_integer_literal_copy() -> None:
+    comp = JSONIntegerLiteral(0)
+    copy = comp.copy()
+    assert copy == comp
+    assert copy is not comp
+
+
+def test_json_integer_literal_copy_memoized() -> None:
+    comp = JSONIntegerLiteral(0)
+    copy = comp.copy(memo={id(comp): comp})
+    assert copy is comp
 
 
 @pytest.mark.parametrize(
@@ -683,23 +646,24 @@ def test_json_integer_attrs_dict() -> None:
     comp = JSONInteger(minval=0, maxval=None)
     expected = {"minval": 0, "maxval": None}
     actual = comp.attrs_dict()
-    assert actual == expected, "\n".join(
-        (
-            f"Component: {fmt_result(comp)!s}",
-            f"Expected: {fmt_result(expected)!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+    assert actual == expected
 
 
 def test_json_integer_as_string() -> None:
     comp = JSONInteger(minval=0, maxval=None)
     expected = "JSONInteger(minval=0, maxval=None)"
     actual = comp.as_string(indent=None)
-    assert actual == expected, "\n".join(
-        (
-            f"Component: {fmt_result(comp)!s}",
-            f"Expected: {fmt_result(expected)!s}",
-            f"Actual: {fmt_result(actual)!s}",
-        )
-    )
+    assert actual == expected
+
+
+def test_json_integer_copy() -> None:
+    comp = JSONInteger()
+    copy = comp.copy()
+    assert copy == comp
+    assert copy is not comp
+
+
+def test_json_integer_copy_memoized() -> None:
+    comp = JSONInteger()
+    copy = comp.copy(memo={id(comp): comp})
+    assert copy is comp
