@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import sys
+from collections.abc import Mapping
 from typing import (
     TYPE_CHECKING,
     Generic,
@@ -11,8 +12,9 @@ from typing import (
     cast,
 )
 
+from grammatica.builder.json_.type_aliases import JSONKeyLike, JSONItemLike
+
 from grammatica.builder.json_.group.base import GroupJSONComposition
-from grammatica.builder.json_.type_aliases import JSONItemLike
 from grammatica.builder.json_.utils import build_json_grammar
 from grammatica.grammar.group.and_ import And
 from grammatica.grammar.string import String
@@ -23,12 +25,13 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from typing import Any
 
     from grammatica.grammar.base import Grammar
 
 
-K = TypeVar("K", bound=JSONItemLike)
+K = TypeVar("K", bound=JSONKeyLike)
 V = TypeVar("V", bound=JSONItemLike)
 
 
@@ -40,8 +43,8 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
         already an instance of ``Grammar`` or ``Composition``.
 
     Args:
-        value (list[tuple[JSONItemLike, JSONItemLike]]): Key-value pairs to match
-            in the JSON object.
+        value (Mapping[JSONKeyLike, JSONItemLike] | Sequence[tuple[JSONKeyLike, JSONItemLike]]):
+            Key-value pairs to match in the JSON object.
         item_ws (Grammar | None): Whitespace grammar between items. Defaults to None.
         key_ws (Grammar | None): Whitespace grammar between keys and values. Defaults to None.
         multiline_item_ws (bool, optional): If True, include leading and trailing item whitespace
@@ -58,7 +61,7 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
 
     def __init__(
         self,
-        value: list[tuple[K, V]],
+        value: Mapping[K, V] | Sequence[tuple[K, V]],
         *,
         item_ws: Grammar | None = None,
         key_ws: Grammar | None = None,
@@ -71,7 +74,9 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
             multiline_item_ws=multiline_item_ws,
         )
 
-        self.value: list[tuple[K, V]] = value
+        self.value: list[tuple[K, V]] = list(
+            value.items() if isinstance(value, Mapping) else value
+        )
         """Key-value pairs to match in the JSON object."""
 
     def attrs_dict(self) -> dict[str, Any]:
