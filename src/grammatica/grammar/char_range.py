@@ -41,12 +41,13 @@ class CharRange(Grammar):
     """Grammar that defines a set of allowed or disallowed characters.
 
     Note:
-        Each character range is inclusive, meaning both start and end characters are included.
-        For example, ('a', 'z') includes all lowercase letters from 'a' to 'z'.
+        Each character range is inclusive, meaning both start and end characters
+        are included. For example, :py:data:`("a", "z")` includes all lowercase
+        letters from :py:data:`"a"` to :py:data:`"z"`.
 
     Args:
         char_ranges (Iterable[tuple[str, str]]): Character ranges in the form of
-            tuples (start, end).
+            tuples ``(start, end)``.
         negate (bool, optional): Negate the character range. Defaults to False.
 
     Raises:
@@ -72,7 +73,7 @@ class CharRange(Grammar):
         >>> print(hex_digit.render())
         [0-9A-F]
 
-        Create a character range grammar that matches any non-digit character
+        Create a character range grammar that matches any non-digit character (anything but ``0-9``)
 
         >>> from grammatica.grammar import CharRange
         >>> non_digit = CharRange([("0", "9")], negate=True)
@@ -109,9 +110,10 @@ class CharRange(Grammar):
         self.char_ranges: list[tuple[str, str]] = list(
             map(self._ord_range_to_char_range, ord_ranges)
         )
-        """Character ranges in the form of tuples (start, end). Each range is inclusive,
-            meaning both start and end characters are included. For example, ('a', 'z')
-            includes all lowercase letters from 'a' to 'z'.
+        """Character ranges in the form of tuples ``(start, end)``. Each range is
+            inclusive, meaning both start and end characters are included.
+            For example, :py:data:`("a", "z")` includes all lowercase letters
+            from :py:data:`"a"` to :py:data:`"z"`.
         """
         self.negate: bool = negate
         """Negate the character range."""
@@ -142,7 +144,7 @@ class CharRange(Grammar):
 
             >>> from grammatica.grammar import CharRange
             >>> g = CharRange([])
-            >>> rule.render() is None
+            >>> g.render() is None
             True
         """
         if len(self.char_ranges) == 0:
@@ -267,7 +269,7 @@ class CharRange(Grammar):
         """Convert a range of ordinals to a range of characters.
 
         Args:
-            ord_range (tuple[int, int]): Ordinal range in the form of (start, end).
+            ord_range (tuple[int, int]): Ordinal range in the form of ``(start, end)``.
                 The range is inclusive, meaning both start and end ordinals are included.
                 For example, (97, 122) includes all lowercase letters from 'a' to 'z'.
 
@@ -326,7 +328,7 @@ class CharRange(Grammar):
             ords (Iterable[int]): Ordinals to generate ordinal ranges from.
 
         Yields:
-            tuple[int, int]: Ordinal range in the form of (start, end). The range
+            tuple[int, int]: Ordinal range in the form of ``(start, end)``. The range
                 is inclusive, meaning both start and end ordinals are included.
                 For example, (97, 122) includes all lowercase letters from 'a' to 'z'.
         """

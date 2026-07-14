@@ -16,7 +16,7 @@ __all__ = [
 
 
 def escape_char(char: str) -> str:
-    r"""Create the Unicode escape sequence for a character.
+    r"""Return the Unicode escape sequence for a character.
 
     Args:
         char (str): Character to escape.

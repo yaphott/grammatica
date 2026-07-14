@@ -116,7 +116,8 @@ class JSONArray(GroupJSONComposition, Generic[V]):
                 ),
                 quantifier=(2, 5),
                 item_ws=None,
-                key_ws=None
+                key_ws=None,
+                multiline_item_ws=False
             )
             >>> g = comp.grammar()
             >>> print(g.as_string(indent=4))
@@ -225,7 +226,7 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
     Each value in the JSON array will conform to the corresponding grammar provided.
 
     Note:
-        Each value to match is coerced to JSON composition if it is not already
+        Each value to match is coerced to a JSON composition if it is not already
         an instance of ``Grammar`` or ``Composition``.
 
     Args:
@@ -286,8 +287,14 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
 
             >>> from grammatica.builder.json_ import JSONArrayLiteral
             >>> comp = JSONArrayLiteral(["apple", "banana", "cherry"])
-            >>> comp
-            JSONArrayLiteral(values=['apple', 'banana', 'cherry'], quantifier=(1, 1), item_ws=None, key_ws=None)
+            >>> print(comp.as_string(indent=4))
+            JSONArrayLiteral(
+                values=['apple', 'banana', 'cherry'],
+                quantifier=(1, 1),
+                item_ws=None,
+                key_ws=None,
+                multiline_item_ws=True
+            )
             >>> g = comp.grammar()
             >>> print(g.as_string(indent=4))
             And(

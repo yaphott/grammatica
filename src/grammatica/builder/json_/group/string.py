@@ -131,7 +131,7 @@ class JSONString(GroupJSONComposition):
                             ),
                             And(
                                 subexprs=[
-                                    String(value='\\\\'),
+                                    String(value='\\'),
                                     Or(
                                         subexprs=[
                                             CharRange(

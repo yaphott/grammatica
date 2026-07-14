@@ -105,8 +105,18 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
             ...         "is_hobbit": True,
             ...     }
             ... )
-            >>> comp
-            JSONObject(value={'name': 'Samwise Gamgee', 'age': 38, 'is_hobbit': True}, n=(1, 1), item_ws=None, key_ws=None)
+            >>> print(comp.as_string(indent=4))
+            JSONObject(
+                value=[
+                    ('name', 'Samwise Gamgee'),
+                    ('age', 38),
+                    ('is_hobbit', True)
+                ],
+                quantifier=(1, 1),
+                item_ws=None,
+                key_ws=None,
+                multiline_item_ws=False
+            )
             >>> g = comp.grammar()
             >>> print(g.as_string(indent=4))
             And(
