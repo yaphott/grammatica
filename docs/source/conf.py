@@ -115,15 +115,18 @@ def linkcode_resolve(domain: str, info: dict[str, str]) -> str | None:
     else:
         line_spec = ""
 
-    return "/".join(
-        (
-            REPO_URL,
-            "blob",
-            ref,
-            "src",
-            "grammatica",
-            func_path.as_posix() + line_spec,
-        ),
+    return (
+        "/".join(
+            (
+                REPO_URL,
+                "blob",
+                ref,
+                "src",
+                "grammatica",
+                *func_path.parts,
+            )
+        )
+        + line_spec
     )
 
 
