@@ -217,6 +217,10 @@ select = [
     "N",
 ]
 unfixable = []
+typing-modules = [
+    "grammatica.type_aliases",
+    "grammatica.*.type_aliases",
+]
 ignore = [
     # import-outside-toplevel
     "PLC0415",
@@ -240,6 +244,8 @@ ignore = [
     "E501",
     # missing-trailing-comma
     "COM812",
+    # static-join-to-f-string
+    "FLY002",
 ]
 future-annotations = true
 logger-objects = []
@@ -310,6 +316,12 @@ strict-checking = true
 [tool.ruff.lint.pylint]
 allow-magic-value-types = ["str", "bytes", "int"]
 
+[tool.ruff.lint.flake8-boolean-trap]
+extend-allowed-calls = [
+    "grammatica.builder.json_.JSONBooleanLiteral",
+    "grammatica.builder.json_.boolean.JSONBooleanLiteral",
+]
+
 [tool.ruff.format]
 docstring-code-format = true
 docstring-code-line-length = 80
@@ -355,8 +367,28 @@ combine_as_imports = false
 honor_case_in_force_sorted_sections = true
 combine_star = false
 star_first = true
-sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
-# skip_glob = []
+known_pre_libs = []
+known_pre_core = [
+    "grammatica.errors",
+    "grammatica.*.errors",
+]
+known_dtypes = [
+    "grammatica.type_aliases",
+    "grammatica.*.type_aliases",
+]
+known_post_core = []
+sections = [
+    "FUTURE",
+    "STDLIB",
+    "THIRDPARTY",
+    "PRE_LIBS",
+    "PRE_CORE",
+    "DTYPES",
+    "FIRSTPARTY",
+    "POST_CORE",
+    "LOCALFOLDER",
+]
+skip_glob = []
 
 [tool.pytest.ini_options]
 minversion = "9.0.1"
