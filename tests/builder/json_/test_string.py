@@ -21,6 +21,12 @@ if TYPE_CHECKING:
     from typing import Any
 
 
+def test_json_string_literal_copies_value() -> None:
+    choices = ["frodo", "sam"]
+    comp = JSONStringLiteral(choices, ensure_ascii=False)
+    assert (comp.value == comp.value) and (comp.value is not choices)
+
+
 @pytest.mark.parametrize(
     "test_case",
     [
