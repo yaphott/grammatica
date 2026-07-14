@@ -11,8 +11,9 @@ from typing import (
     cast,
 )
 
-from grammatica.builder.json_.group.base import GroupJSONComposition
 from grammatica.builder.json_.type_aliases import JSONItemLike
+
+from grammatica.builder.json_.group.base import GroupJSONComposition
 from grammatica.builder.json_.utils import build_json_grammar
 from grammatica.grammar.group.and_ import And
 from grammatica.grammar.string import String

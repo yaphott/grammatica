@@ -17,7 +17,7 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
-    from typing import Any, TypeGuard
+    from typing import Any
 
     from grammatica.grammar.base import Grammar
     from grammatica.grammar.derivation_rule import DerivationRule
@@ -63,10 +63,6 @@ class Composition(Component, ABC):
         raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
 
 
-def is_composition(value: Any) -> TypeGuard[Composition]:  # noqa: D103
-    return isinstance(value, Composition)
-
-
 class RuleBuilder(Component, ABC):
     """Base class for rule builders."""
 
@@ -103,7 +99,7 @@ class RuleBuilder(Component, ABC):
         Returns:
             str: Rendered expression.
         """
-        rules = self.build(value)
+        rules: list[DerivationRule[Grammar]] = self.build(value)
         rendered = ""
         for rule in rules:
             rendered_rule = rule.render(full=True, wrap=False)

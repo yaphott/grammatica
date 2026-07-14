@@ -12,7 +12,7 @@ from typing import (
     cast,
 )
 
-from grammatica.builder.json_.type_aliases import JSONKeyLike, JSONItemLike
+from grammatica.builder.json_.type_aliases import JSONItemLike, JSONKeyLike
 
 from grammatica.builder.json_.group.base import GroupJSONComposition
 from grammatica.builder.json_.utils import build_json_grammar

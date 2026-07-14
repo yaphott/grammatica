@@ -14,7 +14,7 @@ except ImportError:
 
 def test_group_grammar_equals_same_instance() -> None:
     grammar: NoOpGroupGrammar[Grammar] = NoOpGroupGrammar([])
-    assert grammar == grammar
+    assert grammar == grammar  # noqa: PLR0124
 
 
 @pytest.mark.parametrize(

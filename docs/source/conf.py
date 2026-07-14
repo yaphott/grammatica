@@ -102,12 +102,14 @@ def linkcode_resolve(domain: str, info: dict[str, str]) -> str | None:
     if not module.__name__.startswith(f"{grammatica.__name__}."):
         return None
 
+    ref: str
     if ".dev" in grammatica.__version__:
         ref = "main"
     else:
         ref = "v" + ".".join(grammatica.__version__.split(".")[:3])
 
     source, line_n = inspect.getsourcelines(obj)
+    line_spec: str
     if line_n:
         line_spec = f"#L{line_n}-L{line_n + len(source) - 1}"
     else:

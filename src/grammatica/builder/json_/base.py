@@ -263,8 +263,8 @@ class JSONRuleBuilder(RuleBuilder):
         from grammatica.builder.json_.utils import build_json_grammar
 
         rules: list[DerivationRule[Grammar]] = []
-        item_ws_rule = None
-        key_ws_rule = None
+        item_ws_rule: DerivationRule[Grammar] | None = None
+        key_ws_rule: DerivationRule[Grammar] | None = None
         if not self.compact:
             item_ws_rule = DerivationRule(
                 "item-ws",
