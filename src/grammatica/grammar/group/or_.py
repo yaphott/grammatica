@@ -438,6 +438,14 @@ class Or(GroupGrammar[G_co]):
 
         return Or(subexprs, quantifier=quantifier)
 
+    def attrs_dict(self) -> dict[str, Any]:
+        """Return instance attributes of the composition.
+
+        Returns:
+            dict[str, Any]: Dictionary of attribute names and values.
+        """
+        return super().attrs_dict()
+
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the grammar.
 

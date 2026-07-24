@@ -239,7 +239,7 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
             k: other_attrs[k] for k in sorted(other_attrs)
         }
 
-    @override
+    @abstractmethod
     def attrs_dict(self) -> dict[str, Any]:
         """Return instance attributes of the grammar.
 
