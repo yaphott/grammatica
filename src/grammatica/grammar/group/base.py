@@ -102,14 +102,14 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
     def render(
         self,
         *,
-        wrap: bool = True,
-        **kwargs: Unpack[_UnusedGroupGrammarRenderKwargs],
+        wrap: bool = False,
+        **_kwargs: Unpack[_UnusedGroupGrammarRenderKwargs],
     ) -> str | None:
         """Render the grammar as a regular expression.
 
         Args:
             wrap (bool, optional): If True, wrap the expression in parentheses.
-                If False, do not wrap the expression in parentheses Defaults to True.
+                If False, do not wrap the expression in parentheses Defaults to False.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -120,8 +120,7 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
         expr = ""
         found = False
         for subexpr in self.subexprs:
-            kwargs["full"] = False
-            rendered = subexpr.render(wrap=True, **kwargs)
+            rendered = subexpr.render(wrap=True, full=False)
             if rendered is not None:
                 if found:
                     expr += self.separator

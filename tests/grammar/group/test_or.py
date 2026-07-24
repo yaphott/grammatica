@@ -182,7 +182,7 @@ def test_or_simplify(test_case: dict[str, Any]) -> None:
         {
             "description": "Or with multiple subexpressions",
             "grammar": Or([String("a"), String("b")]),
-            "expected": '("a" | "b")',
+            "expected": '"a" | "b"',
         },
         {
             "description": "Or with multiple subexpressions and (0, 1) quantifier",

@@ -113,14 +113,14 @@ class And(GroupGrammar[G_co]):
     def render(
         self,
         *,
-        wrap: bool = True,
-        **kwargs: Unpack[_UnusedAndRenderKwargs],
+        wrap: bool = False,
+        **_kwargs: Unpack[_UnusedAndRenderKwargs],
     ) -> str | None:
         """Render the grammar as a regular expression.
 
         Args:
             wrap (bool, optional): If True, wrap the expression in parentheses.
-                If False, do not wrap the expression in parentheses Defaults to True.
+                If False, do not wrap the expression in parentheses Defaults to False.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -202,7 +202,7 @@ class And(GroupGrammar[G_co]):
             >>> print(g.render())
             None
         """
-        return super().render(wrap=wrap, **kwargs)
+        return super().render(wrap=wrap)
 
     def needs_wrapped(self) -> bool:
         """Check if the expression needs to be wrapped in parentheses.

@@ -37,7 +37,7 @@ class RenderWrapKwargs(TypedDict, total=False):
 
     Args:
         wrap (bool, optional): If True, wrap the expression in parentheses.
-            If False, do not wrap the expression in parentheses Defaults to True.
+            If False, do not wrap the expression in parentheses.
     """
 
     wrap: bool
@@ -47,7 +47,8 @@ class RenderFullKwargs(TypedDict, total=False):
     """Keyword arguments for rendering grammars that have short and full variations.
 
     Args:
-        full (bool): Render the full variation of the grammar.
+        full (bool, optional): If True, Render the full variation of the grammar.
+            If False, render the minimal variation of the grammar.
     """
 
     full: bool
@@ -57,9 +58,10 @@ class GrammarRenderKwargs(RenderFullKwargs, RenderWrapKwargs, total=False):
     """Keyword arguments for rendering grammars.
 
     Args:
-        full (bool): Render the full variation of the grammar.
+        full (bool, optional): If True, Render the full variation of the grammar.
+            If False, render the minimal variation of the grammar.
         wrap (bool, optional): If True, wrap the expression in parentheses.
-            If False, do not wrap the expression in parentheses Defaults to True.
+            If False, do not wrap the expression in parentheses.
     """
 
 

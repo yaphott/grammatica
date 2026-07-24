@@ -107,16 +107,16 @@ class DerivationRule(Grammar, Generic[G]):
         self,
         *,
         full: bool = True,
-        wrap: bool = True,
-        **kwargs: Unpack[_UnusedDerivationRuleRenderKwargs],
+        wrap: bool = False,
+        **_kwargs: Unpack[_UnusedDerivationRuleRenderKwargs],
     ) -> str | None:
         """Render the grammar as a regular expression.
 
         Args:
-            full (bool, optional): Render the full variation of the grammar.
-                Defaults to True.
+            full (bool, optional): If True, Render the full variation of the grammar.
+                If False, render the minimal variation of the grammar. Defaults to True.
             wrap (bool, optional): If True, wrap the expression in parentheses.
-                If False, do not wrap the expression in parentheses Defaults to True.
+                If False, do not wrap the expression in parentheses Defaults to False.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -144,6 +144,17 @@ class DerivationRule(Grammar, Generic[G]):
             ...     Or([String("true"), String("false")]),
             ... )
             >>> print(rule.render())
+            bool ::= "true" | "false"
+
+            Force wrapping the grammar by providing :py:obj:`True` to the ``wrap`` argument
+
+            >>> from grammatica.grammar import DerivationRule, String
+            >>> from grammatica.grammar.group import Or
+            >>> rule = DerivationRule(
+            ...     "bool",
+            ...     Or([String("true"), String("false")]),
+            ... )
+            >>> print(rule.render(wrap=True))
             bool ::= ("true" | "false")
 
             Derivation rules without a valid expression (``value`` is :py:obj:`None`)
@@ -156,7 +167,7 @@ class DerivationRule(Grammar, Generic[G]):
         """
         if self.value is None:
             return None
-        rendered = self.value.render(full=False, wrap=wrap, **kwargs)
+        rendered = self.value.render(full=False, wrap=wrap)
         if rendered is None:
             return None
         if not full:

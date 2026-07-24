@@ -21,17 +21,17 @@ class EqualsCheckQuantifierKwargs(TypedDict, total=False):
     """Keyword arguments for equality checks that include quantifiers.
 
     Args:
-        check_quantifier (bool): Include the quantifier in the comparison.
+        check_quantifier (bool, optional): Include the quantifier in the comparison.
     """
 
     check_quantifier: bool
 
 
-class _ComponentEqualsKwargs(EqualsCheckQuantifierKwargs, total=False):
+class _UnusedComponentEqualsKwargs(EqualsCheckQuantifierKwargs, total=False):
     """Keyword arguments for component equality checks.
 
     Args:
-        check_quantifier (bool): Include the quantifier in the comparison.
+        check_quantifier (bool, optional): Include the quantifier in the comparison.
     """
 
 
@@ -110,7 +110,7 @@ class Component(ABC):
     def __str__(self) -> str:
         return self.as_string(indent=None)
 
-    def equals(self, other: object, **_kwargs: Unpack[_ComponentEqualsKwargs]) -> bool:
+    def equals(self, other: object, **_kwargs: Unpack[_UnusedComponentEqualsKwargs]) -> bool:
         """Check equality with another value.
 
         Args:
