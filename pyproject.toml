@@ -368,10 +368,7 @@ honor_case_in_force_sorted_sections = true
 combine_star = false
 star_first = true
 known_pre_libs = []
-known_pre_core = [
-    "grammatica.errors",
-    "grammatica.*.errors",
-]
+known_pre_core = []
 known_dtypes = [
     "grammatica.type_aliases",
     "grammatica.*.type_aliases",

@@ -13,9 +13,6 @@ The following subpackages are public.
 - ``grammatica.builder``: Classes and utilities for building grammars.
 - ``grammatica.utils``: Utility functions used throughout the library.
 
-..
-    - ``grammatica.errors``: Custom exception and warnings classes that are raised by grammatica.
-
 .. warning::
 
    The ``grammatica.base`` top-level module is PRIVATE. Stable functionality in
