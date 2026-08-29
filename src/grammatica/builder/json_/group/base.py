@@ -30,7 +30,7 @@ class GroupJSONComposition(JSONComposition, ABC):
         quantifier (int | tuple[int, int | None]): Minimum and maximum repetitions the grammar must match.
         item_ws (Grammar | None): Whitespace grammar between items.
         key_ws (Grammar | None): Whitespace grammar between keys and values.
-        multiline_item_ws (bool): If True, include leading and trailing item whitespace
+        is_multiline (bool): If True, include leading and trailing item whitespace
             grammars. If False, exclude leading and trailing item whitespace grammars.
 
     Raises:
@@ -39,7 +39,7 @@ class GroupJSONComposition(JSONComposition, ABC):
         ValueError: If the quantifier lower bound is greater than quantifier upper bound.
     """
 
-    __slots__: tuple[str, ...] = ("item_ws", "key_ws", "multiline_item_ws", "quantifier")
+    __slots__: tuple[str, ...] = ("is_multiline", "item_ws", "key_ws", "quantifier")
 
     def __init__(
         self,
@@ -47,7 +47,7 @@ class GroupJSONComposition(JSONComposition, ABC):
         quantifier: int | tuple[int, int | None],
         item_ws: Grammar | None,
         key_ws: Grammar | None,
-        multiline_item_ws: bool,
+        is_multiline: bool,
     ) -> None:
         super().__init__()
 
@@ -75,7 +75,7 @@ class GroupJSONComposition(JSONComposition, ABC):
         """Whitespace grammar between items."""
         self.key_ws: Grammar | None = key_ws
         """Whitespace grammar between keys and values."""
-        self.multiline_item_ws: bool = multiline_item_ws
+        self.is_multiline: bool = is_multiline
         """If True, include leading and trailing item whitespace grammars. If False,
         exclude leading and trailing item whitespace grammars."""
 
@@ -90,7 +90,7 @@ class GroupJSONComposition(JSONComposition, ABC):
             "quantifier": self.quantifier,
             "item_ws": self.item_ws,
             "key_ws": self.key_ws,
-            "multiline_item_ws": self.multiline_item_ws,
+            "is_multiline": self.is_multiline,
         } | super().attrs_dict()
 
     @abstractmethod
@@ -104,7 +104,7 @@ class GroupJSONComposition(JSONComposition, ABC):
             ("quantifier", self.quantifier),
             ("item_ws", self.item_ws),
             ("key_ws", self.key_ws),
-            ("multiline_item_ws", self.multiline_item_ws),
+            ("is_multiline", self.is_multiline),
             *super()._members(),
         )
 

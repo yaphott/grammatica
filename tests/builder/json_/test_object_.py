@@ -88,7 +88,7 @@ def test_json_object_copies_value() -> None:
                 {"a": 0, "b": 1, "c": 2},
                 item_ws=String("\n  "),
                 key_ws=String(" "),
-                multiline_item_ws=True,
+                is_multiline=True,
             ),
             "expected": And(
                 [
@@ -127,14 +127,14 @@ def test_json_object_attrs_dict() -> None:
         {"a": zero_grammar, "b": 1},
         item_ws=item_ws,
         key_ws=key_ws,
-        multiline_item_ws=True,
+        is_multiline=True,
     )
     expected: dict[str, Any] = {
         "value": [("a", zero_grammar), ("b", 1)],
         "quantifier": (1, 1),
         "item_ws": item_ws,
         "key_ws": key_ws,
-        "multiline_item_ws": True,
+        "is_multiline": True,
     }
     actual = comp.attrs_dict()
     assert actual == expected
@@ -151,10 +151,18 @@ def test_json_object_as_string() -> None:
         {"a": 0},
         item_ws=item_ws,
         key_ws=key_ws,
-        multiline_item_ws=True,
+        is_multiline=True,
     )
-    expected = (
-        "JSONObject(value=[('a', 0)], quantifier=(1, 1), item_ws=String(value='\\n  '), key_ws=String(value=' '), multiline_item_ws=True)"
+    expected = "".join(
+        (
+            "JSONObject(",
+            "value=[('a', 0)], ",
+            "quantifier=(1, 1), ",
+            "item_ws=String(value='\\n  '), ",
+            "key_ws=String(value=' '), ",
+            "is_multiline=True",
+            ")",
+        )
     )
     actual = comp.as_string(indent=None)
     assert actual == expected, "\n".join(
@@ -172,7 +180,7 @@ def test_json_object_as_string() -> None:
             "    quantifier=(1, 1),",
             "    item_ws=String(value='\\n  '),",
             "    key_ws=String(value=' '),",
-            "    multiline_item_ws=True",
+            "    is_multiline=True",
             ")",
         )
     )
@@ -192,7 +200,7 @@ def test_json_object_copy() -> None:
         [("a", 0), (String("'b'"), String("1"))],
         item_ws=item_ws,
         key_ws=key_ws,
-        multiline_item_ws=True,
+        is_multiline=True,
     )
     copy = comp.copy()
     assert copy == comp
@@ -220,7 +228,7 @@ def test_json_object_copy_memoized() -> None:
         [("a", 0), (String("'b'"), String("1"))],
         item_ws=item_ws,
         key_ws=key_ws,
-        multiline_item_ws=True,
+        is_multiline=True,
     )
     copy = comp.copy(memo={id(comp): comp})
     assert copy is comp

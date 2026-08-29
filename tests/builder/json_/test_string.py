@@ -191,7 +191,7 @@ def test_json_string_attrs_dict() -> None:
         "quantifier": (1, None),
         "item_ws": None,
         "key_ws": None,
-        "multiline_item_ws": False,
+        "is_multiline": False,
     }
     actual = comp.attrs_dict()
     assert actual == expected
@@ -200,9 +200,31 @@ def test_json_string_attrs_dict() -> None:
 
 def test_json_string_as_string() -> None:
     comp = JSONString(quantifier=(0, None))
-    expected = "JSONString(quantifier=(0, None), item_ws=None, key_ws=None, multiline_item_ws=False)"
+    expected = "JSONString(quantifier=(0, None), item_ws=None, key_ws=None, is_multiline=False)"
     actual = comp.as_string(indent=None)
-    assert actual == expected
+    assert actual == expected, "\n".join(
+        (
+            f"Expected: {expected!s}",
+            f"Actual: {actual!s}",
+        )
+    )
+    expected = "\n".join(
+        (
+            "JSONString(",
+            "    quantifier=(0, None),",
+            "    item_ws=None,",
+            "    key_ws=None,",
+            "    is_multiline=False",
+            ")",
+        )
+    )
+    actual = comp.as_string(indent=4)
+    assert actual == expected, "\n".join(
+        (
+            f"Expected: {expected!s}",
+            f"Actual: {actual!s}",
+        )
+    )
 
 
 def test_json_string_copy() -> None:
