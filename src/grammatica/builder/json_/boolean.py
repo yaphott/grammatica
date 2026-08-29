@@ -27,7 +27,22 @@ class JSONBoolean(JSONComposition):
         that constructs a grammar to match a specific boolean value.
     """
 
+    _instance: ClassVar[Self | None] = None
     __slots__: tuple[str, ...] = ()
+
+    def __new__(cls: type[Self]) -> Self:  # noqa: D102
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+        return cls._instance
+
+    @classmethod
+    def instance(cls) -> Self | None:
+        """Return the singleton instance.
+
+        Returns:
+            JSONBoolean | None: Singleton instance, or None if not instantiated.
+        """
+        return cls._instance
 
     def __init__(self) -> None:
         super().__init__()

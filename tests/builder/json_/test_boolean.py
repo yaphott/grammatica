@@ -21,6 +21,12 @@ if TYPE_CHECKING:
     from typing import Any
 
 
+def test_json_boolean_singleton() -> None:
+    comp1 = JSONBoolean()
+    comp2 = JSONBoolean()
+    assert comp1 is comp1.instance() is comp2 is comp2.instance()
+
+
 @pytest.mark.parametrize(
     "test_case",
     [
@@ -146,7 +152,7 @@ def test_json_boolean_copy() -> None:
     comp = JSONBoolean()
     copy = comp.copy()
     assert copy == comp
-    assert copy is not comp
+    assert copy is comp
 
 
 def test_json_boolean_copy_memoized() -> None:
