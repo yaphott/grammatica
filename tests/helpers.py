@@ -13,7 +13,7 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Hashable, Sequence
     from typing import Any
 
 
@@ -21,15 +21,17 @@ class NoOpGrammar(Grammar):
     def __init__(self) -> None:
         pass
 
-    def render(self, **kwargs: Any) -> None:
+    def render(self, **_kwargs: Any) -> None:
         return None
 
     def simplify(self) -> None:
         return None
 
     def attrs_dict(self) -> dict[str, Any]:
-        attrs: dict[str, Any] = super().attrs_dict()
-        return attrs
+        return super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        return super()._members()
 
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         memo = memo or {}
@@ -51,8 +53,10 @@ class NoOpGrammarAlt(Grammar):
         return None
 
     def attrs_dict(self) -> dict[str, Any]:
-        attrs: dict[str, Any] = super().attrs_dict()
-        return attrs
+        return super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        return super()._members()
 
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         memo = memo or {}
@@ -87,8 +91,10 @@ class NoOpGroupGrammar(GroupGrammar[G_co]):
         return False
 
     def attrs_dict(self) -> dict[str, Any]:
-        attrs: dict[str, Any] = super().attrs_dict()
-        return attrs
+        return super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        return super()._members()
 
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         memo = memo or {}

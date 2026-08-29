@@ -19,7 +19,7 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Hashable, Sequence
     from typing import Any
 
 
@@ -94,6 +94,14 @@ class JSONString(GroupJSONComposition):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return super()._members()
 
     def grammar(
         self,
@@ -255,6 +263,18 @@ class JSONStringLiteral(JSONComposition):
             "value": self.value,
             "ensure_ascii": self.ensure_ascii,
         } | super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            ("value", tuple(self.value)),
+            ("ensure_ascii", self.ensure_ascii),
+            *super()._members(),
+        )
 
     def grammar(self) -> String | And[String | Or[String]]:
         """Construct a grammar for the composition.

@@ -2,17 +2,35 @@
 
 from __future__ import annotations
 
+from collections.abc import Hashable
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    TypeVar,
+)
+
+from grammatica.type_aliases import PyScalar
+
+from grammatica.base import Component
 
 if TYPE_CHECKING:
-    from grammatica.base import Component
+    from typing import overload
 
 
 __all__ = [
+    "coerce_to_hashable",
     "escape_char",
     "value_to_string",
 ]
+
+
+_T = TypeVar("_T", bound=Any)
+_T_co = TypeVar("_T_co", bound=Any, covariant=True)
+
+_HashableT = TypeVar("_HashableT", bound=Hashable)
+_PyScalarT = TypeVar("_PyScalarT", bound=PyScalar)
+_ComponentT = TypeVar("_ComponentT", bound=Component)
 
 
 def escape_char(char: str) -> str:
@@ -206,3 +224,111 @@ def value_to_string(
         case _:
             raise TypeError(f"Unsupported type: {type(value).__name__!r}")
     return result
+
+
+if TYPE_CHECKING:
+
+    @overload
+    def coerce_to_hashable(value: bytearray) -> tuple[type[bytearray], bytes]: ...
+    @overload
+    def coerce_to_hashable(value: _PyScalarT) -> _PyScalarT: ...
+    @overload
+    def coerce_to_hashable(
+        value: list[_T_co],
+    ) -> tuple[type[list[_T_co]], tuple[Hashable, ...]]: ...
+    @overload
+    def coerce_to_hashable(
+        value: tuple[_T, ...],
+    ) -> tuple[type[tuple[_T, ...]], tuple[Hashable, ...]]: ...
+    @overload
+    def coerce_to_hashable(
+        value: set[_HashableT],
+    ) -> tuple[type[set[_HashableT]], frozenset[_HashableT]]: ...
+    @overload
+    def coerce_to_hashable(value: frozenset[_HashableT]) -> frozenset[_HashableT]: ...
+    @overload
+    def coerce_to_hashable(
+        value: dict[_HashableT, _T],
+    ) -> tuple[type[dict[_HashableT, _T]], tuple[tuple[_HashableT, Hashable], ...]]: ...
+    @overload
+    def coerce_to_hashable(value: _ComponentT) -> _ComponentT: ...
+    @overload
+    def coerce_to_hashable(
+        value: (  # noqa: FBT001
+            (None | bool | int | float | complex | str | bytes)
+            | bytearray
+            | list[_T_co]
+            | tuple[_T, ...]
+            | set[_HashableT]
+            | frozenset[_HashableT]
+            | dict[_HashableT, _T]
+            | Component
+        ),
+    ) -> Hashable: ...
+
+
+def coerce_to_hashable(
+    value: (  # noqa: FBT001
+        (None | bool | int | float | complex | str | bytes)
+        | bytearray
+        | list[_T_co]
+        | tuple[_T, ...]
+        | set[_HashableT]
+        | frozenset[_HashableT]
+        | dict[_HashableT, _T]
+        | Component
+    ),
+) -> Hashable:
+    """Coerce a value to be hashable.
+
+    Args:
+        value (None | bool | int | float | complex | str | bytes | bytearray | list[Any] | tuple[Any, ...] | set[Hashable] | frozenset[Hashable] | dict[Hashable, Any] | Component:
+            Value to coerce.
+
+    Returns:
+        Hashable: Value coerced to hashable.
+
+    Raises:
+        ValueError: If the type of the value is unsupported.
+    """
+    from grammatica.base import Component
+
+    coerced: (
+        (None | bool | int | float | complex | str | bytes)
+        | tuple[type[bytearray], bytes]
+        | tuple[type[list[_T_co]], tuple[Hashable, ...]]
+        | tuple[type[tuple[_T, ...]], tuple[Hashable, ...]]
+        | tuple[type[set[_HashableT]], frozenset[_HashableT]]
+        | frozenset[_HashableT]
+        | tuple[type[dict[_HashableT, _T]], tuple[tuple[_HashableT, Hashable], ...]]
+        | Component
+    )
+    match value:
+        case None | bool() | int() | float() | complex() | str() | bytes():
+            coerced = value
+        case bytearray():
+            coerced = (type(value), bytes(value))
+        case list():
+            coerced = (
+                type(value),
+                tuple(map(coerce_to_hashable, value)),
+            )
+        case tuple():
+            coerced = (
+                type(value),
+                tuple(map(coerce_to_hashable, value)),
+            )
+        case set():
+            coerced = (type(value), frozenset(value))
+        case frozenset():
+            coerced = value
+        case dict():
+            coerced = (
+                type(value),
+                tuple((k, coerce_to_hashable(v)) for k, v in value.items()),
+            )
+        case Component():
+            coerced = value
+        case _:
+            raise TypeError(f"Unsupported type: {type(value).__name__!r}")
+    return coerced

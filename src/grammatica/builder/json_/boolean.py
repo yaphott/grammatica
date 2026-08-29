@@ -14,8 +14,9 @@ if sys.version_info >= (3, 11):
 else:
     from typing_extensions import Self
 
+
 if TYPE_CHECKING:
-    from typing import Any
+    from collections.abc import Hashable
 
 
 class JSONBoolean(JSONComposition):
@@ -38,6 +39,14 @@ class JSONBoolean(JSONComposition):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return super()._members()
 
     def grammar(self) -> Or[String]:
         """Construct a grammar for the composition.
@@ -104,6 +113,14 @@ class JSONBooleanLiteral(JSONComposition):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return {"value": self.value} | super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (("value", self.value), *super()._members())
 
     def grammar(self) -> String:
         """Construct a grammar for the composition.

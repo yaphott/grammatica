@@ -16,22 +16,19 @@ if TYPE_CHECKING:
 
 
 __all__ = [
-    "JSONArrayLike",
-    "JSONItemLike",
-    "JSONKeyLike",
-    "JSONObjectLike",
-    "JSONPrimitive",
+    "JSONComposite",
+    "JSONObjectKey",
+    "JSONScalar",
+    "JSONValue",
 ]
 
-
-JSONItemLike = TypeAliasType(
-    "JSONItemLike",
-    "JSONObjectLike | JSONArrayLike | JSONPrimitive | Grammar | Composition",
+JSONValue = TypeAliasType("JSONValue", "JSONScalar | JSONComposite")
+JSONScalar = TypeAliasType(
+    "JSONScalar",
+    "str | bool | int | float | None | Grammar | Composition",
 )
-JSONPrimitive = TypeAliasType(
-    "JSONPrimitive",
-    str | bool | int | float | None,
+JSONObjectKey = TypeAliasType("JSONObjectKey", "str | Grammar | Composition")
+JSONComposite = TypeAliasType(
+    "JSONComposite",
+    "list[JSONValue] | dict[JSONObjectKey, JSONValue]",
 )
-JSONKeyLike = TypeAliasType("JSONKeyLike", "str | Grammar | Composition")
-JSONObjectLike = TypeAliasType("JSONObjectLike", dict[JSONKeyLike, JSONItemLike])
-JSONArrayLike = TypeAliasType("JSONArrayLike", list[JSONItemLike])

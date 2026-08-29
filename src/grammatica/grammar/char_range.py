@@ -23,9 +23,17 @@ if sys.version_info >= (3, 11):
     from typing import Self, Unpack
 else:
     from typing_extensions import Self, Unpack
+if sys.version_info >= (3, 12):
+    from typing import override
+else:
+    from typing_extensions import override
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator
+    from collections.abc import (
+        Hashable,
+        Iterable,
+        Iterator,
+    )
     from typing import Any
 
 
@@ -118,8 +126,23 @@ class CharRange(Grammar):
         self.negate: bool = negate
         """Negate the character range."""
 
-    def render(self, **_kwargs: Unpack[_UnusedCharRangeRenderKwargs]) -> str | None:
+    def render(
+        self,
+        *,
+        enable_cache: bool = True,
+        cache: dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]
+        | None = None,
+        **_kwargs: Unpack[_UnusedCharRangeRenderKwargs],
+    ) -> str | None:
         """Render the grammar as a regular expression.
+
+        Args:
+            enable_cache (bool, optional): If True, cache rendered grammar expressions
+                for all grammars and their render arguments. If False, render all
+                grammar expressions without caching. Defaults to True.
+            cache (dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None] | None, optional):
+                Cache to store rendered grammar expressions for grammars and their
+                render arguments. Defaults to None.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -147,28 +170,47 @@ class CharRange(Grammar):
             >>> g.render() is None
             True
         """
-        if len(self.char_ranges) == 0:
-            return None
-        ords: frozenset[int] = frozenset(
-            chain.from_iterable(
-                range(ord(cstart), ord(cend) + 1) for cstart, cend in self.char_ranges
+        key: tuple[Grammar, tuple[tuple[str, Hashable], ...]] | None
+        if enable_cache:
+            key = (self, ())
+            if cache is None:
+                cache = {}
+            if key in cache:
+                return cache[key]
+        else:
+            key = None
+        rendered: str | None
+        if len(self.char_ranges) < 1:
+            rendered = None
+        else:
+            ords: frozenset[int] = frozenset(
+                chain.from_iterable(
+                    range(ord(cstart), ord(cend) + 1) for cstart, cend in self.char_ranges
+                )
             )
-        )
-        expr = "["
-        if self.negate:
-            expr += "^"
-        for start, end in self._iter_ords_to_ord_ranges(ords):
-            start_esc = self._escape_char(chr(start))
-            if start == end:
-                expr += start_esc
-                continue
-            end_esc = self._escape_char(chr(end))
-            if end == start + 1:
-                expr += f"{start_esc}{end_esc}"
-            else:
-                expr += f"{start_esc}-{end_esc}"
-        expr += "]"
-        return expr
+            rendered = "["
+            if self.negate:
+                rendered += "^"
+            for start, end in self._iter_ords_to_ord_ranges(ords):
+                start_esc = self._escape_char(chr(start))
+                if start == end:
+                    rendered += start_esc
+                    continue
+                end_esc = self._escape_char(chr(end))
+                if end == start + 1:
+                    rendered += f"{start_esc}{end_esc}"
+                else:
+                    rendered += f"{start_esc}-{end_esc}"
+            rendered += "]"
+        if enable_cache:
+            if TYPE_CHECKING:
+                key = cast("tuple[Grammar, tuple[tuple[str, Hashable], ...]]", key)
+                cache = cast(
+                    "dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]",
+                    cache,
+                )
+            cache[key] = rendered
+        return rendered
 
     def simplify(self) -> CharRange | String | None:
         """Simplify the grammar.
@@ -356,6 +398,18 @@ class CharRange(Grammar):
             "char_ranges": self.char_ranges,
             "negate": self.negate,
         } | super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the grammar.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            ("char_ranges", tuple(self.char_ranges)),
+            ("negate", self.negate),
+            *super()._members(),
+        )
 
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the grammar.

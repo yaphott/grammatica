@@ -11,12 +11,13 @@ from typing import (
     cast,
 )
 
-from grammatica.builder.json_.type_aliases import JSONItemLike
+from grammatica.builder.json_.type_aliases import JSONValue
 
 from grammatica.builder.json_.group.base import GroupJSONComposition
 from grammatica.builder.json_.utils import build_json_grammar
 from grammatica.grammar.group.and_ import And
 from grammatica.grammar.string import String
+from grammatica.utils import coerce_to_hashable
 
 if sys.version_info >= (3, 11):
     from typing import Self
@@ -24,13 +25,13 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Hashable, Sequence
     from typing import Any
 
     from grammatica.grammar.base import Grammar
 
 
-V = TypeVar("V", bound=JSONItemLike)
+V = TypeVar("V", bound=JSONValue)
 
 
 class JSONArray(GroupJSONComposition, Generic[V]):
@@ -43,7 +44,7 @@ class JSONArray(GroupJSONComposition, Generic[V]):
         an instance of ``Grammar`` or ``Composition``.
 
     Args:
-        value (JSONItemLike): Grammar or value to match for each item in the JSON array.
+        value (JSONValue): Value to match for each item in the JSON array.
         quantifier (int | tuple[int, int | None]): Minimum and maximum number of
             items in the array.
         item_ws (Grammar | None): Whitespace grammar between items. Defaults to None.
@@ -90,6 +91,17 @@ class JSONArray(GroupJSONComposition, Generic[V]):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return {"value": self.value} | super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            ("value", coerce_to_hashable(self.value)),
+            *super()._members(),
+        )
 
     def grammar(self) -> String | And[Grammar]:
         """Construct a grammar for the composition.
@@ -231,9 +243,9 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
         an instance of ``Grammar`` or ``Composition``.
 
     Args:
-        values (Sequence[JSONItemLike]): Value to match for each item in the JSON array.
-        item_ws (Grammar | None): Whitespace grammar between items. Defaults to None.
-        key_ws (Grammar | None): Whitespace grammar between keys and values. Defaults to None.
+        values (Sequence[JSONValue]): Value to match for each item in the JSON array.
+        item_ws (Grammar | None, optional): Whitespace grammar between items. Defaults to None.
+        key_ws (Grammar | None, optional): Whitespace grammar between keys and values. Defaults to None.
         multiline_item_ws (bool, optional): If True, include leading and trailing item whitespace
             grammars. If False, exclude leading and trailing item whitespace grammars.
             Defaults to False.
@@ -275,6 +287,17 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return {"values": self.values} | super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            ("values", tuple(map(coerce_to_hashable, self.values))),
+            *super()._members(),
+        )
 
     def grammar(self) -> String | And[Grammar]:
         """Construct a grammar for the composition.

@@ -14,7 +14,8 @@ else:
     from typing_extensions import Self, Unpack
 
 if TYPE_CHECKING:
-    from typing import Any, NoReturn
+    from collections.abc import Hashable
+    from typing import Any, TypeGuard
 
 
 class EqualsCheckQuantifierKwargs(TypedDict, total=False):
@@ -51,6 +52,15 @@ class Component(ABC):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return {}
+
+    @abstractmethod
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the component.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return ()
 
     @abstractmethod
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
@@ -128,5 +138,9 @@ class Component(ABC):
     def __eq__(self, other: object) -> bool:
         return self.equals(other)
 
-    def __hash__(self) -> NoReturn:
-        raise TypeError(f"unhashable type: {type(self).__name__!r}")
+    def __hash__(self) -> int:
+        return hash((type(self), self._members()))
+
+
+def is_component(value: Component | Any) -> TypeGuard[Component]:  # noqa: D103
+    return isinstance(value, Component)

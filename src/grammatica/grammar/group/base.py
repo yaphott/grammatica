@@ -24,13 +24,9 @@ if sys.version_info >= (3, 11):
     from typing import Self, Unpack
 else:
     from typing_extensions import Self, Unpack
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Hashable, Sequence
     from typing import (
         Any,
         ClassVar,
@@ -103,6 +99,9 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
         self,
         *,
         wrap: bool = False,
+        enable_cache: bool = True,
+        cache: dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]
+        | None = None,
         **_kwargs: Unpack[_UnusedGroupGrammarRenderKwargs],
     ) -> str | None:
         """Render the grammar as a regular expression.
@@ -110,29 +109,56 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
         Args:
             wrap (bool, optional): If True, wrap the expression in parentheses.
                 If False, do not wrap the expression in parentheses Defaults to False.
+            enable_cache (bool, optional): If True, cache rendered grammar expressions
+                for all grammars and their render arguments. If False, render all
+                grammar expressions without caching. Defaults to True.
+            cache (dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None] | None, optional):
+                Cache to store rendered grammar expressions for grammars and their
+                render arguments. Defaults to None.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
         """
+        key: tuple[Grammar, tuple[tuple[str, Hashable], ...]] | None
+        if enable_cache:
+            if cache is None:
+                cache = {}
+            key = (self, (("wrap", wrap),))
+            if key in cache:
+                return cache[key]
+        else:
+            key = None
+        rendered: str | None
         if len(self.subexprs) < 1:
-            return None
-        rendered_quantifier = self.render_quantifier()
-        expr = ""
-        found = False
-        for subexpr in self.subexprs:
-            rendered = subexpr.render(wrap=True, full=False)
-            if rendered is not None:
-                if found:
-                    expr += self.separator
-                expr += rendered
-                found = True
-        if not found:
-            return None
-        if self.needs_wrapped() and (wrap or rendered_quantifier):
-            expr = "(" + expr + ")"
-        if rendered_quantifier:
-            expr += rendered_quantifier
-        return expr
+            rendered = None
+        else:
+            rendered_quantifier = self.render_quantifier()
+            expr = ""
+            found = False
+            for subexpr in self.subexprs:
+                rendered = subexpr.render(wrap=True, full=False)
+                if rendered is not None:
+                    if found:
+                        expr += self.separator
+                    expr += rendered
+                    found = True
+            if not found:
+                rendered = None
+            else:
+                if self.needs_wrapped() and (wrap or rendered_quantifier):
+                    expr = "(" + expr + ")"
+                if rendered_quantifier:
+                    expr += rendered_quantifier
+                rendered = expr
+        if enable_cache:
+            if TYPE_CHECKING:
+                key = cast("tuple[Grammar, tuple[tuple[str, Hashable], ...]]", key)
+                cache = cast(
+                    "dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]",
+                    cache,
+                )
+            cache[key] = rendered
+        return rendered
 
     def render_quantifier(self) -> str:
         """Render the quantifier.
@@ -250,6 +276,19 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
             "subexprs": self.subexprs,
             "quantifier": self.quantifier,
         } | super().attrs_dict()
+
+    @abstractmethod
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the grammar.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            ("subexprs", tuple(self.subexprs)),
+            ("quantifier", self.quantifier),
+            *super()._members(),
+        )
 
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the grammar.

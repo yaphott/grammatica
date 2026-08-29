@@ -33,7 +33,7 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Hashable, Sequence
     from typing import Any, Literal
 
 
@@ -146,6 +146,26 @@ class JSONFloatLiteral(JSONComposition):
             "exponent_threshold_lower": self.exponent_threshold_lower,
             "exponent_threshold_upper": self.exponent_threshold_upper,
         } | super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            ("value", self.value),
+            ("precision", self.precision),
+            ("format_", self.format_),
+            ("trailing_zeros", self.trailing_zeros),
+            ("exponent_char", self.exponent_char),
+            ("exponent_sign", self.exponent_sign),
+            ("min_exponent_digits", self.min_exponent_digits),
+            ("integer_format", self.integer_format),
+            ("exponent_threshold_lower", self.exponent_threshold_lower),
+            ("exponent_threshold_upper", self.exponent_threshold_upper),
+            *super()._members(),
+        )
 
     def _decimal_representations(
         self,

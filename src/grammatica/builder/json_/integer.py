@@ -19,6 +19,7 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
+    from collections.abc import Hashable
     from typing import Any
 
     from grammatica.builder.utils import (
@@ -68,6 +69,18 @@ class JSONInteger(JSONComposition):
             "minval": self.minval,
             "maxval": self.maxval,
         } | super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            ("minval", self.minval),
+            ("maxval", self.maxval),
+            *super()._members(),
+        )
 
     @staticmethod
     def _boundless_expr() -> Or[And[And[String] | CharRange | And[CharRange]] | String]:
@@ -609,6 +622,14 @@ class JSONIntegerLiteral(JSONComposition):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return {"value": self.value} | super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (("value", self.value), *super()._members())
 
     def grammar(self) -> String:
         """Construct a grammar for the composition.

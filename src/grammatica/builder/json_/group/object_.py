@@ -12,12 +12,13 @@ from typing import (
     cast,
 )
 
-from grammatica.builder.json_.type_aliases import JSONItemLike, JSONKeyLike
+from grammatica.builder.json_.type_aliases import JSONObjectKey, JSONValue
 
 from grammatica.builder.json_.group.base import GroupJSONComposition
 from grammatica.builder.json_.utils import build_json_grammar
 from grammatica.grammar.group.and_ import And
 from grammatica.grammar.string import String
+from grammatica.utils import coerce_to_hashable
 
 if sys.version_info >= (3, 11):
     from typing import Self
@@ -25,14 +26,14 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Hashable, Sequence
     from typing import Any
 
     from grammatica.grammar.base import Grammar
 
 
-K = TypeVar("K", bound=JSONKeyLike)
-V = TypeVar("V", bound=JSONItemLike)
+K = TypeVar("K", bound=JSONObjectKey)
+V = TypeVar("V", bound=JSONValue)
 
 
 class JSONObject(GroupJSONComposition, Generic[K, V]):
@@ -43,10 +44,10 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
         already an instance of ``Grammar`` or ``Composition``.
 
     Args:
-        value (Mapping[JSONKeyLike, JSONItemLike] | Sequence[tuple[JSONKeyLike, JSONItemLike]]):
+        value (Mapping[JSONObjectKey, JSONValue] | Sequence[tuple[JSONObjectKey, JSONValue]]):
             Key-value pairs to match in the JSON object.
-        item_ws (Grammar | None): Whitespace grammar between items. Defaults to None.
-        key_ws (Grammar | None): Whitespace grammar between keys and values. Defaults to None.
+        item_ws (Grammar | None, optional): Whitespace grammar between items. Defaults to None.
+        key_ws (Grammar | None, optional): Whitespace grammar between keys and values. Defaults to None.
         multiline_item_ws (bool, optional): If True, include leading and trailing item whitespace
             grammars. If False, exclude leading and trailing item whitespace grammars.
             Defaults to False.
@@ -86,6 +87,20 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return {"value": self.value} | super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            (
+                "value",
+                tuple((k, coerce_to_hashable(v)) for k, v in self.value),
+            ),
+            *super()._members(),
+        )
 
     def grammar(self) -> String | And[Grammar]:
         """Construct a grammar for the composition.

@@ -28,7 +28,7 @@ else:
     from typing_extensions import override
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Hashable, Iterable
     from typing import Any, TypeGuard
 
 
@@ -57,8 +57,23 @@ class String(Grammar):
         self.value: str = "".join(value)
         """String to match exactly."""
 
-    def render(self, **_kwargs: Unpack[_UnusedStringRenderKwargs]) -> str | None:
+    def render(
+        self,
+        *,
+        enable_cache: bool = True,
+        cache: dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]
+        | None = None,
+        **_kwargs: Unpack[_UnusedStringRenderKwargs],
+    ) -> str | None:
         r"""Render the grammar as a regular expression.
+
+        Args:
+            enable_cache (bool, optional): If True, cache rendered grammar expressions
+                for all grammars and their render arguments. If False, render all
+                grammar expressions without caching. Defaults to True.
+            cache (dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None] | None, optional):
+                Cache to store rendered grammar expressions for grammars and their
+                render arguments. Defaults to None.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -92,9 +107,29 @@ class String(Grammar):
             >>> g.render() is None
             True
         """
-        if len(self.value) == 0:
-            return None
-        return '"' + "".join(map(self._escape, self.value)) + '"'
+        key: tuple[Grammar, tuple[tuple[str, Hashable], ...]] | None
+        if enable_cache:
+            if cache is None:
+                cache = {}
+            key = (self, ())
+            if key in cache:
+                return cache[key]
+        else:
+            key = None
+        rendered: str | None
+        if len(self.value) < 1:
+            rendered = None
+        else:
+            rendered = '"' + "".join(map(self._escape, self.value)) + '"'
+        if enable_cache:
+            if TYPE_CHECKING:
+                key = cast("tuple[Grammar, tuple[tuple[str, Hashable], ...]]", key)
+                cache = cast(
+                    "dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]",
+                    cache,
+                )
+            cache[key] = rendered
+        return rendered
 
     def simplify(self) -> String | None:
         """Simplify the grammar.
@@ -151,6 +186,17 @@ class String(Grammar):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return {"value": self.value} | super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the grammar.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            ("value", self.value),
+            *super()._members(),
+        )
 
     @override
     def as_string(self, indent: int | None = None) -> str:

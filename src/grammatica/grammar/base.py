@@ -21,6 +21,7 @@ else:
     from typing_extensions import Self, Unpack
 
 if TYPE_CHECKING:
+    from collections.abc import Hashable
     from typing import Any, TypeGuard
 
     from grammatica.grammar.group.and_ import And
@@ -54,7 +55,23 @@ class RenderFullKwargs(TypedDict, total=False):
     full: bool
 
 
-class GrammarRenderKwargs(RenderFullKwargs, RenderWrapKwargs, total=False):
+class RenderCacheKwargs(TypedDict, total=False):
+    """Keyword arguments for rendering grammars using a cache.
+
+    Args:
+        enable_cache (bool, optional): If True, cache rendered grammar expressions
+            for all grammars and their render arguments. If False, render all
+            grammar expressions without caching.
+        cache (dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None] | None, optional):
+            Cache to store rendered grammar expressions for grammars and their
+            render arguments.
+    """
+
+    enable_cache: bool
+    cache: dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None] | None
+
+
+class GrammarRenderKwargs(RenderFullKwargs, RenderWrapKwargs, RenderCacheKwargs, total=False):
     """Keyword arguments for rendering grammars.
 
     Args:
@@ -62,6 +79,12 @@ class GrammarRenderKwargs(RenderFullKwargs, RenderWrapKwargs, total=False):
             If False, render the minimal variation of the grammar.
         wrap (bool, optional): If True, wrap the expression in parentheses.
             If False, do not wrap the expression in parentheses.
+        enable_cache (bool, optional): If True, cache rendered grammar expressions
+            for all grammars and their render arguments. If False, render all
+            grammar expressions without caching.
+        cache (dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None] | None, optional):
+            Cache to store rendered grammar expressions for grammars and their
+            render arguments.
     """
 
 
@@ -76,6 +99,18 @@ class Grammar(Component, ABC):
     @abstractmethod
     def render(self, **kwargs: Unpack[GrammarRenderKwargs]) -> str | None:
         """Render the grammar as a regular expression.
+
+        Args:
+            full (bool, optional): If True, Render the full variation of the grammar.
+                If False, render the minimal variation of the grammar.
+            wrap (bool, optional): If True, wrap the expression in parentheses.
+                If False, do not wrap the expression in parentheses.
+            enable_cache (bool, optional): If True, cache rendered grammar expressions
+                for all grammars and their render arguments. If False, render all
+                grammar expressions without caching.
+            cache (dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None] | None, optional):
+                Cache to store rendered grammar expressions for grammars and their
+                render arguments.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -105,6 +140,15 @@ class Grammar(Component, ABC):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return super().attrs_dict()
+
+    @abstractmethod
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the grammar.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return super()._members()
 
     @abstractmethod
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:

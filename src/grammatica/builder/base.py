@@ -17,6 +17,7 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
+    from collections.abc import Hashable
     from typing import Any
 
     from grammatica.grammar.base import Grammar
@@ -49,6 +50,14 @@ class Composition(Component, ABC):
         """
         return super().attrs_dict()
 
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return super()._members()
+
     @abstractmethod
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the composition.
@@ -72,39 +81,42 @@ class RuleBuilder(Component, ABC):
         super().__init__()
 
     @abstractmethod
-    def build(self, value: Any, **kwargs: Any) -> list[DerivationRule[Grammar]]:
+    def build(self, value: Any) -> list[DerivationRule[Grammar]]:
         """Build the derivation rules for the given value.
 
         Args:
-            value (Any): Value to build derivation rules for.
-            **kwargs: Keyword arguments for the current context.
+            value (Any): Value used to build the grammar.
 
         Returns:
             list[DerivationRule[Grammar]]: Derivation rules.
         """
         raise NotImplementedError(f"build not implemented for {type(self).__name__}")
 
-    def render(
-        self,
-        value: Any | Grammar | Composition,
-    ) -> str:
+    def render(self, value: Any) -> str | None:
         """Build the grammar and render it as a regular expression.
 
-        Note:
-            Returns empty :py:class:`str` if all rules render to None.
-
         Args:
-            value (Any | Grammar | Composition): Value used to build the grammar.
+            value (Any): Value used to build and render the grammar.
 
         Returns:
-            str: Rendered expression.
+            str | None: Rendered expression, or None if resolved to empty.
         """
         rules: list[DerivationRule[Grammar]] = self.build(value)
-        rendered = ""
+        rendered: str | None = None
+        cache: dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None] = {}
         for rule in rules:
-            rendered_rule = rule.render(full=True, wrap=False)
-            if rendered_rule is not None:
-                rendered += rendered_rule + "\n"
+            expr = rule.render(
+                full=True,
+                wrap=False,
+                enable_cache=True,
+                cache=cache,
+            )
+            if expr is None:
+                continue
+            if rendered is None:
+                rendered = expr
+            else:
+                rendered += "\n" + expr
         return rendered
 
     @abstractmethod
@@ -114,7 +126,16 @@ class RuleBuilder(Component, ABC):
         Returns:
             dict[str, Any]: Dictionary of attribute names and values.
         """
-        return {}
+        return super().attrs_dict()
+
+    @abstractmethod
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the grammar.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return super()._members()
 
     @abstractmethod
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:

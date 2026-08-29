@@ -26,6 +26,7 @@ else:
     from typing_extensions import override
 
 if TYPE_CHECKING:
+    from collections.abc import Hashable
     from typing import Any
 
 
@@ -108,6 +109,9 @@ class DerivationRule(Grammar, Generic[G]):
         *,
         full: bool = True,
         wrap: bool = False,
+        enable_cache: bool = True,
+        cache: dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]
+        | None = None,
         **_kwargs: Unpack[_UnusedDerivationRuleRenderKwargs],
     ) -> str | None:
         """Render the grammar as a regular expression.
@@ -116,7 +120,13 @@ class DerivationRule(Grammar, Generic[G]):
             full (bool, optional): If True, Render the full variation of the grammar.
                 If False, render the minimal variation of the grammar. Defaults to True.
             wrap (bool, optional): If True, wrap the expression in parentheses.
-                If False, do not wrap the expression in parentheses Defaults to False.
+                If False, do not wrap the expression in parentheses. Defaults to False.
+            enable_cache (bool, optional): If True, cache rendered grammar expressions
+                for all grammars and their render arguments. If False, render all
+                grammar expressions without caching. Defaults to True.
+            cache (dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None] | None, optional):
+                Cache to store rendered grammar expressions for grammars and their
+                render arguments. Defaults to None.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -158,21 +168,59 @@ class DerivationRule(Grammar, Generic[G]):
             bool ::= ("true" | "false")
 
             Derivation rules without a valid expression (``value`` is :py:obj:`None`)
-            are rendered as :py:obj:`None`
+            renders as :py:obj:`None`
 
             >>> from grammatica.grammar import DerivationRule
             >>> rule = DerivationRule("noop", None)
-            >>> rule.render() is None
+            >>> rule.render(full=True) is None
+            True
+            >>> rule.render(full=False) is None
+            True
+
+            Derivation rules having an expression that renders as :py:obj:`None`
+            then renders as :py:obj:`None`
+
+            >>> from grammatica.grammar import DerivationRule, String
+            >>> rule = DerivationRule("noop", String(""))
+            >>> rule.render(full=True) is None
+            True
+            >>> rule.render(full=False) is None
             True
         """
+        key: tuple[Grammar, tuple[tuple[str, Hashable], ...]] | None
+        if enable_cache:
+            if cache is None:
+                cache = {}
+            key = (self, (("full", full), ("wrap", wrap)))
+            if key in cache:
+                return cache[key]
+        else:
+            key = None
+        rendered: str | None
         if self.value is None:
-            return None
-        rendered = self.value.render(full=False, wrap=wrap)
-        if rendered is None:
-            return None
-        if not full:
-            return self._symbol
-        return self._symbol + self.separator + rendered
+            rendered = None
+        else:
+            expr = self.value.render(
+                full=False,
+                wrap=wrap,
+                enable_cache=enable_cache,
+                cache=cache,
+            )
+            if expr is None:
+                rendered = None
+            elif full:
+                rendered = self._symbol + self.separator + expr
+            else:
+                rendered = self._symbol
+        if enable_cache:
+            if TYPE_CHECKING:
+                key = cast("tuple[Grammar, tuple[tuple[str, Hashable], ...]]", key)
+                cache = cast(
+                    "dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]",
+                    cache,
+                )
+            cache[key] = rendered
+        return rendered
 
     def simplify(self) -> DerivationRule[Grammar] | None:
         """Simplify the grammar.
@@ -231,6 +279,18 @@ class DerivationRule(Grammar, Generic[G]):
             "symbol": self._symbol,
             "value": self.value,
         } | super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the grammar.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            ("symbol", self.symbol),
+            ("value", self.value),
+            *super()._members(),
+        )
 
     @override
     def as_string(self, indent: int | None = None) -> str:

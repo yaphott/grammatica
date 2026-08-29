@@ -8,11 +8,12 @@ from __future__ import annotations
 import logging
 import sys
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeVar
 
 from grammatica.builder.base import Composition, RuleBuilder
 from grammatica.grammar.derivation_rule import DerivationRule
 from grammatica.grammar.group.and_ import And
+from grammatica.grammar.group.base import GroupGrammar
 from grammatica.grammar.group.or_ import Or
 from grammatica.grammar.string import String
 
@@ -22,10 +23,22 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
-    from typing import Any
+    from collections.abc import (
+        Hashable,
+        Iterable,
+        Iterator,
+    )
+    from typing import Any, Final
 
-    from grammatica.grammar.base import Grammar
+    from grammatica.builder.json_.type_aliases import JSONObjectKey, JSONValue
+
+
+ROOT_SYMBOL: Final[str] = "root"
+ITEM_WS_SYMBOL: Final[str] = "item-ws"
+KEY_WS_SYMBOL: Final[str] = "key-ws"
+
+_T = TypeVar("_T", bound=Grammar)
+_U = TypeVar("_U", bound=Grammar)
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -46,6 +59,15 @@ class JSONComposition(Composition, ABC):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return super().attrs_dict()
+
+    @abstractmethod
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return super()._members()
 
     @abstractmethod
     def grammar(self) -> Grammar:
@@ -70,26 +92,15 @@ class JSONComposition(Composition, ABC):
         raise NotImplementedError(f"copy not implemented for {type(self).__name__}")
 
 
-DEFAULT_SPACE_GRAMMAR: Or[String] = Or([String(" "), String("\t")])
-DEFAULT_NEWLINE_GRAMMAR: Or[String] = Or([String("\n"), String("\r\n")])
-# RESERVED_NAMES: set[str] = {"root", "item-ws", "key-ws"}
-
-
-# TODO: Add support for multiple different indent levels.
 def item_ws_grammar(
     *,
     indent: int,
     allow_multiline: bool,
-    space: Grammar,
-    newline: Grammar,
-    # TODO: Document performance impact of setting allow_compact to False.
+    space: _T,
+    newline: _U,
     allow_compact: bool = True,
-    # TODO: Document performance impact of setting max_level with both large and small values.
     max_level: int = -1,
-    # TODO: `compact` will not be used here, instead whatever it calling `item_ws_grammar` will need to handle it and just not call.
-    # This function would just return None if `compact` is True. So not having it here would be better.
-    # compact: bool = False,
-) -> Grammar:
+) -> _T | And[_T] | Or[And[_U | And[_T]] | _T | And[_T]]:
     """Construct a whitespace grammar that separates items in JSON arrays and objects.
 
     Args:
@@ -108,47 +119,8 @@ def item_ws_grammar(
     Raises:
         ValueError: If indent is non-positive.
     """
-    # indents_list = sorted(set(indents))
-    # if len(indents_list) < 1:
-    #     raise ValueError("At least one indent level must be provided.")
-    # if any(indent < 0 for indent in indents_list):
-    #     raise ValueError(f"Indent levels must be non-negative: {indents_list}")
-    # n_indents = len(indents_list)
-    # indent_grammars = []
-    # if n_indents < 2:
-    #     indent = indents_list[0]
-    #     if indent < 1:
-    #         indent_grammars.append(space)
-    #     else:
-    #         indent_grammars.append(
-    #             And(
-    #                 [space],
-    #                 quantifier=(
-    #                     indent,
-    #                     None if max_level < 0 else indent * max_level,
-    #                 ),
-    #             )
-    #         )
-    # else:
-    #     for i in range(n_indents - 1, -1, -1):
-    #         ...
-    #         # indent = indents_list[i]
-    #         # if indent < 1:
-    #         #     indent_grammars.append(space)
-    #         # else:
-    #         #     indent_grammars.append(
-    #         #         And(
-    #         #             [space],
-    #         #             quantifier=(
-    #         #                 indent,
-    #         #                 None if max_level < 0 else indent * max_level,
-    #         #             ),
-    #         #         )
-    #         #     )
     if indent < 1:
         raise ValueError(f"Indent must be positive: {indent}")
-    # if not compact:
-    #     return None
     quantifier = (
         0 if allow_compact else 1,
         1,
@@ -158,7 +130,7 @@ def item_ws_grammar(
         if quantifier == (1, 1):
             return space
         return And([space], quantifier=quantifier)
-    indent_ws: Grammar
+    indent_ws: _T | And[_T]
     if indent < 2:
         indent_ws = space
     else:
@@ -169,7 +141,7 @@ def item_ws_grammar(
                 None if max_level < 0 else indent * max_level,
             ),
         )
-    multiline_ws_grammar = And(
+    multiline_ws_grammar: And[_U | And[_T]] = And(
         [
             newline,
             And(
@@ -181,13 +153,48 @@ def item_ws_grammar(
             ),
         ],
     )
-    return Or(
+    grammar: Or[And[_U | And[_T]] | _T | And[_T]] = Or(
         [multiline_ws_grammar, indent_ws],
         quantifier=quantifier,
     )
+    return grammar
+
+
+def _iter_extract_derivation_rules(
+    g: DerivationRule[Grammar] | GroupGrammar[Grammar] | Grammar,
+    *,
+    _found: list[DerivationRule[Grammar]] | None = None,
+) -> Iterator[DerivationRule[Grammar]]:
+    if _found is None:
+        _found = []
+    match g:
+        case DerivationRule():
+            if g in _found:
+                return
+            _found.append(g)
+            yield g
+            if g.value is not None:
+                yield from _iter_extract_derivation_rules(g.value, _found=_found)
+        case GroupGrammar():
+            yield from chain.from_iterable(
+                _iter_extract_derivation_rules(subexpr, _found=_found)
+                for subexpr in g.subexprs
+            )
+        case _:
+            pass
 
 
 class JSONRuleBuilder(RuleBuilder):
+    slots: tuple[str, ...] = (
+        "indent",
+        "max_level",
+        "allow_multiline",
+        "allow_compact",
+        "compact",
+        "space",
+        "newline",
+    )
+
     def __init__(
         self,
         *,
@@ -245,53 +252,73 @@ class JSONRuleBuilder(RuleBuilder):
             "newline": self.newline,
         } | super().attrs_dict()
 
+    @abstractmethod
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the builder.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            ("indent", self.indent),
+            ("max_level", self.max_level),
+            ("allow_multiline", self.allow_multiline),
+            ("allow_compact", self.allow_compact),
+            ("compact", self.compact),
+            ("space", self.space),
+            ("newline", self.newline),
+            *super()._members(),
+        )
+
     def build(
         self,
-        value: (
+        value: (  # noqa: FBT001
             bool
             | int
             | float
             | str
-            | list[Any]
-            | dict[Any, Any]
+            | list[JSONValue]
+            | dict[JSONObjectKey, JSONValue]
             | None
             | Grammar
             | JSONComposition
         ),
-        **kwargs: Any,
     ) -> list[DerivationRule[Grammar]]:
         from grammatica.builder.json_.utils import build_json_grammar
 
-        rules: list[DerivationRule[Grammar]] = []
         item_ws_rule: DerivationRule[Grammar] | None = None
         key_ws_rule: DerivationRule[Grammar] | None = None
+        rules: list[DerivationRule[Grammar]] = []
+
+        if isinstance(value, Grammar):
+            rules.extend(_iter_extract_derivation_rules(value))
+
         if not self.compact:
-            item_ws_rule = DerivationRule(
-                "item-ws",
-                item_ws_grammar(
-                    indent=self.indent,
-                    max_level=self.max_level,
-                    allow_multiline=self.allow_multiline,
-                    allow_compact=self.allow_compact,
-                    space=self.space,
-                    newline=self.newline,
-                ),
+            item_ws = item_ws_grammar(
+                indent=self.indent,
+                max_level=self.max_level,
+                allow_multiline=self.allow_multiline,
+                allow_compact=self.allow_compact,
+                space=self.space,
+                newline=self.newline,
             )
+            item_ws_rule = DerivationRule(ITEM_WS_SYMBOL, item_ws)
             rules.append(item_ws_rule)
+
             key_ws: And[String] | String
             if self.allow_compact:
                 key_ws = And([String(" ")], quantifier=(0, 1))
             else:
                 key_ws = String(" ")
-            key_ws_rule = DerivationRule("key-ws", key_ws)
+            key_ws_rule = DerivationRule(KEY_WS_SYMBOL, key_ws)
             rules.append(key_ws_rule)
-        root_rule = DerivationRule(
-            "root",
-            build_json_grammar(
-                value,
-                item_ws=item_ws_rule,
-                key_ws=key_ws_rule,
-            ),
+
+        root: Grammar = build_json_grammar(
+            value,
+            item_ws=item_ws_rule,
+            key_ws=key_ws_rule,
         )
+        root_rule: DerivationRule[Grammar] = DerivationRule(ROOT_SYMBOL, root)
         rules.append(root_rule)
+
         return rules

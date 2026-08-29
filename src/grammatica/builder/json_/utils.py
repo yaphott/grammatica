@@ -10,16 +10,18 @@ from typing import (
     overload,
 )
 
-from grammatica.builder.json_.type_aliases import JSONItemLike, JSONKeyLike
-
 import grammatica.builder.json_
-import grammatica.builder.json_.group
 from grammatica.builder.base import Composition
+from grammatica.builder.json_.group.base import GroupJSONComposition
 from grammatica.grammar.base import Grammar
 
-K = TypeVar("K", bound=JSONKeyLike)
-V = TypeVar("V", bound=JSONItemLike)
+if TYPE_CHECKING:
+    from grammatica.builder.json_.type_aliases import JSONObjectKey, JSONValue
 
+
+if TYPE_CHECKING:
+    _K = TypeVar("_K", bound=JSONObjectKey)
+    _V = TypeVar("_V", bound=JSONValue)
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -27,12 +29,15 @@ logger: logging.Logger = logging.getLogger(__name__)
 if TYPE_CHECKING:
 
     @overload
-    def _coerce_to_json_composition(
-        value: None, *, item_ws: Grammar | None, key_ws: Grammar | None
+    def coerce_to_json_composition(
+        value: None,
+        *,
+        item_ws: Grammar | None,
+        key_ws: Grammar | None,
     ) -> grammatica.builder.json_.JSONNullLiteral: ...
 
     @overload
-    def _coerce_to_json_composition(
+    def coerce_to_json_composition(
         value: bool | int | float,  # noqa: FBT001
         *,
         item_ws: Grammar | None,
@@ -44,23 +49,32 @@ if TYPE_CHECKING:
     ): ...
 
     @overload
-    def _coerce_to_json_composition(
-        value: str, *, item_ws: Grammar | None, key_ws: Grammar | None
+    def coerce_to_json_composition(
+        value: str,
+        *,
+        item_ws: Grammar | None,
+        key_ws: Grammar | None,
     ) -> grammatica.builder.json_.JSONStringLiteral: ...
 
     @overload
-    def _coerce_to_json_composition(
-        value: list[V], *, item_ws: Grammar | None, key_ws: Grammar | None
-    ) -> grammatica.builder.json_.JSONArrayLiteral[V]: ...
+    def coerce_to_json_composition(
+        value: list[_V],
+        *,
+        item_ws: Grammar | None,
+        key_ws: Grammar | None,
+    ) -> grammatica.builder.json_.JSONArrayLiteral[_V]: ...
 
     @overload
-    def _coerce_to_json_composition(
-        value: dict[K, V], *, item_ws: Grammar | None, key_ws: Grammar | None
-    ) -> grammatica.builder.json_.JSONObject[K, V]: ...
+    def coerce_to_json_composition(
+        value: dict[_K, _V],
+        *,
+        item_ws: Grammar | None,
+        key_ws: Grammar | None,
+    ) -> grammatica.builder.json_.JSONObject[_K, _V]: ...
 
 
-def _coerce_to_json_composition(
-    value: str | bool | int | float | list[V] | dict[K, V] | None,  # noqa: FBT001
+def coerce_to_json_composition(
+    value: str | bool | int | float | list[_V] | dict[_K, _V] | None,  # noqa: FBT001
     *,
     item_ws: Grammar | None,
     key_ws: Grammar | None,
@@ -70,8 +84,8 @@ def _coerce_to_json_composition(
     | grammatica.builder.json_.JSONIntegerLiteral
     | grammatica.builder.json_.JSONFloatLiteral
     | grammatica.builder.json_.JSONStringLiteral
-    | grammatica.builder.json_.JSONArrayLiteral[V]
-    | grammatica.builder.json_.JSONObject[K, V]
+    | grammatica.builder.json_.JSONArrayLiteral[_V]
+    | grammatica.builder.json_.JSONObject[_K, _V]
 ):
     coerced: (
         grammatica.builder.json_.JSONNullLiteral
@@ -79,8 +93,8 @@ def _coerce_to_json_composition(
         | grammatica.builder.json_.JSONIntegerLiteral
         | grammatica.builder.json_.JSONFloatLiteral
         | grammatica.builder.json_.JSONStringLiteral
-        | grammatica.builder.json_.JSONArrayLiteral[V]
-        | grammatica.builder.json_.JSONObject[K, V]
+        | grammatica.builder.json_.JSONArrayLiteral[_V]
+        | grammatica.builder.json_.JSONObject[_K, _V]
     )
     match value:
         case None:
@@ -103,13 +117,13 @@ def _coerce_to_json_composition(
             )
         case _:
             raise TypeError(
-                f"Expected str, bool, int, float, list, dict, or None, not {type(value)}"
+                f"Expected str, bool, int, float, list, dict, or None, not {type(value).__name__!r}"
             )
     return coerced
 
 
 def build_json_grammar(
-    value: str | bool | int | float | list[V] | dict[K, V] | None | Grammar | Composition,  # noqa: FBT001
+    value: str | bool | int | float | list[_V] | dict[_K, _V] | None | Grammar | Composition,  # noqa: FBT001
     *,
     item_ws: Grammar | None,
     key_ws: Grammar | None,
@@ -117,18 +131,19 @@ def build_json_grammar(
     """Build a grammar matching the JSON value.
 
     Args:
-        value(str | bool | int | float | list[JSONItemLike] | dict[JSONKeyLike, JSONItemLike] | None | Grammar | Composition):
+        value(str | bool | int | float | list[JSONValue] | dict[JSONObjectKey, JSONValue] | None | Grammar | Composition):
             value, Grammar, or Composition to match.
         item_ws (Grammar | None): Whitespace grammar between items.
         key_ws (Grammar | None): Whitespace grammar between keys and values.
 
     Returns:
-        Grammar: Grammar that matches the value (JSON-serialized), Grammar, or Composition.
+        Grammar: Grammar that matches the value (JSON-serialized).
     """
+    g: Grammar
     match value:
         case Grammar():
-            g = value.copy()
-        case grammatica.builder.json_.group.GroupJSONComposition():
+            g = value
+        case GroupJSONComposition():
             if value.item_ws != item_ws:
                 warnings.warn(
                     f"Updating item_ws from {value.item_ws!r} to {item_ws!r}",
@@ -153,9 +168,9 @@ def build_json_grammar(
                 | grammatica.builder.json_.JSONIntegerLiteral
                 | grammatica.builder.json_.JSONFloatLiteral
                 | grammatica.builder.json_.JSONStringLiteral
-                | grammatica.builder.json_.JSONArrayLiteral[V]
-                | grammatica.builder.json_.JSONObject[K, V]
-            ) = _coerce_to_json_composition(value, item_ws=item_ws, key_ws=key_ws)
+                | grammatica.builder.json_.JSONArrayLiteral[_V]
+                | grammatica.builder.json_.JSONObject[_K, _V]
+            ) = coerce_to_json_composition(value, item_ws=item_ws, key_ws=key_ws)
             g = coerced.grammar()
         case _:
             raise TypeError(

@@ -17,6 +17,7 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
+    from collections.abc import Hashable
     from typing import Any
 
     from grammatica.grammar.base import Grammar
@@ -91,6 +92,21 @@ class GroupJSONComposition(JSONComposition, ABC):
             "key_ws": self.key_ws,
             "multiline_item_ws": self.multiline_item_ws,
         } | super().attrs_dict()
+
+    @abstractmethod
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the composition.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return (
+            ("quantifier", self.quantifier),
+            ("item_ws", self.item_ws),
+            ("key_ws", self.key_ws),
+            ("multiline_item_ws", self.multiline_item_ws),
+            *super()._members(),
+        )
 
     @abstractmethod
     def grammar(self) -> Grammar:

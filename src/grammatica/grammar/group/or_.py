@@ -24,7 +24,7 @@ else:
     from typing_extensions import override
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Hashable, Sequence
     from typing import (
         Any,
         ClassVar,
@@ -76,6 +76,9 @@ class Or(GroupGrammar[G_co]):
         self,
         *,
         wrap: bool = False,
+        enable_cache: bool = True,
+        cache: dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]
+        | None = None,
         **_kwargs: Unpack[_UnusedOrRenderKwargs],
     ) -> str | None:
         """Render the grammar as a regular expression.
@@ -83,6 +86,12 @@ class Or(GroupGrammar[G_co]):
         Args:
             wrap (bool, optional): If True, wrap the expression in parentheses.
                 If False, do not wrap the expression in parentheses Defaults to False.
+            enable_cache (bool, optional): If True, cache rendered grammar expressions
+                for all grammars and their render arguments. If False, render all
+                grammar expressions without caching. Defaults to True.
+            cache (dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None] | None, optional):
+                Cache to store rendered grammar expressions for grammars and their
+                render arguments. Defaults to None.
 
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
@@ -134,14 +143,14 @@ class Or(GroupGrammar[G_co]):
             >>> print(g.render())
             ("ha" | "ho")*
 
-            Empty subexpressions render to :py:obj:`None`
+            Empty subexpressions renders as :py:obj:`None`
 
             >>> from grammatica.grammar.group import Or
             >>> g = Or([])
             >>> print(g.render())
             None
         """
-        return super().render(wrap=wrap)
+        return super().render(wrap=wrap, enable_cache=enable_cache, cache=cache)
 
     def needs_wrapped(self) -> bool:
         """Check if the expression needs to be wrapped in parentheses.
@@ -445,6 +454,14 @@ class Or(GroupGrammar[G_co]):
             dict[str, Any]: Dictionary of attribute names and values.
         """
         return super().attrs_dict()
+
+    def _members(self) -> tuple[tuple[str, Hashable], ...]:
+        """Return hashable instance attributes of the grammar.
+
+        Returns:
+            tuple[tuple[str, Hashable], ...]: Tuple of attribute name and value tuples.
+        """
+        return super()._members()
 
     def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
         """Create a copy of the grammar.
