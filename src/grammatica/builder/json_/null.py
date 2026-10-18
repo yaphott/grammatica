@@ -17,6 +17,8 @@ if TYPE_CHECKING:
     from collections.abc import Hashable
     from typing import Any, ClassVar
 
+    from grammatica.builder.json_.type_aliases import JSONNullLiteralGrammar
+
 
 class JSONNullLiteral(JSONComposition):
     """Composition that constructs a grammar to match a JSON null literal.
@@ -61,7 +63,7 @@ class JSONNullLiteral(JSONComposition):
         """
         return super()._members()
 
-    def grammar(self) -> String:
+    def grammar(self) -> JSONNullLiteralGrammar:
         """Construct a grammar for the composition.
 
         Returns:

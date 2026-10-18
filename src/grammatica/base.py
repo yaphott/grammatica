@@ -15,7 +15,7 @@ else:
 
 if TYPE_CHECKING:
     from collections.abc import Hashable
-    from typing import Any, TypeGuard
+    from typing import Any
 
 
 class EqualsCheckQuantifierKwargs(TypedDict, total=False):
@@ -124,7 +124,7 @@ class Component(ABC):
         """Check equality with another value.
 
         Args:
-            other (Any): Value to compare against.
+            other (object): Value to compare against.
 
         Returns:
             bool: True if the values are equal, False otherwise.
@@ -140,7 +140,3 @@ class Component(ABC):
 
     def __hash__(self) -> int:
         return hash((type(self), self._members()))
-
-
-def is_component(value: Component | Any) -> TypeGuard[Component]:  # noqa: D103
-    return isinstance(value, Component)

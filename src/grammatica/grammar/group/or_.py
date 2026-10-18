@@ -17,7 +17,6 @@ if sys.version_info >= (3, 11):
     from typing import Self, Unpack
 else:
     from typing_extensions import Self, Unpack
-
 if sys.version_info >= (3, 12):
     from typing import override
 else:
@@ -448,7 +447,7 @@ class Or(GroupGrammar[G_co]):
         return Or(subexprs, quantifier=quantifier)
 
     def attrs_dict(self) -> dict[str, Any]:
-        """Return instance attributes of the composition.
+        """Return instance attributes of the grammar.
 
         Returns:
             dict[str, Any]: Dictionary of attribute names and values.

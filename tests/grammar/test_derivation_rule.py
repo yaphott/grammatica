@@ -76,7 +76,7 @@ def test_derivation_rule_validation_invalid_symbol_characters(symbol: str) -> No
         {
             "description": "Or grammar",
             "grammar": DerivationRule("choice", Or([String("a"), String("b")])),
-            "expected": 'choice ::= ("a" | "b")',
+            "expected": 'choice ::= "a" | "b"',
         },
         {
             "description": "Symbol with multiple hyphens",
@@ -89,13 +89,13 @@ def test_derivation_rule_validation_invalid_symbol_characters(symbol: str) -> No
             "expected": 'a123 ::= "value"',
         },
         {
-            "description": "value that renders as None returns None",
-            "grammar": DerivationRule("symbol", String("")),
+            "description": "Returns None when value is None",
+            "grammar": DerivationRule[Grammar]("empty", None),
             "expected": None,
         },
         {
-            "description": "value is None",
-            "grammar": DerivationRule[Grammar]("choice", None),
+            "description": "Returns None when value renders as None",
+            "grammar": DerivationRule("empty", String("")),
             "expected": None,
         },
     ],
@@ -116,18 +116,18 @@ def test_derivation_rule_render_full(test_case: dict[str, Any]) -> None:
     "test_case",
     [
         {
-            "description": "Returns symbol when full=False",
+            "description": "Returns symbol",
             "grammar": DerivationRule("symbol", String("value")),
             "expected": "symbol",
         },
         {
-            "description": "value that renders as None returns None",
-            "grammar": DerivationRule("symbol", String("")),
+            "description": "Returns None when value is None",
+            "grammar": DerivationRule[Grammar]("empty", None),
             "expected": None,
         },
         {
-            "description": "value is None",
-            "grammar": DerivationRule[Grammar]("empty", None),
+            "description": "Returns None when value renders as None",
+            "grammar": DerivationRule("empty", String("")),
             "expected": None,
         },
     ],
@@ -148,22 +148,16 @@ def test_derivation_rule_render_not_full(test_case: dict[str, Any]) -> None:
     "test_case",
     [
         {
-            "description": "Wrap Or with multiple subexpressions when wrap=True",
-            "grammar": DerivationRule("choice", Or([String("a"), String("b")])),
-            "wrap": True,
-            "expected": 'choice ::= ("a" | "b")',
-        },
-        {
-            "description": "Do not wrap Or with single subexpression when wrap=True",
-            "grammar": DerivationRule("choice", Or([String("a")])),
-            "wrap": True,
-            "expected": 'choice ::= "a"',
-        },
-        {
             "description": "Do not wrap Or with multiple subexpressions when wrap=False",
             "grammar": DerivationRule("choice", Or([String("a"), String("b")])),
             "wrap": False,
             "expected": 'choice ::= "a" | "b"',
+        },
+        {
+            "description": "Wrap Or with multiple subexpressions when wrap=True",
+            "grammar": DerivationRule("choice", Or([String("a"), String("b")])),
+            "wrap": True,
+            "expected": 'choice ::= ("a" | "b")',
         },
         {
             "description": "Do not wrap Or with single subexpression when wrap=False",
@@ -172,16 +166,22 @@ def test_derivation_rule_render_not_full(test_case: dict[str, Any]) -> None:
             "expected": 'choice ::= "a"',
         },
         {
+            "description": "Do not wrap Or with single subexpression when wrap=True",
+            "grammar": DerivationRule("choice", Or([String("a")])),
+            "wrap": True,
+            "expected": 'choice ::= "a"',
+        },
+        {
+            "description": "Do not wrap And when wrap=False",
+            "grammar": DerivationRule("choice", And([String("a"), String("b")])),
+            "wrap": False,
+            "expected": 'choice ::= "a" "b"',
+        },
+        {
             "description": "Do not wrap And when wrap=True",
             "grammar": DerivationRule("choice", And([String("a"), String("b")])),
             "wrap": True,
             "expected": 'choice ::= "a" "b"',
-        },
-        {
-            "description": "Do not wrap when wrap=False",
-            "grammar": DerivationRule("choice", Or([String("a"), String("b")])),
-            "wrap": False,
-            "expected": 'choice ::= "a" | "b"',
         },
     ],
 )

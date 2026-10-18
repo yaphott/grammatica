@@ -8,9 +8,11 @@ from __future__ import annotations
 import logging
 import sys
 from abc import ABC, abstractmethod
+from itertools import chain
 from typing import TYPE_CHECKING, TypeVar
 
 from grammatica.builder.base import Composition, RuleBuilder
+from grammatica.grammar.base import Grammar
 from grammatica.grammar.derivation_rule import DerivationRule
 from grammatica.grammar.group.and_ import And
 from grammatica.grammar.group.base import GroupGrammar
@@ -28,7 +30,12 @@ if TYPE_CHECKING:
         Iterable,
         Iterator,
     )
-    from typing import Any, Final
+    from typing import (
+        Any,
+        Final,
+        Literal,
+        overload,
+    )
 
     from grammatica.builder.json_.type_aliases import JSONObjectKey, JSONValue
 
@@ -37,8 +44,9 @@ ROOT_SYMBOL: Final[str] = "root"
 ITEM_WS_SYMBOL: Final[str] = "item-ws"
 KEY_WS_SYMBOL: Final[str] = "key-ws"
 
-_T = TypeVar("_T", bound=Grammar)
-_U = TypeVar("_U", bound=Grammar)
+if TYPE_CHECKING:
+    _T = TypeVar("_T", bound=Grammar)
+    _U = TypeVar("_U", bound=Grammar)
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -218,7 +226,7 @@ class JSONRuleBuilder(RuleBuilder):
         space_chars_n = len(space_chars_tuple)
         if space_chars_n < 1:
             raise ValueError("space_chars must not be empty")
-        self.space: Grammar
+        self.space: String | Or[String]
         if space_chars_n < 2:
             self.space = String(space_chars_tuple[0])
         else:
@@ -229,7 +237,7 @@ class JSONRuleBuilder(RuleBuilder):
         newline_chars_n = len(newline_chars_tuple)
         if newline_chars_n < 1:
             raise ValueError("newline_chars must not be empty")
-        self.newline: Grammar
+        self.newline: String | Or[String]
         if newline_chars_n < 2:
             self.newline = String(newline_chars_tuple[0])
         else:

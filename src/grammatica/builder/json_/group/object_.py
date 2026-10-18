@@ -29,6 +29,8 @@ if TYPE_CHECKING:
     from collections.abc import Hashable, Sequence
     from typing import Any
 
+    from grammatica.builder.json_.type_aliases import JSONObjectGrammar
+
     from grammatica.grammar.base import Grammar
 
 
@@ -102,11 +104,11 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
             *super()._members(),
         )
 
-    def grammar(self) -> String | And[Grammar]:
+    def grammar(self) -> JSONObjectGrammar:
         """Construct a grammar for the composition.
 
         Returns:
-            String | And[Grammar]: Grammar for the composition.
+            Grammar: Grammar for the composition.
 
         Examples:
             Create a composition and construct a grammar that matches a JSON object

@@ -20,7 +20,9 @@ if TYPE_CHECKING:
 
 
 def test_json_null_literal_singleton() -> None:
-    assert JSONNullLiteral() is JSONNullLiteral()
+    comp1 = JSONNullLiteral()
+    comp2 = JSONNullLiteral()
+    assert comp1 is comp1.instance() is comp2 is comp2.instance()
 
 
 def test_json_null_literal_grammar() -> None:

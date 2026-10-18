@@ -22,14 +22,21 @@ if TYPE_CHECKING:
     from collections.abc import Hashable
     from typing import Any
 
-    from grammatica.builder.utils import (
+    from grammatica.builder.json_.type_aliases import (
+        BoundedExprGrammar,
+        BoundlessExprGrammar,
+        JSONIntegerGrammar,
+        JSONIntegerLiteralGrammar,
+        NoLowerBoundExprGrammar,
+        NoUpperBoundExprGrammar,
+    )
+    from grammatica.builder.type_aliases import (
         MultipleDigitsGrammar,
         MultipleDigitsSubexpressions,
         NumberPartGrammar,
         OneDigitGrammar,
         TwoDigitGrammar,
     )
-    from grammatica.grammar.base import Grammar
 
 
 class JSONInteger(JSONComposition):
@@ -83,7 +90,7 @@ class JSONInteger(JSONComposition):
         )
 
     @staticmethod
-    def _boundless_expr() -> Or[And[And[String] | CharRange | And[CharRange]] | String]:
+    def _boundless_expr() -> BoundlessExprGrammar:
         # Boundless:
         #   (-infinity, infinity)
         return Or(
@@ -102,31 +109,7 @@ class JSONInteger(JSONComposition):
         )
 
     @staticmethod
-    def _no_lower_bound_expr(
-        maxval: int,
-    ) -> (
-        And[
-            String
-            | Or[
-                String
-                | CharRange
-                | And[NumberPartGrammar]
-                | Or[NumberPartGrammar]
-                | MultipleDigitsGrammar
-            ]
-        ]
-        | And[String | CharRange | And[CharRange]]
-        | Or[And[String | CharRange | And[CharRange]] | String]
-        | Or[
-            And[String | CharRange | And[CharRange]]
-            | String
-            | OneDigitGrammar
-            | TwoDigitGrammar
-            | MultipleDigitsGrammar
-            | NumberPartGrammar
-            | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
-        ]
-    ):
+    def _no_lower_bound_expr(maxval: int) -> NoLowerBoundExprGrammar:
         if maxval < -1:
             # No lower bound and upper bound is negative:
             #   (-infinity, maxval] where maxval < 1
@@ -197,33 +180,7 @@ class JSONInteger(JSONComposition):
         return Or(one_to_inf_subexprs)
 
     @staticmethod
-    def _no_upper_bound_expr(
-        minval: int,
-    ) -> (
-        Or[
-            And[
-                String
-                | Or[
-                    String
-                    | CharRange
-                    | And[NumberPartGrammar]
-                    | Or[NumberPartGrammar]
-                    | MultipleDigitsGrammar
-                ]
-            ]
-            | String
-            | And[CharRange | And[CharRange]]
-        ]
-        | Or[String | And[CharRange | And[CharRange]]]
-        | And[CharRange | And[CharRange]]
-        | Or[
-            String
-            | CharRange
-            | And[NumberPartGrammar]
-            | Or[NumberPartGrammar]
-            | MultipleDigitsGrammar
-        ]
-    ):
+    def _no_upper_bound_expr(minval: int) -> NoUpperBoundExprGrammar:
         if minval < -1:
             # Lower bound is negative and no upper bound:
             #   [minval, infinity) where minval < -1
@@ -306,49 +263,7 @@ class JSONInteger(JSONComposition):
         return gt_one_to_inf_subexpr
 
     @staticmethod
-    def _bounded_expr(
-        minval: int, maxval: int
-    ) -> (
-        Or[And[And[String] | String] | String]
-        | And[
-            String
-            | MultipleDigitsSubexpressions
-            | OneDigitGrammar
-            | TwoDigitGrammar
-            | MultipleDigitsGrammar
-            | NumberPartGrammar
-            | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
-        ]
-        | Or[
-            And[
-                String
-                | MultipleDigitsSubexpressions
-                | OneDigitGrammar
-                | TwoDigitGrammar
-                | MultipleDigitsGrammar
-                | NumberPartGrammar
-                | Or[
-                    OneDigitGrammar
-                    | TwoDigitGrammar
-                    | MultipleDigitsGrammar
-                    | NumberPartGrammar
-                ]
-            ]
-            | String
-            | MultipleDigitsSubexpressions
-            | OneDigitGrammar
-            | TwoDigitGrammar
-            | MultipleDigitsGrammar
-            | NumberPartGrammar
-            | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
-        ]
-        | String
-        | OneDigitGrammar
-        | TwoDigitGrammar
-        | MultipleDigitsGrammar
-        | NumberPartGrammar
-        | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
-    ):
+    def _bounded_expr(minval: int, maxval: int) -> BoundedExprGrammar:
         if (minval == -1) and (maxval == 1):
             # Negative one to one
             #   [-1, 1]
@@ -386,7 +301,7 @@ class JSONInteger(JSONComposition):
             ] = [String("-")]
             abs_lo = abs(maxval)
             abs_hi = abs(minval)
-            neg_range_subexpr: (
+            neg_range_subexpr_ltz: (
                 String
                 | OneDigitGrammar
                 | TwoDigitGrammar
@@ -403,12 +318,12 @@ class JSONInteger(JSONComposition):
                 abs_hi,
                 reverse=True,
             )
-            if is_and_grammar(neg_range_subexpr) and is_default_quantifier(
-                neg_range_subexpr.quantifier
+            if is_and_grammar(neg_range_subexpr_ltz) and is_default_quantifier(
+                neg_range_subexpr_ltz.quantifier
             ):
-                neg_to_neg_subexprs.extend(neg_range_subexpr.subexprs)
+                neg_to_neg_subexprs.extend(neg_range_subexpr_ltz.subexprs)
             else:
-                neg_to_neg_subexprs.append(neg_range_subexpr)
+                neg_to_neg_subexprs.append(neg_range_subexpr_ltz)
             return And(neg_to_neg_subexprs)
 
         if minval < 0 <= maxval:
@@ -535,7 +450,7 @@ class JSONInteger(JSONComposition):
         ) = NumberUtil.nonnegative_range_expr(minval, maxval)
         return pos_to_pos_subexpr
 
-    def grammar(self) -> Grammar:
+    def grammar(self) -> JSONIntegerGrammar:
         """Construct a grammar for the composition.
 
         Returns:
@@ -631,7 +546,7 @@ class JSONIntegerLiteral(JSONComposition):
         """
         return (("value", self.value), *super()._members())
 
-    def grammar(self) -> String:
+    def grammar(self) -> JSONIntegerLiteralGrammar:
         """Construct a grammar for the composition.
 
         Returns:

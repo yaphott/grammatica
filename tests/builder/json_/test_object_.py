@@ -18,10 +18,18 @@ except ImportError:
     from tests.helpers import fmt_result
 
 
-def test_json_object_copies_value() -> None:
-    value = [("key", "value")]
+def test_json_object_shallow_copies_value() -> None:
+    g = String("gandalf")
+
+    value = [("name", g)]
     comp = JSONObject(value)
     assert (comp.value == value) and (comp.value is not value)
+    assert comp.value[0][1] is g
+
+    value = {"name": g}
+    comp = JSONObject(value)
+    assert comp.value == list(map(tuple, value.items()))
+    assert comp.value[0][1] is g
 
 
 @pytest.mark.parametrize(

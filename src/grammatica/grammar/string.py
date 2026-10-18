@@ -122,12 +122,11 @@ class String(Grammar):
         else:
             rendered = '"' + "".join(map(self._escape, self.value)) + '"'
         if enable_cache:
-            if TYPE_CHECKING:
-                key = cast("tuple[Grammar, tuple[tuple[str, Hashable], ...]]", key)
-                cache = cast(
-                    "dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]",
-                    cache,
-                )
+            cache = cast(
+                "dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]",
+                cache,
+            )
+            key = cast("tuple[Grammar, tuple[tuple[str, Hashable], ...]]", key)
             cache[key] = rendered
         return rendered
 

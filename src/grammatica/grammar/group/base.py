@@ -151,12 +151,11 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
                     expr += rendered_quantifier
                 rendered = expr
         if enable_cache:
-            if TYPE_CHECKING:
-                key = cast("tuple[Grammar, tuple[tuple[str, Hashable], ...]]", key)
-                cache = cast(
-                    "dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]",
-                    cache,
-                )
+            cache = cast(
+                "dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None]",
+                cache,
+            )
+            key = cast("tuple[Grammar, tuple[tuple[str, Hashable], ...]]", key)
             cache[key] = rendered
         return rendered
 
@@ -244,7 +243,7 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
         """Check equality with another value.
 
         Args:
-            other (Any): Value to compare against.
+            other (object): Value to compare against.
             check_quantifier (bool, optional): Include the quantifier in the comparison.
                 Defaults to True.
 
@@ -255,8 +254,8 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
             return True
         if not isinstance(other, type(self)):
             return False
-        attrs = self.attrs_dict()
-        other_attrs = other.attrs_dict()
+        attrs: dict[str, Any] = self.attrs_dict()
+        other_attrs: dict[str, Any] = other.attrs_dict()
         if not check_quantifier:
             return {k: attrs[k] for k in sorted(attrs) if (k != "quantifier")} == {
                 k: other_attrs[k] for k in sorted(other_attrs) if (k != "quantifier")
@@ -310,7 +309,7 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
 
 
 def is_group_grammar(  # noqa: D103
-    grammar: Any | GroupGrammar[G],
+    grammar: GroupGrammar[G] | Any,
 ) -> TypeGuard[GroupGrammar[G]]:
     return isinstance(grammar, GroupGrammar)
 

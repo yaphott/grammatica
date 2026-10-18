@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import sys
+from typing import TYPE_CHECKING
 
 from grammatica.grammar.char_range import CharRange
 from grammatica.grammar.group.and_ import And, is_and_grammar
@@ -10,26 +10,13 @@ from grammatica.grammar.group.base import is_default_quantifier
 from grammatica.grammar.group.or_ import Or, is_or_grammar
 from grammatica.grammar.string import String, is_string_grammar
 
-if sys.version_info >= (3, 12):
-    from typing import TypeAliasType
-else:
-    from typing_extensions import TypeAliasType
-
-
-OneDigitGrammar = TypeAliasType("OneDigitGrammar", CharRange)
-TwoDigitGrammar = TypeAliasType("TwoDigitGrammar", And[CharRange])
-MultipleDigitsSubexpressions = TypeAliasType(
-    "MultipleDigitsSubexpressions",
-    CharRange | And[CharRange],
-)
-MultipleDigitsGrammar = TypeAliasType(
-    "MultipleDigitsGrammar",
-    And[MultipleDigitsSubexpressions],
-)
-NumberPartGrammar = TypeAliasType(
-    "NumberPartGrammar",
-    "String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar]",
-)
+if TYPE_CHECKING:
+    from grammatica.builder.type_aliases import (
+        MultipleDigitsGrammar,
+        NumberPartGrammar,
+        OneDigitGrammar,
+        TwoDigitGrammar,
+    )
 
 
 class NumberUtil:
@@ -223,7 +210,7 @@ class NumberUtil:
                 else:
                     digit_subexpr = CharRange([(str(lo_digit), str(hi_digit))])
                 or_subexprs.append(
-                    And[NumberPartGrammar](
+                    And(
                         [
                             digit_subexpr,
                             And(
@@ -278,8 +265,6 @@ class NumberUtil:
             String | OneDigitGrammar | TwoDigitGrammar | MultipleDigitGrammar | NumberPartGrammar | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitGrammar | NumberPartGrammar]:
                 Expression that matches all integers in the range.
         """
-        assert 0 <= minval <= maxval
-
         if minval == maxval:
             return String(str(minval))
 
@@ -328,7 +313,7 @@ class NumberUtil:
                 n += 1
             else:
                 # Covers partial block of length
-                part_subexpr = NumberUtil.same_quantifier_expr(
+                part_subexpr: NumberPartGrammar = NumberUtil.same_quantifier_expr(
                     str(this_lo),
                     str(this_hi),
                 )

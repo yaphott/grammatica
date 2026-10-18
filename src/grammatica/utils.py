@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Hashable
 from decimal import Decimal
 from typing import (
     TYPE_CHECKING,
@@ -10,12 +9,13 @@ from typing import (
     TypeVar,
 )
 
-from grammatica.type_aliases import PyScalar
-
-from grammatica.base import Component
-
 if TYPE_CHECKING:
+    from collections.abc import Hashable
     from typing import overload
+
+    from grammatica.type_aliases import PyScalar
+
+    from grammatica.base import Component
 
 
 __all__ = [
@@ -25,12 +25,13 @@ __all__ = [
 ]
 
 
-_T = TypeVar("_T", bound=Any)
-_T_co = TypeVar("_T_co", bound=Any, covariant=True)
+if TYPE_CHECKING:
+    _T = TypeVar("_T", bound=Any)
+    _T_co = TypeVar("_T_co", bound=Any, covariant=True)
 
-_HashableT = TypeVar("_HashableT", bound=Hashable)
-_PyScalarT = TypeVar("_PyScalarT", bound=PyScalar)
-_ComponentT = TypeVar("_ComponentT", bound=Component)
+    _HashableT = TypeVar("_HashableT", bound=Hashable)
+    _PyScalarT = TypeVar("_PyScalarT", bound=PyScalar)
+    _ComponentT = TypeVar("_ComponentT", bound=Component)
 
 
 def escape_char(char: str) -> str:
@@ -54,15 +55,9 @@ def escape_char(char: str) -> str:
     return f"\\x{ord(char):02X}"
 
 
-def _value_is_simple(value: Any) -> bool:
-    """Determine if a value is simple (None, bool, int, float, or str).
-
-    Args:
-        value (Any): Value to check.
-
-    Returns:
-        bool: True if the value is simple, False otherwise.
-    """
+def _value_is_simple(
+    value: None | bool | int | float | str | Any,  # noqa: FBT001
+) -> bool:
     if value is None:
         return True
     if isinstance(value, (int, float, str)):
@@ -105,7 +100,7 @@ def _pycollection_to_string(
                 suffix = "})"
             allow_trailing_comma = False
         case _:
-            raise TypeError(f"Unsupported collection: {type(value).__name__!r}")
+            raise TypeError(f"Unsupported collection type: {type(value).__name__!r}")
 
     msg = prefix
     if (indent is None) or all(map(_value_is_simple, value)):
@@ -252,6 +247,7 @@ if TYPE_CHECKING:
     ) -> tuple[type[dict[_HashableT, _T]], tuple[tuple[_HashableT, Hashable], ...]]: ...
     @overload
     def coerce_to_hashable(value: _ComponentT) -> _ComponentT: ...
+    # Fallback
     @overload
     def coerce_to_hashable(
         value: (  # noqa: FBT001

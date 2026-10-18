@@ -23,7 +23,8 @@ from typing import TYPE_CHECKING, cast
 
 from grammatica.builder.json_.base import JSONComposition
 from grammatica.grammar.char_range import CharRange
-from grammatica.grammar.group.and_ import And
+from grammatica.grammar.group.and_ import And, is_and_grammar
+from grammatica.grammar.group.base import is_default_quantifier
 from grammatica.grammar.group.or_ import Or
 from grammatica.grammar.string import String
 
@@ -35,6 +36,8 @@ else:
 if TYPE_CHECKING:
     from collections.abc import Hashable, Sequence
     from typing import Any, Literal
+
+    from grammatica.builder.json_.type_aliases import JSONFloatLiteralGrammar
 
 
 class JSONFloatLiteral(JSONComposition):
@@ -223,7 +226,6 @@ class JSONFloatLiteral(JSONComposition):
                 case "without_decimal":
                     results.append(String("0"))
                 case _:
-                    # assert_never(self.integer_format)
                     raise ValueError(f"Invalid integer_format value: {self.integer_format!r}")
             n += 1
             return results, n
@@ -347,21 +349,11 @@ class JSONFloatLiteral(JSONComposition):
                 return True
         return False
 
-    def grammar(
-        self,
-    ) -> (
-        String
-        | CharRange
-        | And[String]
-        | And[String | And[String]]
-        | Or[String]
-        | Or[String | CharRange | And[String] | And[String | And[String]] | Or[String]]
-    ):
+    def grammar(self) -> JSONFloatLiteralGrammar:
         """Construct a grammar for the composition.
 
         Returns:
-            String | CharRange | And[String] | And[String | And[String]] | Or[String] | Or[String | CharRange | And[String] | And[String | And[String]] | Or[String]]:
-                Grammar that matches the float literal.
+            Grammar: Grammar that matches the float literal.
 
         Raises:
             ValueError: If precision is not positive.

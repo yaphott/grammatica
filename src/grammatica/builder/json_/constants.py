@@ -1,12 +1,23 @@
 """Constant values."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Final
+
 
 __all__ = [
     "CHAR_ENCODE_MAP",
+    "ITEM_WS_SYMBOL",
+    "JSON_RESERVED_SYMBOLS",
+    "KEY_WS_SYMBOL",
     "PRINTABLE_CHARS",
 ]
 
-PRINTABLE_CHARS: frozenset[str] = frozenset(map(chr, range(32, 127)))
-CHAR_ENCODE_MAP: dict[str, str] = {
+
+PRINTABLE_CHARS: Final[frozenset[str]] = frozenset(map(chr, range(32, 127)))
+CHAR_ENCODE_MAP: Final[dict[str, str]] = {
     "\\": "\\\\",
     '"': '\\"',
     "\b": "\\b",

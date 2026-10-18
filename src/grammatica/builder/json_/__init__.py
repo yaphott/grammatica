@@ -12,6 +12,7 @@ from grammatica.builder.json_.group import (
 )
 from grammatica.builder.json_.integer import JSONInteger, JSONIntegerLiteral
 from grammatica.builder.json_.null import JSONNullLiteral
+from grammatica.builder.json_.utils import build_json_grammar
 
 __all__ = [
     "JSONArray",
@@ -27,4 +28,5 @@ __all__ = [
     "JSONRuleBuilder",
     "JSONString",
     "JSONStringLiteral",
+    "build_json_grammar",
 ]

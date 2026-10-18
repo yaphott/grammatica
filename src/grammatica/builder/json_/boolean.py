@@ -17,6 +17,12 @@ else:
 
 if TYPE_CHECKING:
     from collections.abc import Hashable
+    from typing import Any, ClassVar
+
+    from grammatica.builder.json_.type_aliases import (
+        JSONBooleanGrammar,
+        JSONBooleanLiteralGrammar,
+    )
 
 
 class JSONBoolean(JSONComposition):
@@ -63,11 +69,11 @@ class JSONBoolean(JSONComposition):
         """
         return super()._members()
 
-    def grammar(self) -> Or[String]:
+    def grammar(self) -> JSONBooleanGrammar:
         """Construct a grammar for the composition.
 
         Returns:
-            Or[String]: Grammar for the composition.
+            Grammar: Grammar for the composition.
 
         Examples:
             Create a composition and construct a grammar that matches a JSON boolean
@@ -137,11 +143,11 @@ class JSONBooleanLiteral(JSONComposition):
         """
         return (("value", self.value), *super()._members())
 
-    def grammar(self) -> String:
+    def grammar(self) -> JSONBooleanLiteralGrammar:
         """Construct a grammar for the composition.
 
         Returns:
-            String: Grammar for the composition.
+            Grammar: Grammar for the composition.
 
         Examples:
             Create a composition and construct a grammar that matches the JSON

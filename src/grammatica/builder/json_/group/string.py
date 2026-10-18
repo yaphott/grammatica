@@ -22,9 +22,15 @@ if TYPE_CHECKING:
     from collections.abc import Hashable, Sequence
     from typing import Any
 
+    from grammatica.builder.json_.type_aliases import (
+        EscapedCharGrammar,
+        JSONStringGrammar,
+        JSONStringLiteralGrammar,
+    )
+
 
 _HEX_CHAR_RANGE: CharRange = CharRange([("0", "9"), ("A", "F"), ("a", "f")])
-_ESCAPED_CHAR: Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]] = Or(
+_ESCAPED_CHAR: EscapedCharGrammar = Or(
     [
         # Safe characters (excludes quote, backslash, and control characters)
         CharRange.from_ords(
@@ -103,18 +109,11 @@ class JSONString(GroupJSONComposition):
         """
         return super()._members()
 
-    def grammar(
-        self,
-    ) -> (
-        String
-        | And[
-            String | Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]]
-        ]
-    ):
+    def grammar(self) -> JSONStringGrammar:
         r"""Construct a grammar for the composition.
 
         Returns:
-            String | And[String | Or[CharRange | And[String | Or[CharRange | And[String | And[CharRange]]]]]]: Grammar for the composition.
+            Grammar: Grammar for the composition.
 
         Examples:
             Create a composition and construct a grammar that matches a JSON string containing **one or more** characters
@@ -276,11 +275,11 @@ class JSONStringLiteral(JSONComposition):
             *super()._members(),
         )
 
-    def grammar(self) -> String | And[String | Or[String]]:
+    def grammar(self) -> JSONStringLiteralGrammar:
         """Construct a grammar for the composition.
 
         Returns:
-            String | And[String | Or[String]]: Grammar for the composition.
+            Grammar: Grammar for the composition.
 
         Examples:
             Create a composition and construct a grammar that matches the JSON string value ``"gandalf"``
