@@ -257,12 +257,9 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
         attrs: dict[str, Any] = self.attrs_dict()
         other_attrs: dict[str, Any] = other.attrs_dict()
         if not check_quantifier:
-            return {k: attrs[k] for k in sorted(attrs) if (k != "quantifier")} == {
-                k: other_attrs[k] for k in sorted(other_attrs) if (k != "quantifier")
-            }
-        return {k: attrs[k] for k in sorted(attrs)} == {
-            k: other_attrs[k] for k in sorted(other_attrs)
-        }
+            attrs.pop("quantifier", None)
+            other_attrs.pop("quantifier", None)
+        return attrs == other_attrs
 
     @abstractmethod
     def attrs_dict(self) -> dict[str, Any]:
