@@ -23,10 +23,6 @@ if sys.version_info >= (3, 11):
     from typing import Self, Unpack
 else:
     from typing_extensions import Self, Unpack
-if sys.version_info >= (3, 12):
-    from typing import override
-else:
-    from typing_extensions import override
 
 if TYPE_CHECKING:
     from collections.abc import (
@@ -429,4 +425,3 @@ class CharRange(Grammar):
                 negate=self.negate,
             )
         return cast("Self", memo[self_id])
-

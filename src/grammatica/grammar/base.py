@@ -24,9 +24,6 @@ if TYPE_CHECKING:
     from collections.abc import Hashable
     from typing import Any, TypeGuard
 
-    from grammatica.grammar.group.and_ import And
-    from grammatica.grammar.group.or_ import Or
-
 
 G = TypeVar("G", bound="Grammar")
 G_co = TypeVar("G_co", bound="Grammar", covariant=True)

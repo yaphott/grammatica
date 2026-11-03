@@ -475,7 +475,7 @@ class Or(GroupGrammar[G_co]):
         return super().copy(memo=memo)
 
 
-def is_or_grammar(grammar: Any | Or[G]) -> TypeGuard[Or[G]]:  # noqa: D103
+def is_or_grammar(grammar: Or[G] | Any) -> TypeGuard[Or[G]]:  # noqa: D103
     return isinstance(grammar, Or)
 
 

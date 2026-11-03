@@ -14,7 +14,6 @@ if sys.version_info >= (3, 11):
 else:
     from typing_extensions import Self
 
-
 if TYPE_CHECKING:
     from collections.abc import Hashable
     from typing import Any, ClassVar

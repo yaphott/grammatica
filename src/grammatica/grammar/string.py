@@ -21,7 +21,6 @@ if sys.version_info >= (3, 11):
     from typing import Self, Unpack
 else:
     from typing_extensions import Self, Unpack
-
 if sys.version_info >= (3, 12):
     from typing import override
 else:
@@ -277,5 +276,5 @@ def merge_adjacent_string_grammars(subexprs: list[Grammar], n: int) -> int:
     return n
 
 
-def is_string_grammar(value: Any) -> TypeGuard[String]:  # noqa: D103
+def is_string_grammar(value: String | Any) -> TypeGuard[String]:  # noqa: D103
     return isinstance(value, String)

@@ -13,4 +13,4 @@ __all__ = [
     "PyScalar",
 ]
 
-PyScalar = TypeAliasType("PyScalar", "None | bool | int | float | complex | str | bytes")
+PyScalar = TypeAliasType("PyScalar", "bool | int | float | complex | str | bytes | None")

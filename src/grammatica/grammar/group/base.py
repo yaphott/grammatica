@@ -315,12 +315,12 @@ def is_group_grammar(  # noqa: D103
 
 
 def is_default_quantifier(  # noqa: D103
-    quantifier: tuple[int, int | None],
+    quantifier: tuple[Literal[1], Literal[1]] | tuple[int, int | None],
 ) -> TypeGuard[tuple[Literal[1], Literal[1]]]:
     return quantifier == (1, 1)
 
 
 def is_optional_quantifier(  # noqa: D103
-    quantifier: tuple[int, int | None],
+    quantifier: tuple[Literal[0], int | None] | tuple[int, int | None],
 ) -> TypeGuard[tuple[Literal[0], int | None]]:
     return quantifier[0] == 0

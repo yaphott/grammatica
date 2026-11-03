@@ -22,7 +22,6 @@ if sys.version_info >= (3, 11):
     from typing import Self, Unpack
 else:
     from typing_extensions import Self, Unpack
-
 if sys.version_info >= (3, 12):
     from typing import override
 else:
@@ -651,7 +650,7 @@ class And(GroupGrammar[G_co]):
         return super().copy(memo=memo)
 
 
-def is_and_grammar(value: Any | And[G]) -> TypeGuard[And[G]]:  # noqa: D103
+def is_and_grammar(value: And[G] | Any) -> TypeGuard[And[G]]:  # noqa: D103
     return isinstance(value, And)
 
 

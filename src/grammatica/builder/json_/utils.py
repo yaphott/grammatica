@@ -270,15 +270,15 @@ def build_json_grammar(
 
 
 def build_json_grammar(
-    value: None  # noqa: FBT001
-    | str
+    value: str  # noqa: FBT001
     | bool
     | int
     | float
     | list[JSONValue]
     | dict[JSONObjectKey, JSONValue]
     | Grammar
-    | Composition,
+    | Composition
+    | None,
     *,
     item_ws: Grammar | None,
     key_ws: Grammar | None,
