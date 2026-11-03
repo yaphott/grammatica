@@ -37,6 +37,7 @@ Utility
 
    JSONBoolean.copy
    JSONBoolean.equals
+   JSONBoolean.instance
 
 Metadata
 --------

@@ -45,6 +45,7 @@ Utility
 
    JSONBooleanLiteral.copy
    JSONBooleanLiteral.equals
+   JSONBooleanLiteral.instances
 
 Metadata
 --------

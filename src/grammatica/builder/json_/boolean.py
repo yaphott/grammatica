@@ -118,7 +118,49 @@ class JSONBooleanLiteral(JSONComposition):
         that constructs a grammar to match any boolean value.
     """
 
+    _instances: ClassVar[list[Self | None]] = [None, None]
     __slots__: tuple[str, ...] = ("value",)
+
+    def __new__(cls: type[Self], value: bool) -> Self:  # noqa: D102, FBT001
+        idx: int = int(value)
+        if cls._instances[idx] is None:
+            cls._instances[idx] = super().__new__(cls)
+        return cast("Self", cls._instances[idx])
+
+    @classmethod
+    def instances(cls) -> list[Self | None]:
+        """Return the singleton instance.
+
+        Returns:
+            list[JSONBooleanLiteral | None]: List of singleton instances or None
+                if not instantiated.
+
+        Examples:
+            Singleton instances are set to :py:obj:`None` until they are instantiated
+
+            >>> from grammatica.builder.json_ import JSONBooleanLiteral
+            >>> instances = JSONBooleanLiteral.instances()
+            >>> instances[0] is instances[1] is None  # doctest: +SKIP
+            True
+
+            Once instantiated, the singleton instances persist and are reused for
+            both :py:obj:`False` and :py:obj:`True` values
+
+            >>> from grammatica.builder.json_ import JSONBooleanLiteral
+            >>> comp_false = JSONBooleanLiteral(False)
+            >>> instances = JSONBooleanLiteral.instances()
+            >>> instances[0] is comp_false
+            True
+            >>> instances[1] is None  # doctest: +SKIP
+            True
+            >>> comp_true = JSONBooleanLiteral(True)
+            >>> instances = JSONBooleanLiteral.instances()
+            >>> instances[0] is comp_false
+            True
+            >>> instances[1] is comp_true
+            True
+        """
+        return cls._instances.copy()
 
     def __init__(self, value: bool) -> None:  # noqa: FBT001
         super().__init__()

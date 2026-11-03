@@ -21,10 +21,16 @@ if TYPE_CHECKING:
     from typing import Any
 
 
-def test_json_boolean_singleton() -> None:
-    comp1 = JSONBoolean()
-    comp2 = JSONBoolean()
-    assert comp1 is comp1.instance() is comp2 is comp2.instance()
+def test_boolean_literal_singleton() -> None:
+    false_comp1 = JSONBooleanLiteral(False)
+    false_comp2 = JSONBooleanLiteral(False)
+    true_comp1 = JSONBooleanLiteral(True)
+    true_comp2 = JSONBooleanLiteral(True)
+    instances: list[JSONBooleanLiteral | None] = JSONBooleanLiteral.instances()
+    assert len(instances) == 2
+    assert not any(instance is None for instance in instances)
+    assert false_comp1 is false_comp2 is instances[0]
+    assert true_comp1 is true_comp2 is instances[1]
 
 
 @pytest.mark.parametrize(
@@ -108,6 +114,27 @@ def test_json_boolean_literal_as_string(test_case: dict[str, Any]) -> None:
     )
 
 
+def test_json_boolean_literal_copy() -> None:
+    comp = JSONBooleanLiteral(True)
+    copy = comp.copy()
+    assert copy == comp
+    assert copy is comp
+
+
+def test_json_boolean_literal_copy_memoized() -> None:
+    comp = JSONBooleanLiteral(True)
+    copy = comp.copy(memo={id(comp): comp})
+    assert copy is comp
+
+
+def test_json_boolean_singleton() -> None:
+    comp1 = JSONBoolean()
+    comp2 = JSONBoolean()
+    instance: JSONBoolean | None = JSONBoolean.instance()
+    assert instance is not None
+    assert comp1 is comp2 is instance
+
+
 def test_json_boolean_grammar() -> None:
     comp = JSONBoolean()
     actual = comp.grammar()
@@ -119,19 +146,6 @@ def test_json_boolean_grammar() -> None:
             f"Actual: {fmt_result(actual)!s}",
         )
     )
-
-
-def test_json_boolean_literal_copy() -> None:
-    comp = JSONBooleanLiteral(True)
-    copy = comp.copy()
-    assert copy == comp
-    assert copy is not comp
-
-
-def test_json_boolean_literal_copy_memoized() -> None:
-    comp = JSONBooleanLiteral(True)
-    copy = comp.copy(memo={id(comp): comp})
-    assert copy is comp
 
 
 def test_json_boolean_attrs_dict() -> None:
