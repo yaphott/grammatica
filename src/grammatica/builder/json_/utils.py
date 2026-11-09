@@ -12,8 +12,8 @@ from typing import (
     overload,
 )
 
+import grammatica.builder.json_.group.base
 from grammatica.builder.base import Composition
-from grammatica.builder.json_.group.base import GroupJSONComposition
 from grammatica.grammar.base import Grammar
 
 if TYPE_CHECKING:
@@ -330,7 +330,7 @@ def build_json_grammar(
             ).grammar()
         case Grammar():
             g = value
-        case GroupJSONComposition():
+        case grammatica.builder.json_.group.base.GroupJSONComposition():
             if value.item_ws != item_ws:
                 warnings.warn(
                     f"Updating item_ws from {value.item_ws!r} to {item_ws!r}",

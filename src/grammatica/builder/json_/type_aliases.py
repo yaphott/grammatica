@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeVar
 
 from grammatica.builder.type_aliases import (
     MultipleDigitsGrammar,
@@ -13,6 +13,7 @@ from grammatica.builder.type_aliases import (
     TwoDigitGrammar,
 )
 
+from grammatica.grammar.base import Grammar
 from grammatica.grammar.char_range import CharRange
 from grammatica.grammar.group.and_ import And
 from grammatica.grammar.group.or_ import Or
@@ -25,13 +26,13 @@ else:
 
 if TYPE_CHECKING:
     from grammatica.builder.base import Composition
-    from grammatica.grammar.base import Grammar
 
 
 __all__ = [
     "BoundedExprGrammar",
     "BoundlessExprGrammar",
     "EscapedCharGrammar",
+    "ItemWsGrammar",
     "JSONArrayGrammar",
     "JSONArrayLiteralGrammar",
     "JSONBooleanGrammar",
@@ -48,11 +49,15 @@ __all__ = [
     "JSONStringGrammar",
     "JSONStringLiteralGrammar",
     "JSONValue",
+    "KeyWsGrammar",
     "NoLowerBoundExprGrammar",
     "NoUpperBoundExprGrammar",
 ]
 
-# JSON values
+_T = TypeVar("_T", bound=Grammar)
+_U = TypeVar("_U", bound=Grammar)
+
+# Input JSON values
 
 JSONValue = TypeAliasType("JSONValue", "JSONScalar | JSONComposite")
 JSONScalar = TypeAliasType(
@@ -66,7 +71,7 @@ JSONComposite = TypeAliasType(
     "list[JSONValue] | dict[JSONObjectKey, JSONValue]",
 )
 
-# Composition grammars
+# Output JSON composition grammars
 
 JSONNullLiteralGrammar = TypeAliasType("JSONNullLiteralGrammar", "String")
 EscapedCharGrammar = TypeAliasType(
@@ -194,3 +199,16 @@ JSONArrayGrammar = TypeAliasType("JSONArrayGrammar", "String | And[Grammar]")
 JSONArrayLiteralGrammar = TypeAliasType("JSONArrayLiteralGrammar", "String | And[Grammar]")
 
 JSONObjectGrammar = TypeAliasType("JSONObjectGrammar", "String | And[Grammar]")
+
+# Utils
+
+ItemWsGrammar = TypeAliasType(
+    "ItemWsGrammar",
+    "_T | And[_T] | Or[And[_U | And[_T]] | _T | And[_T]]",
+    type_params=(_T, _U),
+)
+KeyWsGrammar = TypeAliasType(
+    "KeyWsGrammar",
+    "And[_T] | _T",
+    type_params=(_T,),
+)

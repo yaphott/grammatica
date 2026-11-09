@@ -17,7 +17,7 @@ else:
     from typing_extensions import Self
 
 if TYPE_CHECKING:
-    from collections.abc import Hashable
+    from collections.abc import Hashable, Iterator
     from typing import Any
 
     from grammatica.grammar.base import Grammar
@@ -81,16 +81,28 @@ class RuleBuilder(Component, ABC):
         super().__init__()
 
     @abstractmethod
+    def iter_build(self, value: Any) -> Iterator[DerivationRule[Grammar]]:
+        """Generate the derivation rules for the provided value.
+
+        Args:
+            value (Any): Value used to build the grammar.
+
+        Yields:
+            DerivationRule[Grammar]: Required derivation rules.
+        """
+        raise NotImplementedError(f"build not implemented for {type(self).__name__}")
+
+    @abstractmethod
     def build(self, value: Any) -> list[DerivationRule[Grammar]]:
-        """Build the derivation rules for the given value.
+        """Build the derivation rules for the provided value.
 
         Args:
             value (Any): Value used to build the grammar.
 
         Returns:
-            list[DerivationRule[Grammar]]: Derivation rules.
+            list[DerivationRule[Grammar]]: Required derivation rules.
         """
-        raise NotImplementedError(f"build not implemented for {type(self).__name__}")
+        return list(self.iter_build(value=value))
 
     def render(self, value: Any) -> str | None:
         """Build the grammar and render it as a regular expression.
@@ -101,10 +113,9 @@ class RuleBuilder(Component, ABC):
         Returns:
             str | None: Rendered expression, or None if resolved to empty.
         """
-        rules: list[DerivationRule[Grammar]] = self.build(value)
         rendered: str | None = None
         cache: dict[tuple[Grammar, tuple[tuple[str, Hashable], ...]], str | None] = {}
-        for rule in rules:
+        for rule in self.iter_build(value):
             expr = rule.render(
                 full=True,
                 wrap=False,
