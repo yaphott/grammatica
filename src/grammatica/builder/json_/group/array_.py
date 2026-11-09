@@ -52,15 +52,17 @@ class JSONArray(GroupJSONComposition, Generic[V]):
         value (JSONValue): Value to match for each item in the JSON array.
         quantifier (int | tuple[int, int | None]): Minimum and maximum number of
             items in the array.
-        item_ws (Grammar | None): Whitespace grammar between items. Defaults to None.
-        key_ws (Grammar | None): Whitespace grammar between keys and values. Defaults to None.
+        item_ws (Grammar | None, optional): Whitespace grammar between items.
+            Defaults to None.
+        key_ws (Grammar | None, optional): Whitespace grammar between keys and values.
+            Defaults to None.
         is_multiline (bool, optional): If True, include leading and trailing item whitespace
             grammars. If False, exclude leading and trailing item whitespace grammars.
             Defaults to False.
 
     Raises:
         ValueError: If the quantifier lower bound is negative.
-        ValueError: If the quantifier upper bound is not positive or None (infinity).
+        ValueError: If the quantifier upper bound is non-positive or None (infinity).
         ValueError: If the quantifier lower bound is greater than quantifier upper bound.
 
     See Also:
@@ -257,7 +259,7 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
 
     Raises:
         ValueError: If the quantifier lower bound is negative.
-        ValueError: If the quantifier upper bound is not positive or None (infinity).
+        ValueError: If the quantifier upper bound is non-positive or None (infinity).
         ValueError: If the quantifier lower bound is greater than quantifier upper bound.
 
     See Also:

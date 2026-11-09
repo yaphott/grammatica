@@ -63,18 +63,17 @@ class NumberUtil:
         | Or[NumberPartGrammar]
         | MultipleDigitsGrammar
     ]:
-        """Construct a grammar that matches positive integers [minval, infinity).
+        """Construct a grammar that matches positive integers ``[minval, infinity)``.
 
         Note:
             The resulting grammar will not match leading zeros.
 
         Args:
-            minval (int): Lower bound of the range (must be > 1).
+            minval (int): Lower bound of the range (must be greater than 1).
             reverse (bool, optional): Reverse the order of subexpressions. Defaults to False.
 
         Returns:
-            Or[String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar] | MultipleDigitGrammar]:
-                Grammar that matches all non-negative integers >= minval.
+            Or[Grammar]: Grammar that matches positive integers greater than or equal to ``minval``.
         """
         assert minval > 1
 
@@ -117,19 +116,20 @@ class NumberUtil:
         lo_str: str,
         hi_str: str,
     ) -> String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar]:
-        """Construct a grammar that matches all integers (no leading zeros) between lo_str and hi_str (inclusive).
+        """Construct a grammar that matches all integers ``[low_str, hi_str]`` (no leading zeros).
 
         Args:
             lo_str (str): Lower bound (inclusive) as a decimal string.
             hi_str (str): Upper bound (inclusive) as a decimal string.
 
         Returns:
-            String | CharRange | And[NumberPartGrammar] | Or[NumberPartGrammar]: Grammar that matches all integers
-                between lo_str and hi_str.
+            String | CharRange | And[Grammar] | Or[Grammar]: Grammar that matches
+                all integers greater than or equal to ``lo_str`` and less than or
+                equal to ``hi_str``.
 
         Raises:
-            ValueError: If lo_str and hi_str have different lengths.
-            ValueError: If lo_str is greater than hi_str.
+            ValueError: If ``lo_str`` and ``hi_str`` have different lengths.
+            ValueError: If ``lo_str`` is greater than ``hi_str``.
         """
         lo_str_n = len(lo_str)
         hi_str_n = len(hi_str)
@@ -250,11 +250,11 @@ class NumberUtil:
         | NumberPartGrammar
         | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitsGrammar | NumberPartGrammar]
     ):
-        """Construct a grammar that matches all integers [minval, maxval] with no leading zeros (for 0 <= minval <= maxval).
+        """Construct a grammar that matches all integers ``[minval, maxval]`` with no leading zeros for 0 <= ``minval`` <= ``maxval``.
 
         Notes:
-            - Assumes 0 <= minval <= maxval.
-            - Does not match leading zeros, but will match zero itself when minval is 0.
+            - Assumes 0 <= ``minval`` <= ``maxval``.
+            - Does not match leading zeros, but will match zero itself when ``minval`` equals 0.
 
         Args:
             minval (int): Lower bound of the range (inclusive).
@@ -262,8 +262,7 @@ class NumberUtil:
             reverse (bool, optional): Reverse the order of subexpressions. Defaults to False.
 
         Returns:
-            String | OneDigitGrammar | TwoDigitGrammar | MultipleDigitGrammar | NumberPartGrammar | Or[OneDigitGrammar | TwoDigitGrammar | MultipleDigitGrammar | NumberPartGrammar]:
-                Expression that matches all integers in the range.
+            Grammar: Expression that matches all integers in the range.
         """
         if minval == maxval:
             return String(str(minval))

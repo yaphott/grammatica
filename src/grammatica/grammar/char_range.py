@@ -312,9 +312,6 @@ class CharRange(Grammar):
 
         Returns:
             tuple[str, str]: Character range corresponding to the provided ordinal range.
-
-        Raises:
-            ValueError: If invalid ordinal(s) are in the ordinal range.
         """
         return chr(ord_range[0]), chr(ord_range[1])
 

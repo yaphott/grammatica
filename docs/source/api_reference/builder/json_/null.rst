@@ -37,6 +37,7 @@ Utility
 
    JSONNullLiteral.copy
    JSONNullLiteral.equals
+   JSONNullLiteral.instance
 
 Metadata
 --------

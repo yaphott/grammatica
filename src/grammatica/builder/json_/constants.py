@@ -27,3 +27,7 @@ CHAR_ENCODE_MAP: Final[dict[str, str]] = {
     "\r": "\\r",
     "\t": "\\t",
 } | {chr(i): f"\\u{i:04x}" for i in range(0x20)}
+
+ITEM_WS_SYMBOL: Final[str] = "item-ws"
+KEY_WS_SYMBOL: Final[str] = "key-ws"
+JSON_RESERVED_SYMBOLS: Final[frozenset[str]] = frozenset({ITEM_WS_SYMBOL, KEY_WS_SYMBOL})

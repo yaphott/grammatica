@@ -12,6 +12,12 @@ from itertools import chain
 from typing import TYPE_CHECKING, TypeVar
 
 from grammatica.builder.base import Composition, RuleBuilder
+from grammatica.builder.constants import BASE_RESERVED_SYMBOLS, ROOT_SYMBOL
+from grammatica.builder.json_.constants import (
+    ITEM_WS_SYMBOL,
+    JSON_RESERVED_SYMBOLS,
+    KEY_WS_SYMBOL,
+)
 from grammatica.grammar.base import Grammar
 from grammatica.grammar.derivation_rule import DerivationRule
 from grammatica.grammar.group.and_ import And
@@ -32,17 +38,17 @@ if TYPE_CHECKING:
     )
     from typing import (
         Any,
-        Final,
         Literal,
         overload,
     )
 
-    from grammatica.builder.json_.type_aliases import JSONObjectKey, JSONValue
+    from grammatica.builder.json_.type_aliases import (
+        ItemWsGrammar,
+        JSONObjectKey,
+        JSONValue,
+        KeyWsGrammar,
+    )
 
-
-ROOT_SYMBOL: Final[str] = "root"
-ITEM_WS_SYMBOL: Final[str] = "item-ws"
-KEY_WS_SYMBOL: Final[str] = "key-ws"
 
 if TYPE_CHECKING:
     _T = TypeVar("_T", bound=Grammar)
@@ -125,7 +131,7 @@ def item_ws_grammar(
         Grammar: Whitespace grammar for separating JSON items.
 
     Raises:
-        ValueError: If indent is non-positive.
+        ValueError: If ``indent`` is non-positive.
     """
     if indent < 1:
         raise ValueError(f"Indent must be positive: {indent}")

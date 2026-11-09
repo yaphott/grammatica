@@ -43,11 +43,13 @@ class JSONInteger(JSONComposition):
     """Composition that constructs a grammar to match a JSON integer.
 
     Args:
-        minval (int | None): Minimum value to match (inclusive), or None if unbounded.
-        maxval (int | None): Maximum value to match (inclusive), or None if unbounded.
+        minval (int | None, optional): Minimum value to match (inclusive), or None
+            if unbounded. Defaults to None.
+        maxval (int | None, optional): Maximum value to match (inclusive), or None
+            if unbounded. Defaults to None.
 
     Raises:
-        ValueError: If the minimum value is greater than maximum value.
+        ValueError: If ``minval`` is greater than ``maxval``.
     """
 
     __slots__: tuple[str, ...] = ("maxval", "minval")

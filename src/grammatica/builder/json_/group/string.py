@@ -79,7 +79,8 @@ class JSONString(GroupJSONComposition):
     """Composition that constructs a grammar to match a JSON string.
 
     Args:
-        quantifier (int | tuple[int, int | None]): Minimum and maximum number of characters in the string (excluding quotes).
+        quantifier (int | tuple[int, int | None], optional): Minimum and maximum
+            number of characters in the string (excluding quotes). Defaults to (0, None).
 
     See Also:
         :class:`grammatica.builder.json_.JSONStringLiteral`: JSON string composition with fixed content.
@@ -228,7 +229,7 @@ class JSONStringLiteral(JSONComposition):
 
     Raises:
         ValueError: If the quantifier lower bound is negative.
-        ValueError: If the quantifier upper bound is not positive or None (infinity).
+        ValueError: If the quantifier upper bound is non-positive or None (infinity).
         ValueError: If the quantifier lower bound is greater than quantifier upper bound.
 
     See Also:

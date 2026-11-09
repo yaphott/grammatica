@@ -55,7 +55,7 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
 
     Raises:
         ValueError: If the quantifier lower bound is negative.
-        ValueError: If the quantifier upper bound is not positive or None (infinity).
+        ValueError: If the quantifier upper bound is non-positive or None (infinity).
         ValueError: If the quantifier lower bound is greater than quantifier upper bound.
     """
 

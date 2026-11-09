@@ -299,9 +299,6 @@ class DerivationRule(Grammar, Generic[G]):
 
         Returns:
             str: String representation of the grammar.
-
-        Raises:
-            ValueError: If the attribute type is not supported.
         """
         attrs = self.attrs_dict()
         n = len(attrs)

@@ -20,7 +20,6 @@ if TYPE_CHECKING:
     from grammatica.builder.json_.type_aliases import (
         JSONArrayLiteralGrammar,
         JSONBooleanLiteralGrammar,
-        JSONFloatLiteralGrammar,
         JSONIntegerLiteralGrammar,
         JSONNullLiteralGrammar,
         JSONObjectGrammar,
@@ -30,7 +29,6 @@ if TYPE_CHECKING:
     )
 
     from grammatica.builder.json_.boolean import JSONBooleanLiteral
-    from grammatica.builder.json_.float_ import JSONFloatLiteral
     from grammatica.builder.json_.group.array_ import JSONArrayLiteral
     from grammatica.builder.json_.group.object_ import JSONObject
     from grammatica.builder.json_.group.string import JSONStringLiteral
@@ -117,7 +115,7 @@ if TYPE_CHECKING:
 
 
 def _coerce_to_json_composition(
-    value: None | str | bool | int | float | list[_V] | dict[_K, _V],  # noqa: FBT001
+    value: str | bool | int | float | list[_V] | dict[_K, _V] | None,  # noqa: FBT001
     _type_kind: _TypeKind,
     *,
     item_ws: Grammar | None = None,
@@ -126,7 +124,6 @@ def _coerce_to_json_composition(
     JSONNullLiteral
     | JSONBooleanLiteral
     | JSONIntegerLiteral
-    | JSONFloatLiteral
     | JSONStringLiteral
     | JSONArrayLiteral[_V]
     | JSONObject[_K, _V]
@@ -136,7 +133,6 @@ def _coerce_to_json_composition(
         JSONNullLiteral
         | JSONBooleanLiteral
         | JSONIntegerLiteral
-        | JSONFloatLiteral
         | JSONStringLiteral
         | JSONArrayLiteral[_V]
         | JSONObject[_K, _V]
@@ -155,9 +151,7 @@ def _coerce_to_json_composition(
 
             coerced = JSONIntegerLiteral(value)
         case float():
-            from grammatica.builder.json_.float_ import JSONFloatLiteral
-
-            coerced = JSONFloatLiteral(value)
+            raise TypeError(f"Unsupported type: {type(value).__name__}")
         case str():
             from grammatica.builder.json_.group.string import JSONStringLiteral
 
@@ -175,10 +169,6 @@ def _coerce_to_json_composition(
                 f"Expected str, bool, int, float, list, dict, or None, not {type(value).__name__!r}"
             )
     return coerced
-
-
-# TODO: Known mypy bug requiring an implementation of the function inside the type checking block - https://github.com/python/mypy/issues/19169
-# if TYPE_CHECKING:
 
 
 @overload
@@ -209,13 +199,13 @@ def build_json_grammar(
     item_ws: Grammar | None,
     key_ws: Grammar | None,
 ) -> JSONIntegerLiteralGrammar: ...
-@overload
-def build_json_grammar(
-    value: float,
-    *,
-    item_ws: Grammar | None,
-    key_ws: Grammar | None,
-) -> JSONFloatLiteralGrammar: ...
+# @overload
+# def build_json_grammar(
+#     value: float,
+#     *,
+#     item_ws: Grammar | None,
+#     key_ws: Grammar | None,
+# ) -> JSONFloatLiteralGrammar: ...
 @overload
 def build_json_grammar(
     value: list[JSONValue],
@@ -262,7 +252,7 @@ def build_json_grammar(
     | JSONStringLiteralGrammar
     | JSONBooleanLiteralGrammar
     | JSONIntegerLiteralGrammar
-    | JSONFloatLiteralGrammar
+    # | JSONFloatLiteralGrammar
     | JSONArrayLiteralGrammar
     | JSONObjectGrammar
     | Grammar
@@ -273,7 +263,7 @@ def build_json_grammar(
     value: str  # noqa: FBT001
     | bool
     | int
-    | float
+    # | float
     | list[JSONValue]
     | dict[JSONObjectKey, JSONValue]
     | Grammar
@@ -287,7 +277,7 @@ def build_json_grammar(
     | JSONStringLiteralGrammar
     | JSONBooleanLiteralGrammar
     | JSONIntegerLiteralGrammar
-    | JSONFloatLiteralGrammar
+    # | JSONFloatLiteralGrammar
     | JSONArrayLiteralGrammar
     | JSONObjectGrammar
     | Grammar
@@ -295,10 +285,10 @@ def build_json_grammar(
     """Build a grammar matching the JSON value.
 
     Args:
-        value(str | bool | int | float | list[JSONValue] | dict[JSONObjectKey, JSONValue] | None | Grammar | Composition):
+        value(str | bool | int | list[JSONValue] | dict[JSONObjectKey, JSONValue] | None | Grammar | Composition):
             value, Grammar, or Composition to match.
-        item_ws (Grammar | None): Whitespace grammar between items.
-        key_ws (Grammar | None): Whitespace grammar between keys and values.
+        item_ws (Grammar | None, optional): Whitespace grammar between items. Defaults to None.
+        key_ws (Grammar | None, optional): Whitespace grammar between keys and values. Defaults to None.
 
     Returns:
         Grammar: Grammar that matches the value (JSON-serialized).
@@ -308,7 +298,7 @@ def build_json_grammar(
         | JSONStringLiteralGrammar
         | JSONBooleanLiteralGrammar
         | JSONIntegerLiteralGrammar
-        | JSONFloatLiteralGrammar
+        # | JSONFloatLiteralGrammar
         | JSONArrayLiteralGrammar
         | JSONObjectGrammar
         | Grammar
@@ -322,8 +312,8 @@ def build_json_grammar(
             g = _coerce_to_json_composition(value, _type_kind=_TypeKind.BOOLEAN).grammar()
         case int():
             g = _coerce_to_json_composition(value, _type_kind=_TypeKind.INTEGER).grammar()
-        case float():
-            g = _coerce_to_json_composition(value, _type_kind=_TypeKind.FLOAT).grammar()
+        # case float():
+        #     g = _coerce_to_json_composition(value, _type_kind=_TypeKind.FLOAT).grammar()
         case list():
             g = _coerce_to_json_composition(
                 value,
@@ -341,7 +331,6 @@ def build_json_grammar(
         case Grammar():
             g = value
         case GroupJSONComposition():
-            # TODO: Do not set item_ws and key_ws on JSON string compositions (probably refactor JSON string classes to not be a group JSON composition).
             if value.item_ws != item_ws:
                 warnings.warn(
                     f"Updating item_ws from {value.item_ws!r} to {item_ws!r}",

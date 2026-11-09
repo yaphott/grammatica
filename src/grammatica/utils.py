@@ -56,7 +56,7 @@ def escape_char(char: str) -> str:
 
 
 def _value_is_simple(
-    value: None | bool | int | float | str | Any,  # noqa: FBT001
+    value: bool | int | float | str | Any | None,  # noqa: FBT001
 ) -> bool:
     if value is None:
         return True
@@ -167,8 +167,7 @@ def _pymapping_to_string(value: dict[Any, Any], indent: int | None) -> str:
 
 
 def value_to_string(
-    value: None  # noqa: FBT001
-    | bool
+    value: bool  # noqa: FBT001
     | int
     | float
     | Decimal
@@ -180,7 +179,8 @@ def value_to_string(
     | tuple[Any, ...]
     | list[Any]
     | dict[Any, Any]
-    | Component,
+    | Component
+    | None,
     indent: int | None,
 ) -> str:
     """Create a string representation of a value.
@@ -194,7 +194,7 @@ def value_to_string(
         str: String representation of the value.
 
     Raises:
-        TypeError: If the type of the value is unsupported.
+        TypeError: If the type of ``value`` is unsupported.
     """
     from grammatica.base import Component
 
@@ -251,7 +251,12 @@ if TYPE_CHECKING:
     @overload
     def coerce_to_hashable(
         value: (  # noqa: FBT001
-            (None | bool | int | float | complex | str | bytes)
+            bool
+            | int
+            | float
+            | complex
+            | str
+            | bytes
             | bytearray
             | list[_T_co]
             | tuple[_T, ...]
@@ -259,13 +264,19 @@ if TYPE_CHECKING:
             | frozenset[_HashableT]
             | dict[_HashableT, _T]
             | Component
+            | None
         ),
     ) -> Hashable: ...
 
 
 def coerce_to_hashable(
     value: (  # noqa: FBT001
-        (None | bool | int | float | complex | str | bytes)
+        bool
+        | int
+        | float
+        | complex
+        | str
+        | bytes
         | bytearray
         | list[_T_co]
         | tuple[_T, ...]
@@ -273,24 +284,30 @@ def coerce_to_hashable(
         | frozenset[_HashableT]
         | dict[_HashableT, _T]
         | Component
+        | None
     ),
 ) -> Hashable:
     """Coerce a value to be hashable.
 
     Args:
-        value (None | bool | int | float | complex | str | bytes | bytearray | list[Any] | tuple[Any, ...] | set[Hashable] | frozenset[Hashable] | dict[Hashable, Any] | Component:
+        value (bool | int | float | complex | str | bytes | bytearray | list[Any] | tuple[Any, ...] | set[Hashable] | frozenset[Hashable] | dict[Hashable, Any] | Component | None):
             Value to coerce.
 
     Returns:
         Hashable: Value coerced to hashable.
 
     Raises:
-        ValueError: If the type of the value is unsupported.
+        ValueError: If the type of ``value`` is unsupported.
     """
     from grammatica.base import Component
 
     coerced: (
-        (None | bool | int | float | complex | str | bytes)
+        bool
+        | int
+        | float
+        | complex
+        | str
+        | bytes
         | tuple[type[bytearray], bytes]
         | tuple[type[list[_T_co]], tuple[Hashable, ...]]
         | tuple[type[tuple[_T, ...]], tuple[Hashable, ...]]
@@ -298,6 +315,7 @@ def coerce_to_hashable(
         | frozenset[_HashableT]
         | tuple[type[dict[_HashableT, _T]], tuple[tuple[_HashableT, Hashable], ...]]
         | Component
+        | None
     )
     match value:
         case None | bool() | int() | float() | complex() | str() | bytes():

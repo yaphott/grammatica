@@ -37,7 +37,8 @@ __all__ = [
     "JSONBooleanGrammar",
     "JSONBooleanLiteralGrammar",
     "JSONComposite",
-    "JSONFloatLiteralGrammar",
+    # "JSONFloatGrammar",
+    # "JSONFloatLiteralGrammar",
     "JSONIntegerGrammar",
     "JSONIntegerLiteralGrammar",
     "JSONNullLiteralGrammar",
@@ -56,7 +57,8 @@ __all__ = [
 JSONValue = TypeAliasType("JSONValue", "JSONScalar | JSONComposite")
 JSONScalar = TypeAliasType(
     "JSONScalar",
-    "str | bool | int | float | None | Grammar | Composition",
+    # "str | bool | int | float | Grammar | Composition | None",
+    "str | bool | int | Grammar | Composition | None",
 )
 JSONObjectKey = TypeAliasType("JSONObjectKey", "str | Grammar | Composition")
 JSONComposite = TypeAliasType(
@@ -185,35 +187,8 @@ JSONIntegerGrammar = TypeAliasType(
 )
 JSONIntegerLiteralGrammar = TypeAliasType("JSONIntegerLiteralGrammar", "String")
 
-JSONFloatLiteralGrammar = TypeAliasType(
-    "JSONFloatLiteralGrammar",
-    And[
-        String
-        | CharRange
-        | And[String]
-        | And[String | And[String]]
-        | And[String | CharRange | And[String]]
-        | Or[
-            String
-            | CharRange
-            | And[String]
-            | And[String | And[String]]
-            | And[String | CharRange | And[String]]
-        ]
-    ]
-    | String
-    | CharRange
-    | And[String]
-    | And[String | And[String]]
-    | And[String | CharRange | And[String]]
-    | Or[
-        String
-        | CharRange
-        | And[String]
-        | And[String | And[String]]
-        | And[String | CharRange | And[String]]
-    ],
-)
+# TODO: JSONFloatGrammar = TypeAliasType("JSONFloatGrammar", ...)
+# TODO: JSONFloatLiteralGrammar = TypeAliasType("JSONFloatLiteralGrammar", ...)
 
 JSONArrayGrammar = TypeAliasType("JSONArrayGrammar", "String | And[Grammar]")
 JSONArrayLiteralGrammar = TypeAliasType("JSONArrayLiteralGrammar", "String | And[Grammar]")
