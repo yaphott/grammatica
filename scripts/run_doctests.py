@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-
 from __future__ import annotations
 
 import argparse
@@ -10,12 +9,12 @@ import logging
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypedDict
 
 from scripts.helpers import iter_api_items
 
 if TYPE_CHECKING:
-    from typing import Any, Literal
+    from typing import Literal
 
 
 PROJECT_DIR: Path = Path(__file__).resolve().parent.parent
@@ -30,6 +29,14 @@ class Args:
     raise_on_error: bool
     output_format: Literal["text", "json"]
     verbosity: int
+
+
+class ModuleResult(TypedDict):
+    file: str
+    n_failures: int
+    n_tries: int
+    referenced_sections: list[tuple[str, str | None]]
+    public_apis: list[str]
 
 
 def parse_args() -> Args:
@@ -77,7 +84,7 @@ def validate_all(
     *,
     raise_on_error: bool,
     verbose: bool,
-) -> dict[str, Any]:
+) -> dict[str, ModuleResult]:
     """Execute and validate all docstring examples.
 
     Args:
@@ -88,9 +95,9 @@ def validate_all(
         verbose (bool): If True, enable verbose output. If False, disable verbose output.
 
     Returns:
-        dict[str, Any]: Validation results for each module.
+        dict[str, ModuleResult]: Validation results for each module.
     """
-    result: dict[str, Any] = {}
+    result: dict[str, ModuleResult] = {}
     for obj_name, obj, section, subsection in iter_api_items(api_ref_dir, MODULE_NAME):
         if prefix and not obj_name.startswith(prefix):
             continue
@@ -102,12 +109,15 @@ def validate_all(
         module_name = module.__name__
 
         if module_name not in result:
-            obj_file_str = inspect.getsourcefile(obj)
-            if obj_file_str is None:
-                logger.warning("Unable to determine source file for %r", obj_name)
+            src_file_path_str: str | None = inspect.getsourcefile(obj)
+            if src_file_path_str is None:
+                logger.warning("Unable to determine source filename for %r", obj_name)
                 continue
-
-            logger.debug("Testing docstring for %r", obj_name)
+            _src_file_path: Path = Path(src_file_path_str)
+            rel_src_file_path: Path = _src_file_path.relative_to(PROJECT_DIR)
+            logger.debug("Testing docstring for %r (located in %s)", obj_name, rel_src_file_path)
+            n_failures: int
+            n_tries: int
             n_failures, n_tries = doctest.testmod(
                 m=module,
                 verbose=verbose,
@@ -115,20 +125,17 @@ def validate_all(
                 optionflags=doctest.ELLIPSIS | doctest.NORMALIZE_WHITESPACE | doctest.DONT_ACCEPT_TRUE_FOR_1,
                 raise_on_error=raise_on_error,
             )
-
-            rel_file_path = Path(obj_file_str).relative_to(PROJECT_DIR)
             result[module_name] = {
-                "file": str(rel_file_path),
+                "file": str(rel_src_file_path),
                 "n_failures": n_failures,
                 "n_tries": n_tries,
                 "referenced_sections": [],
                 "public_apis": [],
             }
 
-        section_key = (section, subsection or None)
+        section_key: tuple[str, str | None] = (section, subsection or None)
         if section_key not in result[module_name]["referenced_sections"]:
             result[module_name]["referenced_sections"].append(section_key)
-
         if obj_name not in result[module_name]["public_apis"]:
             result[module_name]["public_apis"].append(obj_name)
 
@@ -154,6 +161,7 @@ def main() -> None:
     if not api_ref_dir.is_dir():
         raise FileNotFoundError(f"API reference directory not found: {api_ref_dir}")
 
+    result: dict[str, ModuleResult]
     try:
         result = validate_all(
             prefix=args.prefix,
@@ -194,15 +202,12 @@ def main() -> None:
         print(f"  File: {res['file']}")
         print(f"  Doctests run: {res['n_tries']}")
         print(f"  Doctests failed: {res['n_failures']}")
-        print(f"  Referenced sections and subsections:")
-        for section, subsection in res["referenced_sections"]:
-            if subsection:
-                print(f"    - {section} / {subsection}")
-            else:
-                print(f"    - {section}")
-        print(f"  Public APIs tested:")
-        for api in res["public_apis"]:
-            print(f"    - {api}")
+        formatted_subsections: str = "\n".join(
+            f"    - {section} / {subsection}" if subsection else f"    - {section}" for section, subsection in res["referenced_sections"]
+        )
+        print(f"  Referenced sections and subsections:\n{formatted_subsections}")
+        formatted_public_apis: str = "\n".join(f"    - {api}" for api in res["public_apis"])
+        print(f"  Public APIs tested:\n{formatted_public_apis}")
     sys.exit(0)
 
 

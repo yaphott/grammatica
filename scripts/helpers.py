@@ -31,7 +31,7 @@ def _load_object(name: str) -> Any:
         Any: Imported object.
 
     Raises:
-        ImportError: If no module can be imported from the given name.
+        ImportError: If no module can be imported from the provided name.
     """
     for maxsplit in range(name.count(".") + 1):
         module_name, *func_parts = name.rsplit(".", maxsplit)
