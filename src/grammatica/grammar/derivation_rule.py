@@ -85,7 +85,7 @@ class DerivationRule(Grammar, Generic[G]):
     @symbol.setter
     def symbol(self, value: str) -> None:
         if not value:
-            raise ValueError("Derivation rule symbol cannot be empty")
+            raise ValueError("Derivation rule symbol must not be empty")
         prefix, trailing = value[0], value[1:]
         if not prefix.isalpha():
             raise ValueError(
@@ -324,7 +324,7 @@ class DerivationRule(Grammar, Generic[G]):
         msg += ")"
         return msg
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         """Create a copy of the grammar.
 
         Args:
@@ -340,4 +340,4 @@ class DerivationRule(Grammar, Generic[G]):
             cls: type[Self] = type(self)
             value: G | None = None if self.value is None else self.value.copy(memo=memo)
             memo[self_id] = cls(symbol=self._symbol, value=value)
-        return cast("Self", memo[self_id])
+        return memo[self_id]

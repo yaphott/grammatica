@@ -32,7 +32,7 @@ def test_derivation_rule_case_insensitive_symbol() -> None:
 
 
 def test_derivation_rule_validation_empty_symbol() -> None:
-    with pytest.raises(ValueError, match=r"^Derivation rule symbol cannot be empty$"):
+    with pytest.raises(ValueError, match=r"^Derivation rule symbol must not be empty$"):
         DerivationRule("", String("value"))
 
 
