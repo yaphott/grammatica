@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from grammatica.builder.json_.base import JSONComposition
 from grammatica.grammar.group.or_ import Or
@@ -86,7 +86,7 @@ class JSONBoolean(JSONComposition):
         """
         return Or([String("true"), String("false")])
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         """Create a copy of the composition.
 
         Args:
@@ -101,7 +101,7 @@ class JSONBoolean(JSONComposition):
         if self_id not in memo:
             cls: type[Self] = type(self)
             memo[self_id] = cls()
-        return cast("Self", memo[self_id])
+        return memo[self_id]
 
 
 class JSONBooleanLiteral(JSONComposition):
@@ -211,7 +211,7 @@ class JSONBooleanLiteral(JSONComposition):
         """
         return String("true" if self.value else "false")
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         """Create a copy of the composition.
 
         Args:
@@ -226,4 +226,4 @@ class JSONBooleanLiteral(JSONComposition):
         if self_id not in memo:
             cls: type[Self] = type(self)
             memo[self_id] = cls(value=self.value)
-        return cast("Self", memo[self_id])
+        return memo[self_id]

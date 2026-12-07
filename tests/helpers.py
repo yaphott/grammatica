@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from grammatica.grammar.base import G_co, Grammar
 from grammatica.grammar.group.base import GroupGrammar
@@ -33,13 +33,13 @@ class NoOpGrammar(Grammar):
     def _members(self) -> tuple[tuple[str, Hashable], ...]:
         return super()._members()
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         memo = memo or {}
         self_id = id(self)
         if self_id not in memo:
             cls: type[Self] = type(self)
             memo[self_id] = cls()
-        return cast("Self", memo[self_id])
+        return memo[self_id]
 
 
 class NoOpGrammarAlt(Grammar):
@@ -58,13 +58,13 @@ class NoOpGrammarAlt(Grammar):
     def _members(self) -> tuple[tuple[str, Hashable], ...]:
         return super()._members()
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         memo = memo or {}
         self_id = id(self)
         if self_id not in memo:
             cls: type[Self] = type(self)
             memo[self_id] = cls()
-        return cast("Self", memo[self_id])
+        return memo[self_id]
 
 
 class NoOpGroupGrammar(GroupGrammar[G_co]):
@@ -96,14 +96,14 @@ class NoOpGroupGrammar(GroupGrammar[G_co]):
     def _members(self) -> tuple[tuple[str, Hashable], ...]:
         return super()._members()
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         memo = memo or {}
         self_id = id(self)
         if self_id not in memo:
             cls: type[Self] = type(self)
             subexprs: list[G_co] = [subexpr.copy(memo=memo) for subexpr in self.subexprs]
             memo[self_id] = cls(subexprs=subexprs, quantifier=self.quantifier)
-        return cast("Self", memo[self_id])
+        return memo[self_id]
 
 
 def fmt_result(result: Any, indent: int = 2) -> str:

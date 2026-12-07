@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from grammatica.builder.json_.base import JSONComposition
 from grammatica.grammar.string import String
@@ -80,7 +80,7 @@ class JSONNullLiteral(JSONComposition):
         """
         return String("null")
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         """Create a copy of the composition.
 
         Args:
@@ -95,4 +95,4 @@ class JSONNullLiteral(JSONComposition):
         if self_id not in memo:
             cls: type[Self] = type(self)
             memo[self_id] = cls()
-        return cast("Self", memo[self_id])
+        return memo[self_id]

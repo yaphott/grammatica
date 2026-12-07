@@ -8,7 +8,6 @@ from typing import (
     TYPE_CHECKING,
     Generic,
     TypeVar,
-    cast,
 )
 
 from grammatica.builder.json_.type_aliases import JSONValue
@@ -215,7 +214,7 @@ class JSONArray(GroupJSONComposition, Generic[V]):
             return And([String("["), And(grammars, quantifier=(0, 1)), String("]")])
         return And([String("["), *grammars, String("]")])
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         """Create a copy of the composition.
 
         Args:
@@ -237,7 +236,7 @@ class JSONArray(GroupJSONComposition, Generic[V]):
                 key_ws=self.key_ws.copy() if self.key_ws is not None else None,
                 is_multiline=self.is_multiline,
             )
-        return cast("Self", memo[self_id])
+        return memo[self_id]
 
 
 class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
@@ -364,7 +363,7 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
         grammars.append(String("]"))
         return And(grammars)
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         """Create a copy of the composition.
 
         Args:
@@ -385,4 +384,4 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
                 key_ws=self.key_ws.copy() if self.key_ws is not None else None,
                 is_multiline=self.is_multiline,
             )
-        return cast("Self", memo[self_id])
+        return memo[self_id]

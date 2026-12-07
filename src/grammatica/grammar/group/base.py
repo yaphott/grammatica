@@ -286,7 +286,7 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
             *super()._members(),
         )
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         """Create a copy of the grammar.
 
         Args:
@@ -302,7 +302,7 @@ class GroupGrammar(Grammar, ABC, Generic[G_co]):
             cls: type[Self] = type(self)
             subexprs: list[G_co] = [subexpr.copy(memo=memo) for subexpr in self.subexprs]
             memo[self_id] = cls(subexprs=subexprs, quantifier=self.quantifier)
-        return cast("Self", memo[self_id])
+        return memo[self_id]
 
 
 def is_group_grammar(  # noqa: D103

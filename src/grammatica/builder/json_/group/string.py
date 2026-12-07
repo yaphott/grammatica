@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from grammatica.builder.json_.base import JSONComposition
 from grammatica.builder.json_.constants import CHAR_ENCODE_MAP, PRINTABLE_CHARS
@@ -200,7 +200,7 @@ class JSONString(GroupJSONComposition):
             ],
         )
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         """Create a copy of the composition.
 
         Args:
@@ -215,7 +215,7 @@ class JSONString(GroupJSONComposition):
         if self_id not in memo:
             cls: type[Self] = type(self)
             memo[self_id] = cls(quantifier=self.quantifier)
-        return cast("Self", memo[self_id])
+        return memo[self_id]
 
 
 class JSONStringLiteral(JSONComposition):
@@ -335,7 +335,7 @@ class JSONStringLiteral(JSONComposition):
             ]
         )
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         """Create a copy of the composition.
 
         Args:
@@ -353,7 +353,7 @@ class JSONStringLiteral(JSONComposition):
                 value=self.value,
                 ensure_ascii=self.ensure_ascii,
             )
-        return cast("Self", memo[self_id])
+        return memo[self_id]
 
 
 def _encode_ascii_char(char: str) -> str:

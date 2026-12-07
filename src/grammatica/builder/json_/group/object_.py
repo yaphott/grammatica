@@ -9,7 +9,6 @@ from typing import (
     TYPE_CHECKING,
     Generic,
     TypeVar,
-    cast,
 )
 
 from grammatica.builder.json_.type_aliases import JSONObjectKey, JSONValue
@@ -187,7 +186,7 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
         grammars.append(String("}"))
         return And(grammars)
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         """Create a copy of the composition.
 
         Args:
@@ -214,4 +213,4 @@ class JSONObject(GroupJSONComposition, Generic[K, V]):
                 key_ws=self.key_ws.copy(memo=memo) if self.key_ws is not None else None,
                 is_multiline=self.is_multiline,
             )
-        return cast("Self", memo[self_id])
+        return memo[self_id]

@@ -403,7 +403,7 @@ class CharRange(Grammar):
             *super()._members(),
         )
 
-    def copy(self, *, memo: dict[int, Any] | None = None) -> Self:
+    def copy(self, *, memo: dict[int, Self | Any] | None = None) -> Self:
         """Create a copy of the grammar.
 
         Args:
@@ -421,4 +421,4 @@ class CharRange(Grammar):
                 char_ranges=self.char_ranges.copy(),
                 negate=self.negate,
             )
-        return cast("Self", memo[self_id])
+        return memo[self_id]
