@@ -33,6 +33,9 @@ if TYPE_CHECKING:
     from typing import Any
 
 
+MAX_ORDINAL: int = 0x10FFFF
+
+
 class _UnusedCharRangeRenderKwargs(
     RenderWrapKwargs,
     RenderFullKwargs,
@@ -55,8 +58,8 @@ class CharRange(Grammar):
         negate (bool, optional): Negate the character range. Defaults to False.
 
     Raises:
-        ValueError: If the start or end of a character range is not a single character.
-        ValueError: If the end character is less than start character in a character range.
+        ValueError: If the character range start is not a single character.
+        ValueError: If the character range end is not a single character.
 
     Examples:
         Create a character range grammar that matches a lowercase letter ``a-z``
@@ -97,23 +100,17 @@ class CharRange(Grammar):
     ) -> None:
         super().__init__()
 
-        unsorted_char_ranges = list(char_ranges)
-        for start, end in unsorted_char_ranges:
-            if len(start) != 1:
-                raise ValueError("start must be a single character")
-            if len(end) != 1:
-                raise ValueError("end must be a single character")
-            if end < start:
-                raise ValueError("end must be greater than or equal to start")
-        ords: frozenset[int] = frozenset(
-            chain.from_iterable(
-                range(ord(cstart), ord(cend) + 1) for cstart, cend in unsorted_char_ranges
-            )
+        ord_ranges: Iterator[tuple[int, int]] = map(
+            self._char_range_to_ord_range,
+            char_ranges,
         )
-        ord_ranges = self._iter_ords_to_ord_ranges(ords)
-        self.char_ranges: list[tuple[str, str]] = list(
-            map(self._ord_range_to_char_range, ord_ranges)
+        ords: Iterator[int] = self._iter_ord_ranges_to_ords(ord_ranges)
+        prepared_ord_ranges: Iterator[tuple[int, int]] = self._iter_ords_to_ord_ranges(ords)
+        prepared_char_ranges: Iterator[tuple[str, str]] = map(
+            self._ord_range_to_char_range,
+            prepared_ord_ranges,
         )
+        self.char_ranges: list[tuple[str, str]] = list(prepared_char_ranges)
         """Character ranges in the form of tuples ``(start, end)``. Each range is
             inclusive, meaning both start and end characters are included.
             For example, :py:data:`("a", "z")` includes all lowercase letters
@@ -302,6 +299,32 @@ class CharRange(Grammar):
         return cls.from_ords(map(ord, chars), negate=negate)
 
     @staticmethod
+    def _char_range_to_ord_range(char_range: tuple[str, str]) -> tuple[int, int]:
+        """Convert a range of characters to a range of ordinals.
+
+        Args:
+            char_range (tuple[str, str]): Character range in the form of ``(start, end)``.
+                The range is inclusive, meaning both start and end ordinals are included.
+                For example, ("a", "z") includes all lowercase letters from 97 to 122.
+
+        Returns:
+            tuple[str, str]: Ordinal range corresponding to the provided character range.
+
+        Raises:
+            ValueError: If the character range start is empty or is multiple characters.
+            ValueError: If the character range end is empty or is multiple characters.
+        """
+        if len(char_range[0]) != 1:
+            raise ValueError(
+                f"Character range start must be a single character, not {char_range[0]!r}"
+            )
+        if len(char_range[1]) != 1:
+            raise ValueError(
+                f"Character range end must be a single character, not {char_range[1]!r}"
+            )
+        return ord(char_range[0]), ord(char_range[1])
+
+    @staticmethod
     def _ord_range_to_char_range(ord_range: tuple[int, int]) -> tuple[str, str]:
         """Convert a range of ordinals to a range of characters.
 
@@ -312,7 +335,19 @@ class CharRange(Grammar):
 
         Returns:
             tuple[str, str]: Character range corresponding to the provided ordinal range.
+
+        Raises:
+            ValueError: If the ordinal range start is invalid.
+            ValueError: If the ordinal range end is invalid.
         """
+        if not 0 <= ord_range[0] <= MAX_ORDINAL:
+            raise ValueError(
+                f"Ordinal range start must be 0 <= start <= {MAX_ORDINAL}, not {ord_range[0]}"
+            )
+        if not 0 <= ord_range[1] <= MAX_ORDINAL:
+            raise ValueError(
+                f"Ordinal range end must be 0 <= end <= {MAX_ORDINAL}, not {ord_range[1]}"
+            )
         return chr(ord_range[0]), chr(ord_range[1])
 
     @classmethod
@@ -328,6 +363,9 @@ class CharRange(Grammar):
 
         Returns:
             CharRange: Instance created from the provided ordinals.
+
+        Raises:
+            ValueError: If an ordinal is invalid.
 
         Examples:
             Create a character range grammar that matches a digit ``0-9``
@@ -350,9 +388,28 @@ class CharRange(Grammar):
             >>> lowercase_ascii
             CharRange(char_ranges=[('a', 'z')], negate=False)
         """
-        ord_ranges = cls._iter_ords_to_ord_ranges(ords)
-        char_ranges = map(cls._ord_range_to_char_range, ord_ranges)
+        ord_ranges: Iterable[tuple[int, int]] = cls._iter_ords_to_ord_ranges(ords)
+        try:
+            char_ranges: Iterable[tuple[str, str]] = map(
+                cls._ord_range_to_char_range,
+                ord_ranges,
+            )
+        except ValueError:
+            raise
         return cls(char_ranges=char_ranges, negate=negate)
+
+    @staticmethod
+    def _iter_ord_ranges_to_ords(ord_ranges: Iterable[tuple[int, int]]) -> Iterator[int]:
+        """Generate ordinals from an iterable of ordinal ranges.
+
+        Args:
+            ord_ranges (Iterable[tuple[int, int]]): Ordinal ranges used to generate ordinals.
+
+        Yields:
+            int: Ordinals in the order of the ranges provided.
+        """
+        for ord_range in ord_ranges:
+            yield from range(ord_range[0], ord_range[1] + 1)
 
     @staticmethod
     def _iter_ords_to_ord_ranges(ords: Iterable[int]) -> Iterator[tuple[int, int]]:

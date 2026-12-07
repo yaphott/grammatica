@@ -10,6 +10,7 @@ from grammatica.constants import (
     RANGE_ESCAPE_CHARS,
 )
 from grammatica.grammar import CharRange, String
+from grammatica.grammar.char_range import MAX_ORDINAL
 
 try:
     from ..helpers import fmt_result
@@ -31,13 +32,11 @@ def test_char_range_copies_char_ranges() -> None:
 
 
 def test_char_range_render_empty() -> None:
-    grammar = CharRange([("a", "z")])
-    grammar.char_ranges = []
-    assert grammar.render() is None
+    assert CharRange([]).render() is None
 
 
 def test_char_range_from_chars() -> None:
-    assert CharRange.from_chars("abcxyz") == CharRange([("a", "c"), ("x", "z")])
+    assert CharRange.from_chars("zyxabc") == CharRange([("a", "c"), ("x", "z")])
 
 
 def test_char_range_from_chars_empty() -> None:
@@ -49,7 +48,7 @@ def test_char_range_from_chars_negated() -> None:
 
 
 def test_char_range_from_ords() -> None:
-    assert CharRange.from_ords([97, 98, 99, 120, 121, 122]) == CharRange([("a", "c"), ("x", "z")])
+    assert CharRange.from_ords([122, 121, 120, 97, 98, 99]) == CharRange([("a", "c"), ("x", "z")])
 
 
 def test_char_range_from_ords_empty() -> None:
@@ -62,17 +61,29 @@ def test_char_range_from_ords_negated() -> None:
 
 def test_char_range_validation_start_length() -> None:
     with pytest.raises(ValueError, match="start must be a single character"):
+        CharRange([("", "z")])
+
+    with pytest.raises(ValueError, match="start must be a single character"):
         CharRange([("ab", "z")])
 
 
 def test_char_range_validation_end_length() -> None:
     with pytest.raises(ValueError, match="end must be a single character"):
+        CharRange([("a", "")])
+
+    with pytest.raises(ValueError, match="end must be a single character"):
         CharRange([("a", "zz")])
 
 
-def test_char_range_validation_end_before_start() -> None:
-    with pytest.raises(ValueError, match="end must be greater than or equal to start"):
-        CharRange([("z", "a")])
+@pytest.mark.parametrize("ords", [[-1], [MAX_ORDINAL + 1]])
+def test_char_range_validation_start_ordinal(ords: list[int]) -> None:
+    with pytest.raises(ValueError, match=f"start must be 0 <= start <= {MAX_ORDINAL}"):
+        CharRange.from_ords(ords)
+
+
+def test_char_range_validation_end_ordinal() -> None:
+    with pytest.raises(ValueError, match=f"end must be 0 <= end <= {MAX_ORDINAL}"):
+        CharRange.from_ords([MAX_ORDINAL, MAX_ORDINAL + 1])
 
 
 @pytest.mark.parametrize(
