@@ -228,12 +228,12 @@ class JSONArray(GroupJSONComposition, Generic[V]):
         self_id = id(self)
         if self_id not in memo:
             cls: type[Self] = type(self)
-            value: V = copy.deepcopy(self.value)
+            value: V = copy.deepcopy(self.value, memo=memo)
             memo[self_id] = cls(
                 value=value,
                 quantifier=self.quantifier,
-                item_ws=self.item_ws.copy() if self.item_ws is not None else None,
-                key_ws=self.key_ws.copy() if self.key_ws is not None else None,
+                item_ws=self.item_ws.copy(memo=memo) if self.item_ws is not None else None,
+                key_ws=self.key_ws.copy(memo=memo) if self.key_ws is not None else None,
                 is_multiline=self.is_multiline,
             )
         return memo[self_id]
@@ -377,11 +377,11 @@ class JSONArrayLiteral(GroupJSONComposition, Generic[V]):
         self_id = id(self)
         if self_id not in memo:
             cls: type[Self] = type(self)
-            values: list[V] = [copy.deepcopy(v) for v in self.values]
+            values: list[V] = copy.deepcopy(self.values, memo=memo)
             memo[self_id] = cls(
                 values=values,
-                item_ws=self.item_ws.copy() if self.item_ws is not None else None,
-                key_ws=self.key_ws.copy() if self.key_ws is not None else None,
+                item_ws=self.item_ws.copy(memo=memo) if self.item_ws is not None else None,
+                key_ws=self.key_ws.copy(memo=memo) if self.key_ws is not None else None,
                 is_multiline=self.is_multiline,
             )
         return memo[self_id]
