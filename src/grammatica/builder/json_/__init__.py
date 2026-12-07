@@ -2,6 +2,7 @@
 
 from grammatica.builder.json_.base import JSONComposition, JSONRuleBuilder
 from grammatica.builder.json_.boolean import JSONBoolean, JSONBooleanLiteral
+from grammatica.builder.json_.float_ import JSONFloat, JSONFloatLiteral
 from grammatica.builder.json_.group import (
     JSONArray,
     JSONArrayLiteral,
@@ -10,8 +11,6 @@ from grammatica.builder.json_.group import (
     JSONStringLiteral,
 )
 from grammatica.builder.json_.integer import JSONInteger, JSONIntegerLiteral
-
-# from grammatica.builder.json_.float_ import JSONFloat, JSONFloatLiteral
 from grammatica.builder.json_.null import JSONNullLiteral
 from grammatica.builder.json_.utils import build_json_grammar
 
@@ -21,8 +20,8 @@ __all__ = [
     "JSONBoolean",
     "JSONBooleanLiteral",
     "JSONComposition",
-    # "JSONFloat",
-    # "JSONFloatLiteral",
+    "JSONFloat",
+    "JSONFloatLiteral",
     "JSONInteger",
     "JSONIntegerLiteral",
     "JSONNullLiteral",

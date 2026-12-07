@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, TypeVar
+from typing import (
+    TYPE_CHECKING,
+    Literal,
+    TypeVar,
+)
 
 from grammatica.builder.type_aliases import (
     MultipleDigitsGrammar,
@@ -32,14 +36,15 @@ __all__ = [
     "BoundedExprGrammar",
     "BoundlessExprGrammar",
     "EscapedCharGrammar",
+    "FloatFormat",
     "ItemWsGrammar",
     "JSONArrayGrammar",
     "JSONArrayLiteralGrammar",
     "JSONBooleanGrammar",
     "JSONBooleanLiteralGrammar",
     "JSONComposite",
-    # "JSONFloatGrammar",
-    # "JSONFloatLiteralGrammar",
+    "JSONFloatGrammar",
+    "JSONFloatLiteralGrammar",
     "JSONIntegerGrammar",
     "JSONIntegerLiteralGrammar",
     "JSONNullLiteralGrammar",
@@ -71,6 +76,8 @@ JSONComposite = TypeAliasType(
     "list[JSONValue] | dict[JSONObjectKey, JSONValue]",
 )
 
+FloatFormat = TypeAliasType("FloatFormat", Literal["decimal", "exponent", "both"])
+
 # Output JSON composition grammars
 
 JSONNullLiteralGrammar = TypeAliasType("JSONNullLiteralGrammar", "String")
@@ -97,7 +104,8 @@ UnboundedPositiveDigitsGrammar = TypeAliasType(
 )
 
 BoundlessExprGrammar = TypeAliasType(
-    "BoundlessExprGrammar", "Or[And[And[String] | CharRange | And[CharRange]] | String]"
+    "BoundlessExprGrammar",
+    "Or[And[And[String] | CharRange | And[CharRange]] | String]",
 )
 NoLowerBoundExprGrammar = TypeAliasType(
     "NoLowerBoundExprGrammar",
@@ -192,8 +200,8 @@ JSONIntegerGrammar = TypeAliasType(
 )
 JSONIntegerLiteralGrammar = TypeAliasType("JSONIntegerLiteralGrammar", "String")
 
-# TODO: JSONFloatGrammar = TypeAliasType("JSONFloatGrammar", ...)
-# TODO: JSONFloatLiteralGrammar = TypeAliasType("JSONFloatLiteralGrammar", ...)
+JSONFloatGrammar = TypeAliasType("JSONFloatGrammar", "Grammar")  # TODO
+JSONFloatLiteralGrammar = TypeAliasType("JSONFloatLiteralGrammar", "Grammar")  # TODO
 
 JSONArrayGrammar = TypeAliasType("JSONArrayGrammar", "String | And[Grammar]")
 JSONArrayLiteralGrammar = TypeAliasType("JSONArrayLiteralGrammar", "String | And[Grammar]")

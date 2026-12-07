@@ -12,14 +12,15 @@ from typing import (
     overload,
 )
 
-import grammatica.builder.json_.group.base
 from grammatica.builder.base import Composition
+from grammatica.builder.json_.group.base import GroupJSONComposition
 from grammatica.grammar.base import Grammar
 
 if TYPE_CHECKING:
     from grammatica.builder.json_.type_aliases import (
         JSONArrayLiteralGrammar,
         JSONBooleanLiteralGrammar,
+        JSONFloatLiteralGrammar,
         JSONIntegerLiteralGrammar,
         JSONNullLiteralGrammar,
         JSONObjectGrammar,
@@ -33,13 +34,13 @@ if TYPE_CHECKING:
     from grammatica.builder.json_.group.object_ import JSONObject
     from grammatica.builder.json_.group.string import JSONStringLiteral
     from grammatica.builder.json_.integer import JSONIntegerLiteral
+    from grammatica.builder.json_.float_ import JSONFloatLiteral
     from grammatica.builder.json_.null import JSONNullLiteral
     from grammatica.grammar.base import G
 
 
-if TYPE_CHECKING:
-    _K = TypeVar("_K", bound=JSONObjectKey)
-    _V = TypeVar("_V", bound=JSONValue)
+_K = TypeVar("_K", bound="JSONObjectKey")
+_V = TypeVar("_V", bound="JSONValue")
 
 logger: logging.Logger = logging.getLogger(__name__)
 
@@ -124,6 +125,7 @@ def _coerce_to_json_composition(
     JSONNullLiteral
     | JSONBooleanLiteral
     | JSONIntegerLiteral
+    | JSONFloatLiteral
     | JSONStringLiteral
     | JSONArrayLiteral[_V]
     | JSONObject[_K, _V]
@@ -133,6 +135,7 @@ def _coerce_to_json_composition(
         JSONNullLiteral
         | JSONBooleanLiteral
         | JSONIntegerLiteral
+        | JSONFloatLiteral
         | JSONStringLiteral
         | JSONArrayLiteral[_V]
         | JSONObject[_K, _V]
@@ -199,13 +202,13 @@ def build_json_grammar(
     item_ws: Grammar | None,
     key_ws: Grammar | None,
 ) -> JSONIntegerLiteralGrammar: ...
-# @overload
-# def build_json_grammar(
-#     value: float,
-#     *,
-#     item_ws: Grammar | None,
-#     key_ws: Grammar | None,
-# ) -> JSONFloatLiteralGrammar: ...
+@overload
+def build_json_grammar(
+    value: float,
+    *,
+    item_ws: Grammar | None,
+    key_ws: Grammar | None,
+) -> JSONFloatLiteralGrammar: ...
 @overload
 def build_json_grammar(
     value: list[JSONValue],
@@ -240,7 +243,7 @@ def build_json_grammar(
     *,
     item_ws: Grammar | None,
     key_ws: Grammar | None,
-) -> JSONStringLiteralGrammar | Grammar: ...
+) -> JSONStringLiteralGrammar: ...
 @overload
 def build_json_grammar(
     value: JSONValue,
@@ -252,7 +255,7 @@ def build_json_grammar(
     | JSONStringLiteralGrammar
     | JSONBooleanLiteralGrammar
     | JSONIntegerLiteralGrammar
-    # | JSONFloatLiteralGrammar
+    | JSONFloatLiteralGrammar
     | JSONArrayLiteralGrammar
     | JSONObjectGrammar
     | Grammar
@@ -263,7 +266,7 @@ def build_json_grammar(
     value: str  # noqa: FBT001
     | bool
     | int
-    # | float
+    | float
     | list[JSONValue]
     | dict[JSONObjectKey, JSONValue]
     | Grammar
@@ -277,7 +280,7 @@ def build_json_grammar(
     | JSONStringLiteralGrammar
     | JSONBooleanLiteralGrammar
     | JSONIntegerLiteralGrammar
-    # | JSONFloatLiteralGrammar
+    | JSONFloatLiteralGrammar
     | JSONArrayLiteralGrammar
     | JSONObjectGrammar
     | Grammar
@@ -298,7 +301,7 @@ def build_json_grammar(
         | JSONStringLiteralGrammar
         | JSONBooleanLiteralGrammar
         | JSONIntegerLiteralGrammar
-        # | JSONFloatLiteralGrammar
+        | JSONFloatLiteralGrammar
         | JSONArrayLiteralGrammar
         | JSONObjectGrammar
         | Grammar
@@ -312,8 +315,8 @@ def build_json_grammar(
             g = _coerce_to_json_composition(value, _type_kind=_TypeKind.BOOLEAN).grammar()
         case int():
             g = _coerce_to_json_composition(value, _type_kind=_TypeKind.INTEGER).grammar()
-        # case float():
-        #     g = _coerce_to_json_composition(value, _type_kind=_TypeKind.FLOAT).grammar()
+        case float():
+            g = _coerce_to_json_composition(value, _type_kind=_TypeKind.FLOAT).grammar()
         case list():
             g = _coerce_to_json_composition(
                 value,
@@ -330,7 +333,7 @@ def build_json_grammar(
             ).grammar()
         case Grammar():
             g = value
-        case grammatica.builder.json_.group.base.GroupJSONComposition():
+        case GroupJSONComposition():
             if value.item_ws != item_ws:
                 warnings.warn(
                     f"Updating item_ws from {value.item_ws!r} to {item_ws!r}",
